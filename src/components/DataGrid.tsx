@@ -1037,6 +1037,9 @@ export const DataGrid = forwardRef<DataGridHandle, Props>(function DataGrid(
         setHoverRow((prev) => (prev === r ? prev : r));
       }}
       getCellContent={getCellContent}
+      // Enables glide's built-in ⌘C / Edit ▸ Copy of the selected cells (TSV).
+      // Without it glide ignores the copy event and nothing reaches the clipboard.
+      getCellsForSelection={true}
       onCellEdited={editable ? onCellEdited : undefined}
       onCellClicked={onFkClick || onRowSelected ? onCellClicked : undefined}
       onVisibleRegionChanged={
