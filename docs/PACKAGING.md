@@ -39,8 +39,8 @@ On minimal distributions without FUSE 2, either install `libfuse2` / `fuse2` or 
 
 ### Windows (`-setup.exe`, `.msi`)
 
-- **NSIS installer (`TableIQ_<version>_x64-setup.exe`):** recommended for most users. Supports both current-user and per-machine installation and checks for the Microsoft Edge WebView2 runtime (downloading the bootstrapper if missing).
-- **MSI installer (`TableIQ_<version>_x64_en-US.msi`):** intended for managed/enterprise deployments.
+- **NSIS installer (`TableIQ_<version>_x64-setup.exe`):** recommended for most users. Installs per-user into `%LOCALAPPDATA%\TableIQ` (no admin prompt, supports `/S` silent install/uninstall) and checks for the Microsoft Edge WebView2 runtime (downloading the bootstrapper if missing).
+- **MSI installer (`TableIQ_<version>_x64_en-US.msi`):** intended for per-machine and managed/enterprise deployments.
 - Preview builds are currently unsigned, so Windows SmartScreen may warn before running the installer.
 
 ## Building and Verifying Packages Locally with Docker

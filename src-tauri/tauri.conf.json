@@ -68,7 +68,7 @@
         "type": "downloadBootstrapper"
       },
       "nsis": {
-        "installMode": "both",
+        "installMode": "currentUser",
         "languages": [
           "English"
         ],

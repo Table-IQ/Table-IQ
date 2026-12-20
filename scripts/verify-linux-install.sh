@@ -141,6 +141,16 @@ case "$mode" in
     files="$(find "$root" -type f)"
     desktop="$(find "$root" -maxdepth 2 -name '*.desktop' | head -n1 || true)"
     check_desktop_and_assets "$desktop" "$root/usr/share/icons" "$files"
+    if command -v apt-get >/dev/null 2>&1; then
+      echo "==> Installing desktop base libraries excluded by AppImage (no GTK3/WebKitGTK)"
+      apt-get update
+      apt-get install -y --no-install-recommends \
+        libfontconfig1 libfreetype6 libfribidi0 libharfbuzz0b libthai0 \
+        libgl1 libegl1 libasound2 \
+        libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libxi6 \
+        libxcursor1 libxinerama1 libxrender1 libxtst6 \
+        libwayland-client0 libwayland-egl1 libxkbcommon0
+    fi
     chown -R tester:tester "$tmp"
     run_headless_smoke "$root/AppRun"
     echo "==> AppImage extract and smoke test PASSED"

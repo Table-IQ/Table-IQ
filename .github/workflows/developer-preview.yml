@@ -229,19 +229,17 @@ jobs:
           Copy-Item "src-tauri/target/release/bundle/msi/*.msi" release-artifacts/
           $setup = Get-ChildItem release-artifacts/*-setup.exe | Select-Object -First 1
           if (-not $setup) { throw "Missing NSIS setup installer" }
-          Start-Process -FilePath $setup.FullName -ArgumentList "/S", "/CURRENTUSER" -Wait
+          $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "NSIS silent install failed with exit code $($proc.ExitCode)" }
           $installDir = Join-Path $env:LOCALAPPDATA "TableIQ"
           if (-not (Test-Path (Join-Path $installDir "TableIQ.exe"))) {
-            $installDir = Join-Path $env:ProgramFiles "TableIQ"
-          }
-          if (-not (Test-Path (Join-Path $installDir "TableIQ.exe"))) {
-            throw "TableIQ.exe missing after silent install"
+            throw "TableIQ.exe missing at $installDir after NSIS silent install"
           }
           if (-not (Test-Path (Join-Path $installDir "licenses/LICENSE"))) {
-            throw "licenses/LICENSE missing after silent install"
+            throw "licenses/LICENSE missing at $installDir after NSIS silent install"
           }
           $uninst = Join-Path $installDir "uninstall.exe"
-          if (-not (Test-Path $uninst)) { throw "uninstall.exe missing after silent install" }
+          if (-not (Test-Path $uninst)) { throw "uninstall.exe missing after NSIS silent install" }
           Start-Process -FilePath $uninst -ArgumentList "/S" -Wait
           $removed = $false
           for ($i = 0; $i -lt 20; $i++) {
@@ -252,9 +250,24 @@ jobs:
             Start-Sleep -Seconds 1
           }
           if (-not $removed) {
-            throw "TableIQ.exe still present after silent uninstall"
+            throw "TableIQ.exe still present at $installDir after NSIS silent uninstall"
           }
           $msi = Get-ChildItem release-artifacts/*.msi | Select-Object -First 1
+          if (-not $msi) { throw "Missing WiX MSI installer" }
+          $msiInstall = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait -PassThru
+          if ($msiInstall.ExitCode -ne 0) { throw "MSI silent install failed with exit code $($msiInstall.ExitCode)" }
+          $msiDir = Join-Path $env:ProgramFiles "TableIQ"
+          if (-not (Test-Path (Join-Path $msiDir "TableIQ.exe"))) {
+            throw "TableIQ.exe missing at $msiDir after MSI silent install"
+          }
+          if (-not (Test-Path (Join-Path $msiDir "licenses/LICENSE"))) {
+            throw "licenses/LICENSE missing at $msiDir after MSI silent install"
+          }
+          $msiRemove = Start-Process -FilePath "msiexec.exe" -ArgumentList "/x", "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait -PassThru
+          if ($msiRemove.ExitCode -ne 0) { throw "MSI silent uninstall failed with exit code $($msiRemove.ExitCode)" }
+          if (Test-Path (Join-Path $msiDir "TableIQ.exe")) {
+            throw "TableIQ.exe still present at $msiDir after MSI silent uninstall"
+          }
           $info = @{
             architecture = "x86_64"
             builtOn = "GitHub Actions Windows"
