@@ -3044,15 +3044,19 @@ mod tests {
     // between a compromised webview and any file the user can write.
     #[test]
     fn export_path_accepts_what_the_app_actually_exports() {
-        for p in [
-            "/Users/x/Documents/result.csv",
-            "/Users/x/Documents/orders.json",
-            "/tmp/schema.sql",
-            "/tmp/plugin-output.txt",
-            "/tmp/RESULT.CSV",           // the user may type any case
-            "/tmp/my report.final.json", // dots and spaces in the stem are fine
+        let tmp = tempfile::tempdir().unwrap();
+        let app = tmp.path().join("ai.rhobots.tableiq");
+        std::fs::create_dir_all(&app).unwrap();
+        for name in [
+            "result.csv",
+            "orders.json",
+            "schema.sql",
+            "plugin-output.txt",
+            "RESULT.CSV",           // the user may type any case
+            "my report.final.json", // dots and spaces in the stem are fine
         ] {
-            assert_eq!(check_export_path(p), Ok(()), "{p} should be allowed");
+            let p = tmp.path().join(name);
+            assert_eq!(check_export_path_in(p.to_str().unwrap(), &app), Ok(()), "{name} should be allowed");
         }
     }
 
@@ -3101,8 +3105,8 @@ mod tests {
         }
         assert!(check_backup_path_in("", &app).is_err(), "empty");
         assert!(check_backup_path_in("shop.dump", &app).is_err(), "relative");
-        assert!(check_backup_path_in("/Users/x/.zshrc.sh", &app).is_err(), ".sh");
-        assert!(check_backup_path_in("/Users/x/.ssh/authorized_keys", &app).is_err(), "no extension");
+        assert!(check_backup_path_in(tmp.path().join(".zshrc.sh").to_str().unwrap(), &app).is_err(), ".sh");
+        assert!(check_backup_path_in(tmp.path().join("authorized_keys").to_str().unwrap(), &app).is_err(), "no extension");
         let inside = app.join("tiq.db");
         assert!(check_backup_path_in(inside.to_str().unwrap(), &app).is_err(), "inside app_dir");
     }
@@ -3480,16 +3484,20 @@ mod tests {
 
     #[test]
     fn export_path_rejects_a_file_type_the_app_never_exports() {
-        for p in [
-            "/Users/x/.zshrc",
-            "/Users/x/.ssh/authorized_keys",
-            "/usr/local/bin/tool.sh",
-            "/Users/x/Documents/notes",      // no extension at all
-            "/Users/x/Documents/",           // a directory
-            "/Users/x/Documents/thing.csv.sh",
+        let tmp = tempfile::tempdir().unwrap();
+        let app = tmp.path().join("ai.rhobots.tableiq");
+        std::fs::create_dir_all(&app).unwrap();
+        for name in [
+            ".zshrc",
+            "authorized_keys",
+            "tool.sh",
+            "notes",        // no extension at all
+            "thing.csv.sh",
         ] {
-            assert!(check_export_path(p).is_err(), "{p} must be refused");
+            let p = tmp.path().join(name);
+            assert!(check_export_path_in(p.to_str().unwrap(), &app).is_err(), "{name} must be refused");
         }
+        assert!(check_export_path_in(tmp.path().to_str().unwrap(), &app).is_err(), "a directory must be refused");
     }
 
     /// `keys_for` must pick only this connection's namespace — a `token_id`/`request_key`

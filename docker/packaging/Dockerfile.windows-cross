@@ -1,0 +1,53 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    clang \
+    curl \
+    file \
+    git \
+    jq \
+    lld \
+    llvm \
+    mingw-w64-tools \
+    nsis \
+    p7zip-full \
+    pkg-config \
+    python3 \
+    rsync \
+    zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Node 22 + pnpm 10
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && npm install -g pnpm@10 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo
+ENV PATH="/usr/local/cargo/bin:${PATH}"
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal \
+    && rustup target add x86_64-pc-windows-msvc \
+    && rustup component add clippy \
+    && cargo install --locked cargo-xwin
+
+ENV XWIN_CACHE_DIR=/cache/xwin
+ENV CARGO_INCREMENTAL=0
+ENV CARGO_PROFILE_DEV_DEBUG=0
+ENV CARGO_BUILD_JOBS=2
+ENV MAKEFLAGS=-j2
+
+RUN mkdir -p /work /out /cache/xwin /pnpm-store /work/src-tauri/target
+
+WORKDIR /work
+
+COPY docker/packaging/windows-cross-build.sh /usr/local/bin/windows-cross-build.sh
+COPY scripts/verify-windows-installer.sh /usr/local/bin/verify-windows-installer.sh
+RUN chmod +x /usr/local/bin/windows-cross-build.sh /usr/local/bin/verify-windows-installer.sh
+
+ENTRYPOINT ["/usr/local/bin/windows-cross-build.sh"]

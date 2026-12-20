@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ConnConfig } from "../lib/commands";
 import { isReadOnlyEngine } from "../lib/profiles";
 import { envTone, pillSegments, type PillSegments } from "../lib/connEnv";
+import { isMacPlatform } from "../lib/shortcut";
 import { useStaged } from "../state/stagedStore";
 import { useSettingsUi } from "./Settings";
 import { StagedReview } from "./StagedReview";
@@ -116,7 +117,7 @@ export function TitleBar(p: TitleBarProps) {
   return (
     <header
       data-tauri-drag-region
-      className="tiq-chrome tiq-titlebar-drag flex shrink-0 items-center gap-2 border-b border-border pl-[84px] pr-3"
+      className={`tiq-chrome tiq-titlebar-drag flex shrink-0 items-center gap-2 border-b border-border ${isMacPlatform() ? "pl-[84px]" : "pl-3"} pr-3`}
       style={{ height: "var(--titlebar-h)" }}
       onContextMenu={(e) => {
         e.preventDefault();

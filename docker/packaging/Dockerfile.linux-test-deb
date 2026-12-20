@@ -1,0 +1,20 @@
+ARG BASE_IMAGE=ubuntu:22.04
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Minimal clean runtime-test base: NO preinstalled webkit/gtk/appindicator libraries.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    dbus-x11 \
+    desktop-file-utils \
+    file \
+    xauth \
+    xvfb \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -s /bin/bash tester
+
+COPY scripts/verify-linux-install.sh /usr/local/bin/verify-linux-install.sh
+RUN chmod +x /usr/local/bin/verify-linux-install.sh
+
+ENTRYPOINT ["/usr/local/bin/verify-linux-install.sh"]

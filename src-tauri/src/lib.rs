@@ -163,6 +163,12 @@ pub fn run() {
         // The MCP server starts with the app when enabled. The QA bridge doesn't run this;
         // Settings → MCP starts it there.
         .setup(|app| {
+            #[cfg(not(target_os = "macos"))]
+            {
+                use tauri::Manager;
+                app.state::<sql_files::OpenedSqlFiles>()
+                    .receive_args(std::env::args_os().skip(1));
+            }
             tauri::async_runtime::spawn(mcp::autostart(app.handle().clone()));
             Ok(())
         })

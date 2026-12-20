@@ -22,7 +22,9 @@
 mod common;
 use common::live_url;
 
-use std::path::{Path, PathBuf};
+#[cfg(unix)]
+use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -250,6 +252,7 @@ async fn mysql_count(c: &mut sqlx::MySqlConnection) -> Result<i64, sqlx::Error> 
     sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {TEST_DB}.tiq_rs_items")).fetch_one(c).await
 }
 
+#[cfg(unix)]
 fn container_running(name: &str) -> bool {
     std::process::Command::new("docker")
         .args(["inspect", "-f", "{{.State.Running}}", name])
@@ -259,6 +262,7 @@ fn container_running(name: &str) -> bool {
 }
 
 /// Gate: `TIQ_BACKUP_SHIM=1`, the URL, and the container up.
+#[cfg(unix)]
 fn shim_gate(url_var: &str, container: &str) -> Option<String> {
     if std::env::var("TIQ_BACKUP_SHIM").as_deref() != Ok("1") {
         eprintln!("skip: TIQ_BACKUP_SHIM!=1");
@@ -273,6 +277,7 @@ fn shim_gate(url_var: &str, container: &str) -> Option<String> {
 }
 
 /// Dump `TEST_DB` inside the container (the backup side is not under test here).
+#[cfg(unix)]
 fn docker_dump(container: &str, env: &str, cmd: &str, out: &Path) {
     let status = std::process::Command::new("docker")
         .args(["exec", "-e", env, container, "sh", "-c", cmd])
@@ -287,6 +292,7 @@ fn docker_dump(container: &str, env: &str, cmd: &str, out: &Path) {
 /// minus `-h` / `port_flag` (it connects to the container's own IP, so authentication really
 /// uses the password from the environment) — with the dump file (`-f FILE`, or a trailing
 /// absolute path) on stdin.
+#[cfg(unix)]
 fn restore_shim(dir: &Path, tool: &str, container: &str, port_flag: &str, pw_var: &str) {
     use std::os::unix::fs::PermissionsExt;
     let p = dir.join(tool);
@@ -320,13 +326,14 @@ if [ -n "$file" ]; then run "$@" < "$file"; else run "$@"; fi
 }
 
 /// Run `engine`'s tool restore of `file` into `TEST_DB` and return (status, lines, password).
-async fn tool_restore(engine: &str, url: &str, file: &Path, tool_dir: Option<&str>) -> (JobStatus, Vec<String>, String) {
+async fn tool_restore(engine: &str, url: &str, file: &std::path::Path, tool_dir: Option<&str>) -> (JobStatus, Vec<String>, String) {
     let (t, pass) = target(url);
     let id = backup::tool_restore(engine, &t, &pass, file.to_str().unwrap(), tool_dir).await.expect("start restore");
     let (s, lines) = wait(&id).await;
     (s, lines, pass)
 }
 
+#[cfg(unix)]
 fn assert_no_password_in_argv(shim: &Path, tool: &str, pw_var: &str, pass: &str) {
     let argv = std::fs::read_to_string(shim.join(format!("argv.{tool}"))).unwrap();
     assert!(!argv.contains(pass), "password in argv:\n{argv}");
@@ -341,12 +348,17 @@ async fn pg_drop_scratch(url: &str) {
 }
 
 /// The MySQL scratch databases: the target, and one a `USE` in a dump points at.
+#[cfg(unix)]
 const OTHER_DB: &str = "tiq_restore_other";
 
 async fn mysql_drop_scratch(url: &str) {
     use sqlx::{Connection, Executor};
     let mut c = sqlx::MySqlConnection::connect(url).await.expect("mysql connect");
-    for db in [TEST_DB, OTHER_DB] {
+    #[cfg(unix)]
+    let dbs = [TEST_DB, OTHER_DB];
+    #[cfg(not(unix))]
+    let dbs = [TEST_DB];
+    for db in dbs {
         c.execute(format!("DROP DATABASE IF EXISTS {db}").as_str()).await.expect("drop mysql scratch");
     }
 }
@@ -357,6 +369,7 @@ fn finish<T>(body: Result<T, tokio::task::JoinError>) -> T {
     body.expect("test body failed (scratch database dropped)")
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn pg_restore_custom_archive_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_PG_URL", "tableiq-pg") else { return };
@@ -393,6 +406,7 @@ async fn pg_restore_custom_archive_through_the_docker_shim() {
     finish(body);
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn psql_plain_dump_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_PG_URL", "tableiq-pg") else { return };
@@ -438,6 +452,7 @@ async fn psql_plain_dump_through_the_docker_shim() {
     finish(body);
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn mysql_restore_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_MYSQL_URL", "tableiq-mysql") else { return };
@@ -479,6 +494,7 @@ async fn mysql_restore_through_the_docker_shim() {
 /// `mysqldump --databases --add-drop-database` file would `DROP DATABASE` the others while
 /// the target is still the default. Such a file is refused before mysql starts, and the other
 /// database survives.
+#[cfg(unix)]
 #[tokio::test]
 async fn mysql_multi_database_dump_is_refused_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_MYSQL_URL", "tableiq-mysql") else { return };

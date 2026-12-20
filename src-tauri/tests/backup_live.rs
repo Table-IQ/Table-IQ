@@ -18,6 +18,7 @@
 mod common;
 use common::live_url;
 
+#[cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -227,6 +228,7 @@ async fn mysqldump_real_tool() {
 
 // ── the docker-exec shim (no local client tools needed) ───────────────────
 
+#[cfg(unix)]
 fn container_running(name: &str) -> bool {
     std::process::Command::new("docker")
         .args(["inspect", "-f", "{{.State.Running}}", name])
@@ -236,6 +238,7 @@ fn container_running(name: &str) -> bool {
 }
 
 /// Gate: `TIQ_BACKUP_SHIM=1`, the URL, and the container up.
+#[cfg(unix)]
 fn shim_gate(url_var: &str, container: &str) -> Option<String> {
     if std::env::var("TIQ_BACKUP_SHIM").as_deref() != Ok("1") {
         eprintln!("skip: TIQ_BACKUP_SHIM!=1");
@@ -253,6 +256,7 @@ fn shim_gate(url_var: &str, container: &str) -> Option<String> {
 /// arrived, then `docker exec`s the real tool in the container. The tool connects to the
 /// container's own IP (not localhost, which the images trust), so authentication really does
 /// use the password from the environment.
+#[cfg(unix)]
 fn write_shim(dir: &Path, name: &str, body: &str) -> PathBuf {
     use std::os::unix::fs::PermissionsExt;
     let p = dir.join(name);
@@ -262,8 +266,10 @@ fn write_shim(dir: &Path, name: &str, body: &str) -> PathBuf {
 }
 
 /// The container's own address (the last `/etc/hosts` line), quote-free for `sh -c '…'`.
+#[cfg(unix)]
 const IP: &str = "$(tail -n1 /etc/hosts | cut -f1)";
 
+#[cfg(unix)]
 #[tokio::test]
 async fn pg_dump_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_PG_URL", "tableiq-pg") else { return };
@@ -302,6 +308,7 @@ exec docker exec -i -e PGPASSWORD -e PGSSLMODE tableiq-pg sh -c 'exec pg_dump -h
     assert!(String::from_utf8_lossy(&bytes).contains("CREATE TABLE public.tiq_bk_items"));
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn pg_dump_shim_wrong_password_fails_cleanly() {
     let Some(url) = shim_gate("TIQ_PG_URL", "tableiq-pg") else { return };
@@ -333,6 +340,7 @@ exec docker exec -i -e PGPASSWORD tableiq-pg sh -c 'exec pg_dump -h "{IP}" --no-
 /// The mysqldump shim: forwards the app's argv unchanged except `-h`/`-P` (replaced by the
 /// container's own IP) and `--result-file` (written by the redirect), so what is tested is
 /// exactly the flags `mysqldump_args` builds.
+#[cfg(unix)]
 fn mysql_shim(dir: &Path) {
     write_shim(
         dir,
@@ -357,6 +365,7 @@ exec docker exec -i -e MYSQL_PWD tableiq-mysql sh -c 'exec mysqldump -h "{IP}" "
     );
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn mysqldump_through_the_docker_shim() {
     let Some(url) = shim_gate("TIQ_MYSQL_URL", "tableiq-mysql") else { return };
@@ -378,6 +387,7 @@ async fn mysqldump_through_the_docker_shim() {
 /// A least-privilege user — no global PROCESS, as on managed MySQL — backs up its database
 /// cleanly. Without `--no-tablespaces`, mysqldump ≥ 8.0.21 reads INFORMATION_SCHEMA.FILES,
 /// which needs PROCESS.
+#[cfg(unix)]
 #[tokio::test]
 async fn mysqldump_shim_works_without_the_process_privilege() {
     use sqlx::{Connection, Executor};

@@ -392,6 +392,7 @@ mod tests {
     /// indistinguishable from "no entry for this host" — so an unreadable `~/.ssh/known_hosts`
     /// fell through and TOFU'd whatever key was offered, even though that file may pin this
     /// very bastion. It must refuse instead.
+    #[cfg(unix)]
     #[test]
     fn unreadable_known_hosts_is_refused_not_learned() {
         use std::os::unix::fs::PermissionsExt;

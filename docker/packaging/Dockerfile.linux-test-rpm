@@ -1,0 +1,17 @@
+ARG BASE_IMAGE=fedora:40
+FROM ${BASE_IMAGE}
+
+# Minimal clean runtime-test base: NO preinstalled webkit/gtk/appindicator libraries.
+RUN dnf install -y \
+    dbus-x11 \
+    desktop-file-utils \
+    file \
+    mesa-dri-drivers \
+    xorg-x11-server-Xvfb \
+    && dnf clean all \
+    && useradd -m -s /bin/bash tester
+
+COPY scripts/verify-linux-install.sh /usr/local/bin/verify-linux-install.sh
+RUN chmod +x /usr/local/bin/verify-linux-install.sh
+
+ENTRYPOINT ["/usr/local/bin/verify-linux-install.sh"]
