@@ -18,7 +18,7 @@ jobs:
             args: "--target universal-apple-darwin"
           - platform: ubuntu-22.04
             args: ""
-          - platform: windows-latest
+          - platform: windows-2022
             args: ""
     runs-on: ${{ matrix.platform }}
     steps:
@@ -86,6 +86,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CXXFLAGS_x86_64_pc_windows_msvc: "/D_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING"
           # Windows Authenticode (optional):
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:

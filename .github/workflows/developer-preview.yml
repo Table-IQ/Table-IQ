@@ -192,11 +192,12 @@ jobs:
   build-windows:
     needs: check
     if: needs.check.outputs.publish == 'true'
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
       V: ${{ needs.check.outputs.version }}
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
+      CXXFLAGS_x86_64_pc_windows_msvc: "/D_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

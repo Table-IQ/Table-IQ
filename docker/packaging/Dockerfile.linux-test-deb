@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     dbus-x11 \
     desktop-file-utils \
     file \
+    xauth \
     xvfb \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -s /bin/bash tester

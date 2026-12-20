@@ -378,10 +378,11 @@ jobs:
   windows:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
+      CXXFLAGS_x86_64_pc_windows_msvc: "/D_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
