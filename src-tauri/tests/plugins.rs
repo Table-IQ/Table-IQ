@@ -2,7 +2,7 @@
 //! No external infra — uses the committed `plugins/markdown-export.wasm`.
 
 use std::path::Path;
-use tableiq_lib::plugins;
+use sqlward_lib::plugins;
 
 fn sample_path() -> std::path::PathBuf {
     // tests run with CWD = src-tauri; the wasm lives one level up.

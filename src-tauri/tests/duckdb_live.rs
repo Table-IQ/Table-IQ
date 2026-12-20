@@ -4,7 +4,7 @@
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     duckdb::DuckDriver, ColumnFilter, EditSpec, FilterOp, ObjectKind, SortKey, SqlDriver,
 };
 

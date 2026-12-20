@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { resolveTheme, gridTheme, gridRowTints, editTints, nullCellStyle, searchHitBg } from "./theme";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { resolveTheme, gridTheme, gridRowTints, editTints, nullCellStyle, searchHitBg, loadThemeChoice, saveThemeChoice } from "./theme";
 
 describe("resolveTheme", () => {
   it("returns the explicit choice for light/dark", () => {
@@ -99,5 +99,21 @@ describe("searchHitBg", () => {
       expect(hit).not.toBe(gridTheme(mode).bgCell);
     }
     expect(searchHitBg("light")).not.toBe(searchHitBg("dark"));
+  });
+});
+
+describe("theme persistence", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("writes sqlward-theme and falls back to legacy tableiq-theme", () => {
+    const store = new Map<string, string>([["tableiq-theme", "dark"]]);
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    });
+    expect(loadThemeChoice()).toBe("dark");
+    saveThemeChoice("light");
+    expect(store.get("sqlward-theme")).toBe("light");
+    expect(loadThemeChoice()).toBe("light");
   });
 });

@@ -1,4 +1,4 @@
-//! Driver layer for Table-IQ.
+//! Driver layer for Sqlward.
 //!
 //! Split by data model (plan spec #1): SQL engines (Postgres, MySQL/MariaDB, SQLite,
 //! SQL Server, DuckDB) stream Arrow via [`SqlDriver`], the document store (MongoDB) returns

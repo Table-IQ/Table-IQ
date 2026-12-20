@@ -6,7 +6,7 @@ mod common;
 use common::live_url;
 
 use sqlx::mysql::MySqlPoolOptions;
-use tableiq_lib::drivers::{mysql::MySqlDriver, EditSpec, ObjectKind, SqlDriver};
+use sqlward_lib::drivers::{mysql::MySqlDriver, EditSpec, ObjectKind, SqlDriver};
 
 fn col_text(b: &arrow::record_batch::RecordBatch, c: &str, r: usize) -> String {
     let i = b.schema().index_of(c).unwrap();

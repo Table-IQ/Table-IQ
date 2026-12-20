@@ -9,7 +9,7 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::{postgres::PgDriver, CancelToken, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, CancelToken, SqlDriver};
 
 #[tokio::test]
 async fn pg_create_then_drop_a_role_via_the_generated_sql() {

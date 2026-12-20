@@ -5,7 +5,7 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::{mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, SqlDriver};
+use sqlward_lib::drivers::{mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, SqlDriver};
 
 #[tokio::test]
 async fn sqlite_lists_tables_with_bytes() {
@@ -33,7 +33,7 @@ async fn sqlite_lists_tables_with_bytes() {
 async fn duckdb_lists_tables_with_row_estimates() {
     // In-process, like tests/duckdb_live.rs — always runs.
     let dir = tempfile::tempdir().unwrap();
-    let drv = tableiq_lib::drivers::duckdb::DuckDriver::connect(dir.path().join("d.duckdb").to_str().unwrap())
+    let drv = sqlward_lib::drivers::duckdb::DuckDriver::connect(dir.path().join("d.duckdb").to_str().unwrap())
         .await
         .unwrap();
     drv.run_script("CREATE TABLE a (id INT); INSERT INTO a SELECT * FROM range(100); CREATE VIEW v AS SELECT 1;")

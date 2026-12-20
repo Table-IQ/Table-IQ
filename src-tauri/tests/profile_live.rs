@@ -21,9 +21,9 @@ mod changes_common;
 
 use std::time::{Duration, Instant};
 
-use tableiq_lib::drivers::{mysql::MySqlDriver, postgres::PgDriver, CancelToken, SqlDriver};
-use tableiq_lib::mcp::guard::read_only_wrap;
-use tableiq_lib::profiles;
+use sqlward_lib::drivers::{mysql::MySqlDriver, postgres::PgDriver, CancelToken, SqlDriver};
+use sqlward_lib::mcp::guard::read_only_wrap;
+use sqlward_lib::profiles;
 
 /// The soft checks each CI engine is known to fail. A change here is a change in what the
 /// product can do on that engine.
@@ -129,7 +129,7 @@ async fn smoke(drv: &dyn SqlDriver, schema: &str, transactions: bool, table: Opt
     }
 
     let mut failed = Vec::new();
-    let s = |e: tableiq_lib::drivers::DriverError| e.to_string();
+    let s = |e: sqlward_lib::drivers::DriverError| e.to_string();
     soft(&mut failed, "describe_table", drv.describe_table(schema, t).await.map_err(s));
     soft(&mut failed, "foreign_keys", drv.foreign_keys().await.map_err(s));
     // A compat session answers a failed catalog read with nothing (`drivers::degrade`), so
@@ -294,7 +294,7 @@ async fn a_saved_profile_applies_to_a_genuine_postgres() {
     assert_eq!(neon.agent_access(), Ok(()));
     let future = PgDriver::connect_as(&url, Some("from-the-future")).await.expect("connect");
     assert_eq!(future.product(), None);
-    assert!(future.agent_access().unwrap_err().contains("saved by a newer TableIQ"));
+    assert!(future.agent_access().unwrap_err().contains("saved by a newer Sqlward"));
 }
 
 #[tokio::test]
@@ -306,14 +306,14 @@ async fn a_saved_profile_applies_to_a_genuine_mysql() {
     assert!(drv.agent_access().unwrap_err().contains("did not identify itself as TiDB"));
     let future = MySqlDriver::connect_as(&url, Some("from-the-future")).await.expect("connect");
     assert_eq!(future.product(), None);
-    assert!(future.agent_access().unwrap_err().contains("saved by a newer TableIQ"));
+    assert!(future.agent_access().unwrap_err().contains("saved by a newer Sqlward"));
 }
 
 /// The ids of a sorted page at offset 1, length 2, read plain and through the grid's pinned
 /// path, over a five-row `table` in `schema`.
 async fn page_ids(drv: &dyn SqlDriver, schema: &str, table: &str) -> [Vec<String>; 2] {
     use arrow::array::{Array, StringArray};
-    use tableiq_lib::drivers::SortKey;
+    use sqlward_lib::drivers::SortKey;
     let ids = |b: arrow::record_batch::RecordBatch| -> Vec<String> {
         let col = b.column(b.schema().index_of("id").unwrap()).clone();
         let a = col.as_any().downcast_ref::<StringArray>().expect("a text page");
@@ -360,7 +360,7 @@ async fn a_starrocks_page_inlines_its_bounds() {
 /// ran only on fast tables; seam=none
 #[tokio::test]
 async fn a_compat_count_counts_and_is_bounded() {
-    use tableiq_lib::drivers::{ColumnFilter, FilterOp};
+    use sqlward_lib::drivers::{ColumnFilter, FilterOp};
     let Some(url) = live_url("TIQ_PG_URL") else { return };
     let drv = PgDriver::connect_as(&url, Some("yugabytedb")).await.expect("connect");
     drv.run_script("DROP SCHEMA IF EXISTS tiq_cc CASCADE; CREATE SCHEMA tiq_cc; \
@@ -386,7 +386,7 @@ async fn a_compat_count_counts_and_is_bounded() {
 /// CI image; seam=none (a genuine Postgres whose role may not run set_config takes them)
 #[tokio::test]
 async fn a_compat_session_without_set_config_runs_unpinned() {
-    use tableiq_lib::drivers::{ColumnFilter, DriverError, FilterOp};
+    use sqlward_lib::drivers::{ColumnFilter, DriverError, FilterOp};
     let Some(url) = live_url("TIQ_PG_URL") else { return };
     let (base, _) = url.rsplit_once('/').expect("a database in the URL");
     let host = base.rsplit_once('@').map_or(base, |(_, h)| h);
@@ -449,7 +449,7 @@ async fn a_compat_session_without_set_config_runs_unpinned() {
 #[tokio::test]
 async fn a_widget_names_an_engine_without_read_only_transactions() {
     use std::{collections::HashMap, sync::Mutex};
-    use tableiq_lib::ipc::connect::widget_rows;
+    use sqlward_lib::ipc::connect::widget_rows;
     let cancels = Mutex::new(HashMap::new());
     let widget = |sql: &str| read_only_wrap("mysql", sql).unwrap();
     if let Some(url) = live_url("TIQ_TIDB_URL") {

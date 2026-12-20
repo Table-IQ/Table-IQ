@@ -4,7 +4,7 @@ mod common;
 use common::live_url;
 
 use sqlx::postgres::PgPoolOptions;
-use tableiq_lib::drivers::{postgres::PgDriver, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 #[tokio::test]
 async fn script_commit_and_rollback() {

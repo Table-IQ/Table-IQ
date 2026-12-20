@@ -1,7 +1,7 @@
 #!/bin/bash
 # Read-only checks on an already built Mac app. No upload, signing, or launch.
 set -euo pipefail
-app=${1:?Usage: verify-macos-release.sh /path/TableIQ.app [download.dmg]}
+app=${1:?Usage: verify-macos-release.sh /path/Sqlward.app [download.dmg]}
 [[ -d "$app/Contents" ]] || { echo 'Not a Mac app bundle' >&2; exit 1; }
 codesign --verify --deep --strict --verbose=2 "$app"
 # A valid ad-hoc signature is insufficient for distribution.

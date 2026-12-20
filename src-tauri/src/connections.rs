@@ -9,8 +9,9 @@ use serde::{Deserialize, Serialize};
 use crate::ssh::SshConfig;
 pub use crate::ssh::ssh_secret_account;
 
-const KEYRING_SERVICE: &str = "tableiq.ideolyst.com";
-const LEGACY_KEYRING_SERVICE: &str = "ai.rhobots.tableiq";
+const KEYRING_SERVICE: &str = "dev.sqlward.app";
+// Checked newest-first when migrating forward; delete runs in reverse order.
+const LEGACY_KEYRING_SERVICES: [&str; 2] = ["tableiq.ideolyst.com", "ai.rhobots.tableiq"];
 // Prevent a first-read migration from overwriting a concurrent save or reviving
 // a credential that another command is deleting.
 static KEYRING_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -293,7 +294,7 @@ impl ConnStore {
         if self.unreadable {
             return Err(format!(
                 "{} could not be read, so it will not be overwritten. Fix its permissions or \
-                 move it aside, then restart TableIQ.",
+                 move it aside, then restart Sqlward.",
                 p.display()
             ));
         }
@@ -369,8 +370,9 @@ fn read_password(account: &str) -> keyring::Result<String> {
     )
 }
 
-/// Copy an old credential only when the new service has no entry. Keep the old
-/// copy for rollback; denied/locked reads and failed copies remain visible errors.
+/// Copy an old credential only when the new service has no entry. Check legacy services
+/// newest-first and keep old copies for rollback; denied/locked reads and failed copies
+/// remain visible errors.
 fn migrate_password_with(
     mut read: impl FnMut(&str) -> keyring::Result<String>,
     write: impl FnOnce(&str, &str) -> keyring::Result<()>,
@@ -378,9 +380,17 @@ fn migrate_password_with(
     match read(KEYRING_SERVICE) {
         Ok(value) => Ok(value),
         Err(keyring::Error::NoEntry) => {
-            let value = read(LEGACY_KEYRING_SERVICE)?;
-            write(KEYRING_SERVICE, &value)?;
-            Ok(value)
+            for legacy in LEGACY_KEYRING_SERVICES {
+                match read(legacy) {
+                    Ok(value) => {
+                        write(KEYRING_SERVICE, &value)?;
+                        return Ok(value);
+                    }
+                    Err(keyring::Error::NoEntry) => continue,
+                    Err(e) => return Err(e),
+                }
+            }
+            Err(keyring::Error::NoEntry)
         }
         Err(e) => Err(e),
     }
@@ -405,9 +415,9 @@ pub fn delete_password(conn_id: &str) -> Result<(), String> {
 }
 
 fn delete_password_with(mut delete: impl FnMut(&str) -> keyring::Result<()>) -> keyring::Result<()> {
-    // Remove the fallback first: if that fails, keep the current credential so
-    // a later read cannot silently restore the old value.
-    for service in [LEGACY_KEYRING_SERVICE, KEYRING_SERVICE] {
+    // Remove fallbacks oldest-first: if any fails, keep the newer credential so
+    // a later read cannot silently restore an older value.
+    for service in LEGACY_KEYRING_SERVICES.into_iter().rev().chain([KEYRING_SERVICE]) {
         match delete(service) {
             Ok(()) | Err(keyring::Error::NoEntry) => {}
             Err(e) => return Err(e),
@@ -427,17 +437,36 @@ pub(crate) mod tests {
     #[test]
     fn keychain_service_migration_preserves_legacy_and_prefers_the_new_value() {
         use std::{cell::RefCell, collections::HashMap};
-        let store = RefCell::new(HashMap::from([(LEGACY_KEYRING_SERVICE, "old".to_owned())]));
+        // Migrates from the oldest legacy tier when newer tiers are missing.
+        let store = RefCell::new(HashMap::from([("ai.rhobots.tableiq", "oldest".to_owned())]));
         let read = |service: &str| store.borrow().get(service).cloned().ok_or(keyring::Error::NoEntry);
-        let copy = |_: &str, value: &str| {
+        let copy = |service: &str, value: &str| {
+            assert_eq!(service, KEYRING_SERVICE);
             store.borrow_mut().insert(KEYRING_SERVICE, value.to_owned());
             Ok(())
         };
-        assert_eq!(migrate_password_with(read, copy).unwrap(), "old");
-        assert_eq!(store.borrow()[LEGACY_KEYRING_SERVICE], "old");
-        assert_eq!(store.borrow()["tableiq.ideolyst.com"], "old");
-        store.borrow_mut().insert(KEYRING_SERVICE, "new".to_owned());
-        assert_eq!(migrate_password_with(read, |_, _| panic!("must not overwrite a new credential")).unwrap(), "new");
+        assert_eq!(migrate_password_with(read, copy).unwrap(), "oldest");
+        assert_eq!(store.borrow()["ai.rhobots.tableiq"], "oldest");
+        assert_eq!(store.borrow()["dev.sqlward.app"], "oldest");
+
+        // Prefers tableiq.ideolyst.com over ai.rhobots.tableiq when current is missing.
+        let store2 = RefCell::new(HashMap::from([
+            ("ai.rhobots.tableiq", "oldest".to_owned()),
+            ("tableiq.ideolyst.com", "mid".to_owned()),
+        ]));
+        let read2 = |service: &str| store2.borrow().get(service).cloned().ok_or(keyring::Error::NoEntry);
+        let copy2 = |service: &str, value: &str| {
+            assert_eq!(service, KEYRING_SERVICE);
+            store2.borrow_mut().insert(KEYRING_SERVICE, value.to_owned());
+            Ok(())
+        };
+        assert_eq!(migrate_password_with(read2, copy2).unwrap(), "mid");
+        assert_eq!(store2.borrow()["tableiq.ideolyst.com"], "mid");
+        assert_eq!(store2.borrow()["ai.rhobots.tableiq"], "oldest");
+        assert_eq!(store2.borrow()["dev.sqlward.app"], "mid");
+
+        store2.borrow_mut().insert(KEYRING_SERVICE, "new".to_owned());
+        assert_eq!(migrate_password_with(read2, |_, _| panic!("must not overwrite a new credential")).unwrap(), "new");
     }
 
     #[test]
@@ -450,15 +479,19 @@ pub(crate) mod tests {
 
     #[test]
     fn keychain_service_migration_preserves_denied_reads() {
-        for deny_legacy in [false, true] {
+        for deny_at in [KEYRING_SERVICE, "tableiq.ideolyst.com", "ai.rhobots.tableiq"] {
             let mut calls = Vec::new();
             let result = migrate_password_with(|service| {
                 calls.push(service.to_owned());
-                if deny_legacy && service == KEYRING_SERVICE { Err(keyring::Error::NoEntry) }
-                else { Err(locked_keychain()) }
+                if service == deny_at { Err(locked_keychain()) } else { Err(keyring::Error::NoEntry) }
             }, |_, _| panic!("denied credentials must not be replaced"));
             assert!(matches!(result, Err(keyring::Error::NoStorageAccess(_))));
-            assert_eq!(calls.len(), if deny_legacy { 2 } else { 1 });
+            let expected = match deny_at {
+                KEYRING_SERVICE => 1,
+                "tableiq.ideolyst.com" => 2,
+                _ => 3,
+            };
+            assert_eq!(calls.len(), expected);
         }
     }
 
@@ -472,7 +505,7 @@ pub(crate) mod tests {
     #[test]
     fn keychain_service_migration_failed_copy_is_reported_and_retryable() {
         use std::{cell::RefCell, collections::HashMap};
-        let store = RefCell::new(HashMap::from([(LEGACY_KEYRING_SERVICE, "saved".to_owned())]));
+        let store = RefCell::new(HashMap::from([("tableiq.ideolyst.com", "saved".to_owned())]));
         let read = |service: &str| store.borrow().get(service).cloned().ok_or(keyring::Error::NoEntry);
         assert!(matches!(migrate_password_with(read, |_, _| Err(locked_keychain())),
             Err(keyring::Error::NoStorageAccess(_))));
@@ -480,7 +513,7 @@ pub(crate) mod tests {
         assert_eq!(migrate_password_with(read, |_, value| {
             store.borrow_mut().insert(KEYRING_SERVICE, value.to_owned()); Ok(())
         }).unwrap(), "saved");
-        assert_eq!(store.borrow()[LEGACY_KEYRING_SERVICE], "saved");
+        assert_eq!(store.borrow()["tableiq.ideolyst.com"], "saved");
     }
 
     #[test]
@@ -491,17 +524,25 @@ pub(crate) mod tests {
                 calls.push(service.to_owned());
                 if missing { Err(keyring::Error::NoEntry) } else { Ok(()) }
             }).unwrap();
-            assert_eq!(calls, [LEGACY_KEYRING_SERVICE, KEYRING_SERVICE]);
+            assert_eq!(calls, ["ai.rhobots.tableiq", "tableiq.ideolyst.com", "dev.sqlward.app"]);
         }
     }
 
     #[test]
     fn keychain_service_delete_keeps_current_if_fallback_removal_is_denied() {
-        let mut calls = Vec::new();
-        assert!(matches!(delete_password_with(|service| {
-            calls.push(service.to_owned()); Err(locked_keychain())
-        }), Err(keyring::Error::NoStorageAccess(_))));
-        assert_eq!(calls, [LEGACY_KEYRING_SERVICE]);
+        for deny_at in ["ai.rhobots.tableiq", "tableiq.ideolyst.com"] {
+            let mut calls = Vec::new();
+            assert!(matches!(delete_password_with(|service| {
+                calls.push(service.to_owned());
+                if service == deny_at { Err(locked_keychain()) } else { Ok(()) }
+            }), Err(keyring::Error::NoStorageAccess(_))));
+            let expected = if deny_at == "ai.rhobots.tableiq" {
+                vec!["ai.rhobots.tableiq"]
+            } else {
+                vec!["ai.rhobots.tableiq", "tableiq.ideolyst.com"]
+            };
+            assert_eq!(calls, expected);
+        }
     }
 
     #[test]

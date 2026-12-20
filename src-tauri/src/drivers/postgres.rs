@@ -1611,7 +1611,7 @@ mod tests {
     // editing a `json` column used to throw "operator does not exist: json = json".
     // Set TIQ_PG_TEST_URL to enable, e.g.:
     //   TIQ_PG_TEST_URL=postgres://postgres:pw@127.0.0.1:55432/cartiq?sslmode=disable \
-    //     cargo test -p tableiq apply_edit_types_live -- --ignored --nocapture
+    //     cargo test -p sqlward apply_edit_types_live -- --ignored --nocapture
     #[tokio::test]
     #[ignore = "needs a live throwaway Postgres via TIQ_PG_TEST_URL"]
     async fn apply_edit_types_live() {

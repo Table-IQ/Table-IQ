@@ -6,7 +6,7 @@
 //! `close()`) stops the listener and disconnects the SSH session.
 //!
 //! Host-key handling: trust on first use, pinned thereafter. `~/.ssh/known_hosts` is
-//! consulted first (the user's own trust decisions), then TableIQ's own `known_hosts` under
+//! consulted first (the user's own trust decisions), then Sqlward's own `known_hosts` under
 //! `app_dir()`, which is also where an unknown host is learned — we never write to the
 //! user's file. A host that is recorded with a DIFFERENT key is refused outright: that is
 //! what an interception looks like, and continuing would hand the bastion password and all
@@ -34,12 +34,12 @@ pub struct RemoteTarget {
     pub port: u16,
 }
 
-/// TableIQ's own `known_hosts`. Learned keys go here, never into the user's `~/.ssh`.
+/// Sqlward's own `known_hosts`. Learned keys go here, never into the user's `~/.ssh`.
 fn app_known_hosts() -> PathBuf {
     crate::appdir::app_dir().join("known_hosts")
 }
 
-/// The files checked, in order: the user's own trust first, then TableIQ's.
+/// The files checked, in order: the user's own trust first, then Sqlward's.
 fn known_hosts_files() -> Vec<PathBuf> {
     let mut files = Vec::with_capacity(2);
     if let Some(home) = dirs::home_dir() {
@@ -62,7 +62,7 @@ enum Verdict {
 }
 
 /// Decide `key`'s fate against `files`, in order. The first file that has an opinion wins,
-/// so the user's `~/.ssh/known_hosts` can never be overridden by TableIQ's own store.
+/// so the user's `~/.ssh/known_hosts` can never be overridden by Sqlward's own store.
 fn verdict(host: &str, port: u16, key: &key::PublicKey, files: &[PathBuf]) -> Verdict {
     for file in files {
         // russh cannot tell "no such file" from "cannot open it": both end up as an empty
@@ -96,7 +96,7 @@ fn verdict(host: &str, port: u16, key: &key::PublicKey, files: &[PathBuf]) -> Ve
             // unsupported key type). Learning past it would silently bypass the pinning.
             Err(e) => {
                 return Verdict::Changed(format!(
-                    "Refusing to connect: TableIQ cannot read the recorded SSH host key for \
+                    "Refusing to connect: Sqlward cannot read the recorded SSH host key for \
                      {host}:{port} in {}: {e}",
                     file.display()
                 ))
@@ -255,7 +255,7 @@ impl Tunnel {
         self.accept_task.abort();
         let _ = self
             .session
-            .disconnect(russh::Disconnect::ByApplication, "tableiq closing tunnel", "")
+            .disconnect(russh::Disconnect::ByApplication, "sqlward closing tunnel", "")
             .await;
     }
 }
@@ -362,7 +362,7 @@ fn spawn_accept_loop(
                 {
                     Ok(c) => c,
                     Err(e) => {
-                        eprintln!("[tableiq ssh] direct-tcpip open failed: {e}");
+                        eprintln!("[sqlward ssh] direct-tcpip open failed: {e}");
                         return;
                     }
                 };
@@ -436,7 +436,7 @@ mod tests {
         }
     }
 
-    /// An unrecorded host is trusted on first use and recorded in TableIQ's own store;
+    /// An unrecorded host is trusted on first use and recorded in Sqlward's own store;
     /// the same key is `Known` afterwards.
     #[test]
     fn unknown_host_is_learned_then_known() {
@@ -471,7 +471,7 @@ mod tests {
     }
 
     /// `~/.ssh/known_hosts` is authoritative and is consulted first: a mismatch there is
-    /// refused even though TableIQ's own store would have accepted the key.
+    /// refused even though Sqlward's own store would have accepted the key.
     #[test]
     fn user_known_hosts_wins_over_the_app_store() {
         let dir = tempfile::tempdir().unwrap();
@@ -491,7 +491,7 @@ mod tests {
         }
     }
 
-    /// TableIQ never writes to the user's `~/.ssh/known_hosts` — a learned key lands in
+    /// Sqlward never writes to the user's `~/.ssh/known_hosts` — a learned key lands in
     /// its own store.
     #[test]
     fn learning_writes_only_to_the_app_store() {

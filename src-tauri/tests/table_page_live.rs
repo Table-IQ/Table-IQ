@@ -8,7 +8,7 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, ColumnFilter, FilterOp,
     ObjectKind, SortKey, SqlDriver,
 };

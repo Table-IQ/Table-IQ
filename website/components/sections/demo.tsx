@@ -3,7 +3,7 @@ import { SectionShell } from "@/components/blocks/section-shell";
 import { DEMOS, DOWNLOAD_URL, GITHUB } from "@/lib/site";
 
 const CLIENT_DEMO = {
-  title: "TableIQ for everyday database work",
+  title: "Sqlward everyday database workflow",
   src: "/video/tableiq-launch-walkthrough-v5.mp4",
   poster: "/video/tableiq-launch-walkthrough-v5-poster.jpg",
   captions: "/video/tableiq-launch-walkthrough-v5.vtt",
@@ -24,26 +24,24 @@ export function Film({ title, src, poster, captions }: FilmProps) {
 export function Demo() {
   return (
     <SectionShell id="demo" surface="paper-2" label="demo-title" tight>
-      <SectionHeading id="demo-title" title="A database connection. A query. An answer.">
-        See the everyday workflow: inspect your schema, open SQL, run it and check the returned rows. Configure your own AI provider when you want assistance.
+      <SectionHeading id="demo-title" title="See it run in 75 seconds.">
+        Inspect schemas, open unlimited tabs, run SQL, try optional BYOK AI, and inspect live MCP Activity — real desktop recordings on synthetic data.
       </SectionHeading>
       <Film {...CLIENT_DEMO} />
-      <p className="mt-4 text-sm text-muted">Argo + HyperFrames · Real development recordings · Labelled native 0.8.17 AI evidence · Synthetic data · Edited time</p>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-        <a href={DOWNLOAD_URL} className="font-semibold underline underline-offset-4">Try the Mac developer preview</a>
-        <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download the video</a>
-        <a href="/launch-films/" className="underline underline-offset-4">Compare the launch films</a>
-        <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline underline-offset-4">Share beta feedback</a>
+        <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Sqlward</a>
+        <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>
+        <a href="/launch-films/" className="underline underline-offset-4">All demo cuts</a>
+        <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline underline-offset-4">Share feedback</a>
       </div>
     </SectionShell>
   );
 }
 
-/** Advanced examples belong with the optional agent integration, below the client. */
 export function AdvancedDemos() {
   return (
     <div className="mt-10">
-      <h3 className="mb-6 text-xl font-semibold text-ink">Explore the agent workflow</h3>
+      <h3 className="mb-6 text-xl font-semibold text-ink">MCP walkthrough films</h3>
       <div className="grid gap-8 lg:grid-cols-2">
         {DEMOS.map((demo) => <article key={demo.id}>
           <Film {...demo} />
@@ -53,7 +51,7 @@ export function AdvancedDemos() {
           <a className="mt-3 inline-block text-sm underline underline-offset-4" href={demo.src} download>Download this video</a>
         </article>)}
       </div>
-      <p className="mt-6 text-sm text-muted">These three MCP walkthroughs use native TableIQ 0.8.15 footage and synthetic data. Cuts condense time; they are not performance benchmarks.</p>
+      <p className="mt-6 text-sm text-muted">Recorded from earlier preview builds (TableIQ v0.8.15) on synthetic data.</p>
     </div>
   );
 }

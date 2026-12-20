@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ── TableIQ design tokens (2026-05-27 — TablePlus parity overhaul) ────────
+/* ── Sqlward design tokens (2026-05-27 — TablePlus parity overhaul) ────────
    Source of truth: DESIGN.md. Light is default (:root); dark overrides via
    [data-theme="dark"]. The @theme inline block exposes them as Tailwind
    utilities so `bg-surface`, `text-muted`, `border-border` "just work" in
@@ -560,9 +560,9 @@ input[type="number"] {
 }
 
 /* Brand artwork is supplied in two fixed palettes; UI text colors must not recolor it. */
-.tableiq-brand { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
-.tableiq-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tableiq-wordmark { width: 7.8em; min-width: 96px; aspect-ratio: 415 / 120; }
-.tableiq-brand .brand-on-dark { display: none; }
-[data-theme="dark"] .tableiq-brand .brand-on-light { display: none; }
-[data-theme="dark"] .tableiq-brand .brand-on-dark { display: block; }
+.sqlward-brand { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
+.sqlward-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sqlward-wordmark { width: 7.8em; min-width: 96px; aspect-ratio: 184 / 40; }
+.sqlward-brand .brand-on-dark { display: none; }
+[data-theme="dark"] .sqlward-brand .brand-on-light { display: none; }
+[data-theme="dark"] .sqlward-brand .brand-on-dark { display: block; }

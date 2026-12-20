@@ -1,6 +1,6 @@
-TableIQ
-Copyright 2026 Rudresh Narwal
+Sqlward
+Copyright (c) 2026 Rudresh Narwal
 
-TableIQ-owned application code: AGPL-3.0-only. See LICENSE.
+Sqlward-owned application code: MIT License. See LICENSE.
 Third-party material retains its existing licenses and notices; see LICENSE-EXCEPTIONS.md.
-Previously released Apache-2.0 versions retain their original permissions.
+Previously published releases (including earlier TableIQ tags under Apache-2.0 and AGPL-3.0-only) retain their original permissions for those tags.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Collect TableIQ's own license files plus every bundled dependency's license texts into
+# Collect Sqlward's own license files plus every bundled dependency's license texts into
 # one zip: the "notices" asset attached to each release. Needs node_modules (pnpm install)
 # and the cargo registry (any cargo build/fetch) to be present.
 set -euo pipefail
@@ -35,7 +35,7 @@ cp "$root"/{LICENSE,LICENSE-EXCEPTIONS.md,LICENSING.md,NOTICE} "$work/"
 mkdir -p "$work/assets"
 cp "$root"/docs/brand/licenses/*.txt "$root/src/assets/engines/LICENSE-devicon" "$work/assets/"
 
-echo "# Third-party components bundled in TableIQ (ecosystem, name, version, declared license)" > "$list"
+echo "# Third-party components bundled in Sqlward (ecosystem, name, version, declared license)" > "$list"
 echo "# Rust target platforms scanned: $platforms" >> "$list"
 
 # Rust crates compiled into the desktop binaries (deduplicated across target platforms).

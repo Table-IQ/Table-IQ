@@ -7,7 +7,7 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::{postgres::PgDriver, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 #[tokio::test]
 async fn pg_structure_of_the_qa_seed() {
@@ -104,7 +104,7 @@ async fn mysql_structure_of_the_qa_seed() {
     let Some(url) = live_url("TIQ_MYSQL_URL") else {
         return;
     };
-    let drv = tableiq_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
+    let drv = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
 
     let items = drv.describe_table("tableiq", "order_items").await.unwrap();
     let pk: Vec<&str> =
@@ -160,7 +160,7 @@ async fn sqlite_structure_via_pragmas() {
     }
 
     let drv =
-        tableiq_lib::drivers::sqlite::SqliteDriver::connect(path.to_str().unwrap()).await.unwrap();
+        sqlward_lib::drivers::sqlite::SqliteDriver::connect(path.to_str().unwrap()).await.unwrap();
     let s = drv.describe_table("main", "items").await.unwrap();
 
     let pk: Vec<&str> = s.columns.iter().filter(|c| c.is_pk).map(|c| c.name.as_str()).collect();

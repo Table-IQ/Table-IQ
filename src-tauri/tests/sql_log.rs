@@ -13,11 +13,11 @@ use common::live_url;
 
 use std::sync::Arc;
 
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     duckdb::DuckDriver, logged::Logged, mysql::MySqlDriver, postgres::PgDriver,
     sqlite::SqliteDriver, sqlserver::SqlServerDriver, CancelToken, SqlDriver,
 };
-use tableiq_lib::sql_log::{init_tracing, SqlLog};
+use sqlward_lib::sql_log::{init_tracing, SqlLog};
 
 fn logged(inner: Arc<dyn SqlDriver>) -> (Logged, Arc<SqlLog>) {
     init_tracing();

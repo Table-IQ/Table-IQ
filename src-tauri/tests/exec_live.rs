@@ -10,7 +10,7 @@ mod common;
 use common::live_url;
 
 use arrow::array::{Array, StringArray};
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     duckdb::DuckDriver, mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, CancelToken,
     SqlDriver, StmtOutput,
 };

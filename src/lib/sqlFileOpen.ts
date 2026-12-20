@@ -73,7 +73,7 @@ export function useSqlFileBridge(): void {
         return invoke<OpenedSqlFile[]>("take_opened_sql_files");
       },
       (files) => useSqlFiles.getState().receive(files),
-      () => useSqlFiles.setState((s) => ({ errors: [...s.errors, "SQL files could not be opened. Try Open With TableIQ again."] })),
+      () => useSqlFiles.setState((s) => ({ errors: [...s.errors, "SQL files could not be opened. Try Open With Sqlward again."] })),
     );
   }, []);
 }

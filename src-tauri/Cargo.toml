@@ -1,10 +1,10 @@
 [package]
-name = "tableiq"
+name = "sqlward"
 version = "0.8.18"
-description = "TableIQ — fast, local-first, AI-assisted database client"
+description = "Sqlward — Fast, MIT open-source Rust + Arrow database workbench & fail-closed AI-agent firewall"
 authors = ["Rudresh Narwal"]
 edition = "2021"
-license = "AGPL-3.0-only"
+license = "MIT"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -12,7 +12,7 @@ license = "AGPL-3.0-only"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "tableiq_lib"
+name = "sqlward_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 # Dev-only QA harness: the real IPC commands served over HTTP (see README "Real-app QA").

@@ -3,15 +3,15 @@ import { DocumentSection } from "@/components/sections/document";
 import { guideSchema, pageMeta } from "@/lib/meta";
 
 const ROUTE = "/guides/mcp-permissions";
-const TITLE = "Troubleshoot MCP permissions: TableIQ";
-const DESCRIPTION = "How TableIQ's MCP server shares connections with coding agents: tokens, read-only defaults, refused writes, row caps and engine-specific protections, with fixes for common errors.";
+const TITLE = "MCP permissions & firewall controls: Sqlward";
+const DESCRIPTION = "How Sqlward's local MCP firewall shares connections with coding agents: constant-time bearer auth, read-only defaults, refused writes, row caps, and engine-specific protections.";
 
 export const metadata = pageMeta(ROUTE, TITLE, DESCRIPTION);
 
 export default function Page() {
   return (
     <>
-      <JsonLd data={guideSchema(ROUTE, "Troubleshoot TableIQ agent permissions", DESCRIPTION)} />
+      <JsonLd data={guideSchema(ROUTE, "Sqlward MCP permissions & firewall controls", DESCRIPTION)} />
       <DocumentSection fragment="mcp-permissions" />
     </>
   );

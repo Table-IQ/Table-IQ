@@ -11,8 +11,8 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::kv_redis::RedisDriver;
-use tableiq_lib::drivers::{KvDriver, KvReadOpts};
+use sqlward_lib::drivers::kv_redis::RedisDriver;
+use sqlward_lib::drivers::{KvDriver, KvReadOpts};
 
 #[tokio::test]
 async fn tls_connections_are_verified() {

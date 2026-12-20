@@ -1,6 +1,6 @@
 name: release
 
-# Cross-platform build/sign/package for TableIQ. Runs on GitHub-hosted runners
+# Cross-platform build/sign/package for Sqlward. Runs on GitHub-hosted runners
 # (macOS + Windows + Linux) — this is the mechanism for producing signed, notarized
 # desktop binaries, which cannot be produced from a single-OS dev sandbox.
 on:
@@ -91,11 +91,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: "TableIQ ${{ github.ref_name }}"
+          releaseName: "Sqlward ${{ github.ref_name }}"
           releaseDraft: true
           args: ${{ matrix.args }}
 
       - name: Verify signed and notarized Mac app
         if: matrix.platform == 'macos-latest'
         shell: bash
-        run: scripts/verify-macos-release.sh src-tauri/target/universal-apple-darwin/release/bundle/macos/TableIQ.app
+        run: scripts/verify-macos-release.sh src-tauri/target/universal-apple-darwin/release/bundle/macos/Sqlward.app

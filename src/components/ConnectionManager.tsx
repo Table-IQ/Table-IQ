@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import logoLight from "../assets/brand/tableiq-logo-stacked-light.svg";
-import logoDark from "../assets/brand/tableiq-logo-stacked-dark.svg";
+import logoLight from "../assets/brand/sqlward-logo-stacked-light.svg";
+import logoDark from "../assets/brand/sqlward-logo-stacked-dark.svg";
 import { ThemeToggle } from "./ThemeToggle";
 import { useSettingsUi } from "./Settings";
 import { Onboarding } from "./Onboarding";
@@ -434,15 +434,15 @@ export function ConnectionManager({ editor }: {
         )}
 
         <div className={`flex flex-col items-start gap-3 px-7 ${isMacPlatform() ? "pt-12" : "pt-6"} pb-6`}>
-          <h1 className="tableiq-brand" style={{ width: 168, aspectRatio: "246 / 236" }}>
-            <img className="brand-on-light" src={logoLight} alt="TableIQ" />
-            <img className="brand-on-dark" src={logoDark} alt="TableIQ" />
+          <h1 className="sqlward-brand" style={{ width: 168, aspectRatio: "160 / 128" }}>
+            <img className="brand-on-light" src={logoLight} alt="Sqlward" />
+            <img className="brand-on-dark" src={logoDark} alt="Sqlward" />
           </h1>
           <div className="text-[12px] text-muted">Version {APP_VERSION}</div>
           <div className="mt-1 text-[11px] leading-relaxed text-muted-2">
             Local-first · zero telemetry
             <br />
-            Open source · AGPL-3.0-only
+            Open source · MIT
           </div>
         </div>
 
@@ -461,7 +461,7 @@ export function ConnectionManager({ editor }: {
               onClick={async () => {
                 try {
                   await downloadText(
-                    "tableiq-connections.json",
+                    "sqlward-connections.json",
                     await exportConnections(),
                     "application/json",
                   );

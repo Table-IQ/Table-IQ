@@ -41,7 +41,7 @@ pub(super) struct RedisScanArgs {
     pub pattern: Option<String>,
     /// `next_cursor` of the previous page, as text. Omit for the first page.
     pub cursor: Option<String>,
-    /// Keys wanted, 1 to 1000 (never more than the row cap set in TableIQ); a page can hold a few more.
+    /// Keys wanted, 1 to 1000 (never more than the row cap set in Sqlward); a page can hold a few more.
     pub count: Option<i64>,
 }
 
@@ -53,7 +53,7 @@ pub(super) struct RedisGetArgs {
     pub key: String,
     /// `next` of the previous page, as text, for a list, sorted set, set, hash or stream. Omit for the first page.
     pub cursor: Option<String>,
-    /// Items wanted, 1 to 1000 (never more than the row cap set in TableIQ); a set or hash page can hold a few more.
+    /// Items wanted, 1 to 1000 (never more than the row cap set in Sqlward); a set or hash page can hold a few more.
     pub count: Option<i64>,
     /// RedisJSON path for a JSON key, e.g. `$.user.name` or `$..id`; letters, digits and `_ . $ [ ] ' " * -` only,
     /// up to 128 bytes. Omit for the whole document.
@@ -181,7 +181,7 @@ fn db_err(e: impl std::fmt::Display) -> String {
         return s;
     }
     crate::applog::log("error", &format!("MCP: Redis: {s}"));
-    "Redis could not be reached or did not answer. Ask the user to check the connection in TableIQ.".into()
+    "Redis could not be reached or did not answer. Ask the user to check the connection in Sqlward.".into()
 }
 
 /// The live session for `conn`, connecting on demand (one connect at a time per connection).

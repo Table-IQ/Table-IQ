@@ -6867,6 +6867,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "sqlward"
+version = "0.8.18"
+dependencies = [
+ "arrow 53.4.1",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "dirs 5.0.1",
+ "duckdb",
+ "extism",
+ "futures-util",
+ "keyring",
+ "libc",
+ "libsqlite3-sys",
+ "mongodb",
+ "parquet",
+ "redis",
+ "reqwest 0.12.28",
+ "rmcp",
+ "russh",
+ "semver",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tiberius",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "sqlx"
 version = "0.8.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7326,47 +7367,6 @@ dependencies = [
  "rustix 0.38.44",
  "windows-sys 0.59.0",
  "winx",
-]
-
-[[package]]
-name = "tableiq"
-version = "0.8.18"
-dependencies = [
- "arrow 53.4.1",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "dirs 5.0.1",
- "duckdb",
- "extism",
- "futures-util",
- "keyring",
- "libc",
- "libsqlite3-sys",
- "mongodb",
- "parquet",
- "redis",
- "reqwest 0.12.28",
- "rmcp",
- "russh",
- "semver",
- "serde",
- "serde_json",
- "sqlx",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tempfile",
- "thiserror 2.0.18",
- "tiberius",
- "tokio",
- "tokio-util",
- "tracing",
- "tracing-subscriber",
- "uuid",
 ]
 
 [[package]]

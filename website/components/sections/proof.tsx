@@ -4,25 +4,22 @@ import { SectionShell } from "@/components/blocks/section-shell";
 
 export function Proof() {
   return (
-    <SectionShell id="mcp-preview" surface="paper-3" label="proof-title">
-      <SectionHeading id="proof-title" title="See your coding agent’s database activity.">
-        Connect a coding agent through MCP, then inspect its recent calls, redacted SQL, row counts and outcomes in TableIQ.
+    <SectionShell id="mcp-preview" surface="paper-3" label="proof-title" tight>
+      <SectionHeading id="proof-title" title="Every agent call, visible and auditable.">
+        Inspect redacted SQL, row counts, latency, client label, and exact guard refusals right inside the workbench.
       </SectionHeading>
       <ul className="mb-8 grid gap-6 text-ink-2 md:grid-cols-3">
-        <li><strong className="block font-medium text-ink">Choose what to share.</strong> Select connections in Settings → MCP. Writes are off by default.</li>
-        <li><strong className="block font-medium text-ink">Inspect recent calls.</strong> Open a connection and choose MCP Activity in the top toolbar to see what the agent requested.</li>
-        <li><strong className="block font-medium text-ink">Check the outcome.</strong> See timing, row counts and whether a call succeeded, failed or was refused.</li>
+        <li><strong className="block font-medium text-ink">Explicit allowlists.</strong> Share only selected connections in Settings → MCP. Unshared databases stay invisible.</li>
+        <li><strong className="block font-medium text-ink">Inspect recent calls.</strong> Open MCP Activity from the toolbar or <kbd>⌘K</kbd> to see every tool call live.</li>
+        <li><strong className="block font-medium text-ink">Verify outcomes.</strong> Distinguish successful reads, timeouts, and fail-closed write refusals instantly.</li>
       </ul>
       <figure className="rounded-card border border-rule bg-paper p-3 md:p-4">
-        <ProductShot name="mcp" sizes="100vw" width={2360} height={688} alt="Illustrative MCP Activity interface with read queries and a refused write" />
-        <figcaption className="mt-4 max-w-3xl px-1 text-ink-2">
-          Illustrative interface preview with sample calls, including a refused write. The walkthrough shows real native TableIQ interactions with synthetic data.
+        <ProductShot name="mcp" sizes="100vw" width={2360} height={688} alt="Sqlward MCP Activity tab displaying read queries and a blocked UPDATE statement" />
+        <figcaption className="mt-4 max-w-3xl px-1 text-sm text-ink-2">
+          In-memory ring of the last 1,000 calls with redacted SQL (capped at 4 KiB). No full result sets retained.
         </figcaption>
       </figure>
-      <p className="mt-6 max-w-3xl text-sm text-muted">
-        Activity is a local view of the most recent 1,000 calls. SQL is redacted and can be shortened; full result sets are not stored here. It is not a permanent audit record.
-      </p>
-      <a href="/video/tableiq-argo-mcp-56s.mp4" className="mt-6 inline-flex min-h-11 items-center font-semibold underline decoration-rule underline-offset-4 hover:text-ink-2">Watch the 56-second MCP walkthrough</a>
+      <a href="/video/tableiq-argo-mcp-56s.mp4" className="mt-6 inline-flex min-h-11 items-center font-semibold text-signal underline decoration-rule underline-offset-4 hover:text-ink">Watch the 56-second MCP walkthrough</a>
     </SectionShell>
   );
 }

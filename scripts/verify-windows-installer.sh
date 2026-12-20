@@ -3,7 +3,7 @@ set -euo pipefail
 
 installer="${1:-}"
 if [[ -z "$installer" || ! -f "$installer" ]]; then
-  echo "Usage: verify-windows-installer.sh <TableIQ_*_x64-setup.exe>" >&2
+  echo "Usage: verify-windows-installer.sh <Sqlward_*_x64-setup.exe>" >&2
   exit 1
 fi
 
@@ -29,9 +29,9 @@ trap 'rm -rf "$tmp"' EXIT
 echo "==> Extracting NSIS payload with 7z"
 7z x -y -o"$tmp" "$installer" >/dev/null
 
-exe="$(find "$tmp" -maxdepth 2 -iname 'tableiq.exe' -type f | head -n1 || true)"
+exe="$(find "$tmp" -maxdepth 2 -iname 'sqlward.exe' -type f | head -n1 || true)"
 if [[ -z "$exe" ]]; then
-  echo "ERROR: TableIQ.exe not found inside extracted installer:" >&2
+  echo "ERROR: Sqlward.exe not found inside extracted installer:" >&2
   find "$tmp" -maxdepth 3 >&2
   exit 1
 fi

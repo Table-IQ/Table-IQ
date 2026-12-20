@@ -17,8 +17,8 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
-use tableiq_lib::drivers::{doc_weaviate::WeaviateDriver, DocumentDriver, DriverError, FindOpts};
-use tableiq_lib::sql_log::{SqlLog, CURRENT};
+use sqlward_lib::drivers::{doc_weaviate::WeaviateDriver, DocumentDriver, DriverError, FindOpts};
+use sqlward_lib::sql_log::{SqlLog, CURRENT};
 
 fn opts(filter: &str, skip: u64, limit: i64) -> FindOpts {
     FindOpts { filter: filter.into(), skip, limit, ..Default::default() }

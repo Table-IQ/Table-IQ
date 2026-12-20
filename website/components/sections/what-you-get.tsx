@@ -4,23 +4,23 @@ import { SectionShell } from "@/components/blocks/section-shell";
 import { ScreenTabs } from "@/components/motion/screen-tabs";
 
 const SCREENS = [
-  { id: "query", label: "Query", caption: "Write SQL and inspect the returned rows in the same place.", shot: <ProductShot name="sql" width={1600} height={1000} alt="SQL editor with a query joining orders and customers, and its result grid below" /> },
-  { id: "browse", label: "Browse", caption: "Browse your data, with the full database in view.", shot: <ProductShot name="hero" width={2360} height={1475} alt="TableIQ showing the orders table of a storefront Postgres database, with the schema sidebar, a paged data grid and the table inspector" /> },
-  { id: "review", label: "Review", caption: "Inspect the exact SQL before committing staged changes.", shot: <ProductShot name="staged" width={1600} height={1000} alt="Staged cell edits in the data grid with the pending SQL ready to review" /> },
-  { id: "schema", label: "Schema", caption: "Follow the foreign keys across your database.", shot: <ProductShot name="erd" width={1600} height={1000} alt="Entity relationship diagram of the storefront database: customers, orders, order items, products and shipments" /> },
+  { id: "query", label: "Query", caption: "Multi-statement SQL editor with syntax highlighting, autocomplete, and result grids.", shot: <ProductShot name="sql" width={1600} height={1000} alt="Sqlward SQL editor joining orders and customers with result grid below" /> },
+  { id: "browse", label: "Browse", caption: "Keyset-paged Arrow grid with clickable foreign-key navigation and instant filters.", shot: <ProductShot name="hero" width={2360} height={1475} alt="Sqlward browsing orders with schema sidebar, paged data grid and inspector" /> },
+  { id: "review", label: "Stage & Review", caption: "Inspect the exact BEGIN … COMMIT transaction and optimistic locks before applying edits.", shot: <ProductShot name="staged" width={1600} height={1000} alt="Sqlward staged cell edits with pending SQL transaction preview" /> },
+  { id: "schema", label: "ERD", caption: "Follow foreign keys visually across your database schema.", shot: <ProductShot name="erd" width={1600} height={1000} alt="Sqlward entity relationship diagram of customers, orders, order items, products and shipments" /> },
 ];
 
 const POINTS = [
-  { title: "Write and run SQL", body: "Run multi-statement SQL, inspect result grids, save queries and see a log of every statement." },
-  { title: "Review staged edits", body: "Stage edits, inspect the exact SQL, then commit in one transaction. Production connections ask first." },
-  { title: "Explore your schema", body: "Inspect columns, indexes and triggers, or follow foreign keys in a schema diagram." },
+  { title: "Fast SQL workbench", body: "Multi-statement execution, saved queries, masked SQL history, column profiling, and instant exports." },
+  { title: "Atomic staged edits", body: "Stage inserts, updates, and deletes across rows; review the exact SQL and commit inside one transaction." },
+  { title: "Visual schema & ERD", body: "Inspect columns, indexes, triggers, and clickable foreign-key diagrams without leaving your keyboard." },
 ];
 
 export function WhatYouGet() {
   return (
     <SectionShell id="features" label="features-title">
-      <SectionHeading id="features-title" title={<>Query data.<br />Review changes. Commit.</>}>
-        Write SQL, browse results and stage edits. Review the exact SQL before applying your changes.
+      <SectionHeading id="features-title" title={<>Query fast.<br />Stage safely. Commit.</>}>
+        Built for everyday SQL velocity — calm density, keyboard shortcuts, and explicit transaction control.
       </SectionHeading>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <dl className="space-y-8 lg:col-span-4">
@@ -33,7 +33,6 @@ export function WhatYouGet() {
         </dl>
         <div className="lg:col-span-8">
           <ScreenTabs screens={SCREENS} initial="query" />
-          <p className="mt-3 text-sm text-muted">Interface previews with sample data. Engine capabilities vary; see the supported database details below.</p>
         </div>
       </div>
     </SectionShell>

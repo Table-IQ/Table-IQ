@@ -11,11 +11,11 @@ use std::time::{Duration, Instant};
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     clickhouse::ClickHouseDriver, logged::Logged, CancelToken, ColumnFilter, DriverError, EditSpec,
     FilterOp, ObjectKind, SortKey, SqlDriver, EXACT_COUNT_MAX,
 };
-use tableiq_lib::sql_log::{init_tracing, SqlLog};
+use sqlward_lib::sql_log::{init_tracing, SqlLog};
 
 async fn drv() -> Option<ClickHouseDriver> {
     let url = live_url("TIQ_CLICKHOUSE_URL")?;
@@ -455,7 +455,7 @@ async fn a_readonly_one_account_works_by_dropping_the_refused_settings() {
 async fn query_ids_do_not_collide_with_another_instances() {
     let Some(url) = live_url("TIQ_CLICKHOUSE_URL") else { return };
     let d = Arc::new(drv().await.unwrap());
-    // Another TableIQ's query, under the id this process's first label would have used before the suffix.
+    // Another Sqlward's query, under the id this process's first label would have used before the suffix.
     let token = CancelToken::new();
     let old_style_id = token.label();
     let u = reqwest::Url::parse(&url).unwrap();

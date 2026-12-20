@@ -8,7 +8,7 @@ mod common;
 use common::live_url;
 
 use sqlx::postgres::PgPoolOptions;
-use tableiq_lib::drivers::{postgres::PgDriver, EditSpec, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, EditSpec, SqlDriver};
 
 fn col_text(batch: &arrow::record_batch::RecordBatch, col: &str, row: usize) -> String {
     let idx = batch.schema().index_of(col).unwrap();

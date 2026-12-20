@@ -1,4 +1,4 @@
-//! SSH tunneling for TableIQ (Slice 5).
+//! SSH tunneling for Sqlward (Slice 5).
 //!
 //! A connection may be tunneled through an SSH bastion via a real, in-process local
 //! port-forward (russh, pure Rust). The DB driver connects to a local socket

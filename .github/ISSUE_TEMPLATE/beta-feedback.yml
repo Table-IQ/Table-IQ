@@ -1,49 +1,40 @@
-name: Beta feedback
-description: Tell us whether TableIQ helped with a real task. Completely optional.
-title: "[Beta feedback]: "
+name: Feedback
+description: Share how Sqlward worked on a real task or switching from TablePlus/DBeaver.
+title: "[Feedback]: "
 labels: []
 body:
   - type: markdown
     attributes:
-      value: |
-        This creates a **public GitHub issue** under your GitHub account. Do not include email addresses, credentials, connection URLs, SQL, screenshots or results containing private data. This feedback is optional and never required to use TableIQ.
+      value: "This creates a public GitHub issue. Do not include credentials, emails, private SQL, or sensitive rows."
   - type: input
     id: version
     attributes:
-      label: TableIQ version and Mac type
-      placeholder: "For example: 0.8.15, Apple silicon"
+      label: Sqlward version and OS
+      placeholder: "0.9.0, macOS Apple Silicon"
   - type: input
     id: database
     attributes:
       label: Database engine
-      placeholder: "For example: PostgreSQL or SQLite. No host or database names."
+      placeholder: "PostgreSQL, SQLite, DuckDB, MySQL, MongoDB, Redis…"
   - type: textarea
     id: task
     attributes:
-      label: What task did you want to complete?
-      description: Describe the workflow without private data.
+      label: What did you use Sqlward for?
   - type: dropdown
     id: outcome
     attributes:
       label: How did it go?
       options:
-        - I completed a useful task
-        - I got blocked installing the app
-        - I got blocked connecting a database
-        - A missing feature or bug blocked the task
-        - I have not tried a task yet
-        - I prefer my existing tool
+        - Smooth — I would use this daily
+        - Good, but one thing slowed me down
+        - Blocked installing or connecting
+        - Missing a feature I need to switch
+        - Prefer my current client
   - type: textarea
     id: friction
     attributes:
-      label: What helped or got in the way?
+      label: What impressed you or got in the way?
   - type: input
     id: source
     attributes:
-      label: Where did you find TableIQ? (optional)
-  - type: checkboxes
-    id: followup
-    attributes:
-      label: Follow-up (optional)
-      options:
-        - label: The maintainer may ask me about my experience here on GitHub after 7 and 14 days.
+      label: Where did you hear about Sqlward? (optional)

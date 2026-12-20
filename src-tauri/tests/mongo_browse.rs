@@ -13,7 +13,7 @@ use common::live_url;
 use mongodb::bson::{doc, Document};
 use mongodb::Client;
 use serde_json::{json, Value};
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     doc_mongo::MongoDriver, DocChange, DocumentDriver, FindOpts, CHANGED_SINCE_LOADED, ROW_GONE,
 };
 
@@ -441,7 +441,7 @@ async fn aggregate_refuses_writes_and_bad_pipelines() {
 #[tokio::test]
 async fn driver_calls_reach_the_sql_log() {
     use std::sync::Arc;
-    use tableiq_lib::sql_log::{SqlLog, CURRENT};
+    use sqlward_lib::sql_log::{SqlLog, CURRENT};
     let Some((drv, url)) = replica().await else { return };
     let s = Scratch::new(&url, "log");
     let log = Arc::new(SqlLog::default());

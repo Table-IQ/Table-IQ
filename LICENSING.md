@@ -1,28 +1,16 @@
-# TableIQ licensing
+# Sqlward licensing
 
-TableIQ-owned application code uses **AGPL-3.0-only**. The authoritative terms are in [LICENSE](LICENSE), with copyright in [NOTICE](NOTICE) and separately licensed material listed in [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md). This summary does not change those terms.
+Sqlward-owned application code is licensed under the **MIT License**. The authoritative terms are in [LICENSE](LICENSE), copyright in [NOTICE](NOTICE), and third-party notices in [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md).
 
-## Using TableIQ
+## Using, modifying, and redistributing Sqlward
 
-AGPL permits personal and commercial use. Using the client to query a proprietary database does not make that database or your unrelated application AGPL. The source license applies to developer previews as well as stable builds; signing status does not change it.
+You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies of Sqlward-owned application code for personal or commercial use, provided you include the copyright and permission notice from [LICENSE](LICENSE).
 
-## Redistributing or modifying
+- **No CLA required.** Contributions are accepted under the standard MIT inbound = outbound convention (you confirm you have the right to contribute your change under the project's MIT License).
+- **No corporate copyleft friction.** Using Sqlward on developer laptops, embedding it in internal developer environments, or modifying it internally does not require disclosing your proprietary source code.
+- **Third-party notices.** Bundled fonts, database engine marks, Rust crates, and npm packages keep their own upstream licenses and trademark rights. See [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md).
+- **Historical tags.** Earlier releases published as TableIQ under Apache-2.0 or AGPL-3.0-only remain governed by the license attached to those specific tags.
 
-Keep applicable notices and comply with the license's corresponding-source and other requirements when conveying covered software. Section 13 describes the source offer for remote users of modified network-interacting versions. Consult the actual license for your situation; this short guide is not a complete compliance audit or an extra linking exception.
+## Free core commitment
 
-Released binaries should be accompanied by their matching source, required notices and build information. Third-party fonts, database marks and dependencies retain their own terms and trademark rights. Previously released Apache-2.0 versions retain the permissions already granted for those versions.
-
-## Free product and financial support
-
-All database engines, MCP/guard, BYOK AI, staged edits, SSH, unlimited connections and all features in the first public release remain free under the published pledge. Optional donations or paid assistance do not restrict those rights. Future paid services or genuinely new capabilities require their own defined scope; they are not available merely because they appear in a plan.
-
-Alternate commercial licensing requires sufficient rights from all relevant copyright holders and compatible dependency terms. No alternate license is offered by this document. See [SUPPORT.md](SUPPORT.md) for help and sustainability options.
-
-## Contributor agreement
-
-New contributions require the [Contributor License Agreement](CLA.md), which
-grants Rudresh Narwal additional rights, including commercial sublicensing and
-relicensing, while contributors retain copyright. The CLA does not change the
-published AGPL license, third-party terms or rights in contributions submitted
-and merged before acceptance. Earlier contributors need separate agreements before their
-work can be relicensed beyond its existing terms.
+Every database engine, the local MCP firewall and adversarial guard, BYOK/Ollama AI, staged edits, SSH tunnels, unlimited tabs, and unlimited connections are free under the MIT License. See [SUPPORT.md](SUPPORT.md) for optional sponsorship and community support.

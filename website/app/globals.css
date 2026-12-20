@@ -1,42 +1,48 @@
 @import "tailwindcss";
 
-/* Brand tokens (brand/tokens.json). Dark Ledger Ink is the default; light is Pearl. */
+/* Sqlward unified neutral palette (matches desktop app #0F1115 / #FFFFFF grounds; zero blue wash / navy fog). */
 :root {
   color-scheme: dark;
-  --paper: #0c1a2b;
-  --paper-2: #142337;
-  --paper-3: #1d3047;
-  --ink: #f1f6fb;
-  --ink-2: #bdcbdc;
-  --muted: #a1b3c9;
-  --rule: #34465d;
-  --accent: #accbed;
-  --accent-ink: #0c1a2b;
-  --signal: #38d6e0;
-  --error: #f0b9ae;
-  --success: #c2d9c9;
-  --band: #f1f6fb;
-  --band-ink: #0c1a2b;
-  --band-muted: #354a62;
+  --paper: #0f1115;
+  --paper-2: #161a21;
+  --paper-3: #1e232c;
+  --ink: #e6eef8;
+  --ink-2: #b1c0d2;
+  --muted: #8a97ab;
+  --rule: #2a303a;
+  --accent: #e6eef8;
+  --accent-ink: #0f1115;
+  --signal: #3dbfb0;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --error: #f87171;
+  --success: #34d399;
+  --band: #f5f5f5;
+  --band-ink: #202124;
+  --band-muted: #45484d;
   --gutter: 64px;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #f1f6fb;
-  --paper-2: #e4edf6;
-  --paper-3: #d5e2ef;
-  --ink: #0c1a2b;
-  --ink-2: #354a62;
-  --muted: #475d76;
-  --rule: #b7cadd;
-  --accent: #335781;
-  --accent-ink: #f1f6fb;
+  --paper: #ffffff;
+  --paper-2: #f5f5f5;
+  --paper-3: #ebebec;
+  --ink: #202124;
+  --ink-2: #45484d;
+  --muted: #5c6068;
+  --rule: #d2d3d6;
+  --accent: #202124;
+  --accent-ink: #ffffff;
   --signal: #0b7480;
-  --error: #8e3d32;
-  --success: #37664a;
-  --band: #0c1a2b;
-  --band-ink: #f1f6fb;
-  --band-muted: #a1b3c9;
+  --ok: #047857;
+  --warn: #9a5408;
+  --danger: #b91c1c;
+  --error: #b91c1c;
+  --success: #047857;
+  --band: #0f1115;
+  --band-ink: #e6eef8;
+  --band-muted: #b1c0d2;
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; } }
 @media (max-width: 40rem) { :root { --gutter: 20px; } }
@@ -52,28 +58,32 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-signal: var(--signal);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
   --color-error: var(--error);
   --color-success: var(--success);
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
   --color-band-muted: var(--band-muted);
-  --color-pearl: #f1f6fb;
+  --color-pearl: #f5f5f5;
 
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
 
-  --text-display: clamp(2.5rem, 3.6vw + 0.75rem, 4.5rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.04em;
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
-  --text-section--line-height: 1.04;
-  --text-section--letter-spacing: -0.035em;
-  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-display: clamp(2.4rem, 3.4vw + 0.7rem, 4.1rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.035em;
+  --text-section: clamp(2rem, 2.4vw + 0.9rem, 3.25rem);
+  --text-section--line-height: 1.05;
+  --text-section--letter-spacing: -0.03em;
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.55rem);
   --text-title--line-height: 1.2;
-  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-lead: clamp(1.0625rem, 0.3vw + 0.95rem, 1.25rem);
   --text-lead--line-height: 1.5;
 
-  --radius-card: 8px;
+  --radius-card: 10px;
+  --radius-md: 6px;
   --radius-pill: 4px;
   --container-site: 1440px;
   --container-prose: 72ch;
@@ -87,18 +97,16 @@
 @layer base {
   html { background: var(--paper); scroll-padding-top: 88px; }
   body { @apply bg-paper text-ink font-sans antialiased; font-size: 1rem; line-height: 1.6; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-  ::selection { background: var(--accent); color: var(--accent-ink); }
-  code, kbd, pre { @apply font-mono; font-size: 0.875em; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: var(--signal); color: #0f1115; }
+  code, kbd, pre { @apply font-mono; font-size: 0.875em; font-variant-numeric: tabular-nums; }
   kbd { @apply rounded-pill border border-rule px-1 py-px; }
-  /* JS-only controls stay hidden until script marks the page interactive. */
   html:not(.js) [data-needs-js] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   }
 }
 
-/* Long-form reading: guides and licensing render supplied HTML verbatim. */
 @layer components {
   .document { @apply mx-auto max-w-prose; }
   .document-header { @apply pb-10 border-b border-rule mb-12; }
@@ -115,7 +123,7 @@
   .document ol, .document ul { @apply my-4 pl-6 space-y-2; }
   .document ol { list-style: decimal; }
   .document ul { list-style: disc; }
-  .document a:not(.button) { @apply text-ink underline decoration-rule underline-offset-4 hover:decoration-accent; }
+  .document a:not(.button) { @apply text-ink underline decoration-rule underline-offset-4 hover:decoration-signal; }
   .document strong { @apply text-ink font-semibold; }
   .document pre { @apply my-6 overflow-x-auto rounded-card border border-rule bg-paper-2 p-5 text-sm leading-relaxed; }
   .document :not(pre) > code { @apply rounded-pill bg-paper-2 px-1.5 py-0.5; }
@@ -126,21 +134,17 @@
   .document .button { @apply inline-flex min-h-11 items-center rounded-pill bg-ink px-5 font-medium text-paper no-underline; }
 }
 
-/* Hero entrance, set before paint by the head script (html.motion = JS on and motion allowed).
-   Headline and screenshot move but never start invisible, so LCP is not delayed. */
-@keyframes rise { from { transform: translateY(28px); } }
+@keyframes rise { from { transform: translateY(20px); } }
 @keyframes trace-safety { to { opacity: 1; } }
-html.motion .hero-rise { animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
-html.motion .hero-rise-2 { animation: rise 0.8s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both; }
-html.motion .hero-rise-3 { animation: rise 0.9s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
-/* Trace rows wait for the replay; if script fails they still appear after 5s. */
+html.motion .hero-rise { animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+html.motion .hero-rise-2 { animation: rise 0.65s 0.06s cubic-bezier(0.16, 1, 0.3, 1) both; }
+html.motion .hero-rise-3 { animation: rise 0.75s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
 html.motion .trace-row { opacity: 0; animation: trace-safety 0.3s 4s forwards; }
 html.js .screen-panel:not([data-active]) { display: none; }
 html.js .screen-panel { margin-bottom: 0; }
 .dot-field { background-image: radial-gradient(var(--rule) 1px, transparent 1.2px); background-size: 14px 14px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
 
-/* Header: quiet navigation, one clear action, and a native modal on small screens. */
-.header-bar { box-shadow: 0 8px 32px rgb(0 0 0 / 0.04); }
+.header-bar { box-shadow: 0 8px 32px rgb(0 0 0 / 0.06); }
 .header-link[aria-current="page"] { background: var(--paper-2); }
 .mobile-menu::backdrop { background: var(--paper); }
 html:has(.mobile-menu[open]) { overflow: hidden; }

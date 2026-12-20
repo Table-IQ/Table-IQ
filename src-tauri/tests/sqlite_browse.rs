@@ -1,7 +1,7 @@
 //! SQLite driver integration test — no external server; uses a temp .db file.
 
 use sqlx::sqlite::SqlitePoolOptions;
-use tableiq_lib::drivers::{sqlite::SqliteDriver, EditSpec, ObjectKind, SqlDriver};
+use sqlward_lib::drivers::{sqlite::SqliteDriver, EditSpec, ObjectKind, SqlDriver};
 
 fn col_text(b: &arrow::record_batch::RecordBatch, c: &str, r: usize) -> String {
     let i = b.schema().index_of(c).unwrap();

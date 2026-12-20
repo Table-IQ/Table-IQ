@@ -17,7 +17,7 @@ use common::live_url;
 
 use sqlx::sqlite::SqlitePoolOptions;
 use sqlx::{Pool, Sqlite};
-use tableiq_lib::drivers::{sqlite::SqliteDriver, EditSpec, SqlDriver};
+use sqlward_lib::drivers::{sqlite::SqliteDriver, EditSpec, SqlDriver};
 
 /// The driver under test plus an independent pool on the same file, used only to set the
 /// fixture up and to observe what the driver actually wrote.
@@ -116,7 +116,7 @@ async fn postgres_apply_edit_refuses_an_empty_primary_key() {
     let Some(url) = live_url("TIQ_PG_URL") else {
         return;
     };
-    let drv = tableiq_lib::drivers::postgres::PgDriver::connect(&url).await.expect("connect");
+    let drv = sqlward_lib::drivers::postgres::PgDriver::connect(&url).await.expect("connect");
     let err = drv.apply_edit("public", "t", &empty_pk_edit()).await.expect_err("no identity");
     assert!(err.to_string().contains("primary key"), "unhelpful error: {err}");
 }
@@ -126,7 +126,7 @@ async fn mysql_apply_edit_refuses_an_empty_primary_key() {
     let Some(url) = live_url("TIQ_MYSQL_URL") else {
         return;
     };
-    let drv = tableiq_lib::drivers::mysql::MySqlDriver::connect(&url).await.expect("connect");
+    let drv = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.expect("connect");
     let err = drv.apply_edit("tableiq", "t", &empty_pk_edit()).await.expect_err("no identity");
     assert!(err.to_string().contains("primary key"), "unhelpful error: {err}");
 }
@@ -161,10 +161,10 @@ async fn mysql_case_fixture(pool: &sqlx::Pool<sqlx::MySql>, table: &str) {
 }
 
 async fn mysql_pool_and_driver(
-) -> Option<(sqlx::Pool<sqlx::MySql>, tableiq_lib::drivers::mysql::MySqlDriver)> {
+) -> Option<(sqlx::Pool<sqlx::MySql>, sqlward_lib::drivers::mysql::MySqlDriver)> {
     let url = live_url("TIQ_MYSQL_URL")?;
     let pool = sqlx::mysql::MySqlPoolOptions::new().connect(&url).await.unwrap();
-    let drv = tableiq_lib::drivers::mysql::MySqlDriver::connect(&url).await.expect("connect");
+    let drv = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.expect("connect");
     Some((pool, drv))
 }
 

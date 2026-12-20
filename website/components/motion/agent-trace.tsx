@@ -67,7 +67,7 @@ export function AgentTrace() {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-muted">Illustrative trace, not a live log. In TableIQ, open MCP Activity in the top toolbar to inspect recent calls.</p>
+      <p className="mt-3 text-xs text-muted">Illustrative trace, not a live log. In Sqlward, open MCP Activity in the top toolbar to inspect recent calls.</p>
     </div>
   );
 }
