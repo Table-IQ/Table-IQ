@@ -20,6 +20,7 @@ import { loadToolbar, orderedIds, saveToolbar, type ToolbarPref } from "../lib/t
 import { DEFAULT_HIDDEN_TOOLBAR_IDS, DEFAULT_TOOLBAR_PREF, TOOLBAR_ITEMS } from "../lib/toolbarItems";
 import { loadBackupToolDir, saveBackupToolDir } from "../lib/backup";
 import { detectBackupTools, type BackupToolInfo } from "../lib/commands";
+import { isMacPlatform } from "../lib/shortcut";
 
 export type Section = "general" | "editor" | "ai" | "toolbar" | "backup" | "mcp" | "updates";
 
@@ -359,19 +360,29 @@ function BackupSection() {
     }
   };
 
+  const mac = isMacPlatform();
+  const windows = typeof navigator !== "undefined" && /Win/.test(navigator.userAgent);
+  const toolsPlaceholder = mac
+    ? "/opt/homebrew/opt/libpq/bin"
+    : windows
+      ? "C:\\Program Files\\PostgreSQL\\16\\bin"
+      : "/usr/bin";
+
   return (
     <div className="space-y-4 p-4">
       <p className="text-xs text-muted">
         Postgres and MySQL backups run <span className="font-mono">pg_dump</span> /{" "}
-        <span className="font-mono">mysqldump</span>. TableIQ looks in this folder first, then
-        PATH, Homebrew and Postgres.app.
+        <span className="font-mono">mysqldump</span>.{" "}
+        {mac
+          ? "TableIQ looks in this folder first, then PATH, Homebrew and Postgres.app."
+          : "TableIQ looks in this folder first, then PATH and standard PostgreSQL/MySQL install folders."}
       </p>
       <Field label="Tools folder">
         <input
           className={`${selectField} w-72 font-mono`}
           value={dir}
           spellCheck={false}
-          placeholder="/opt/homebrew/opt/libpq/bin"
+          placeholder={toolsPlaceholder}
           onChange={(e) => {
             setDir(e.target.value);
             saveBackupToolDir(e.target.value);

@@ -374,3 +374,25 @@ jobs:
       - name: Live tests that must not skip
         working-directory: src-tauri
         run: TIQ_REQUIRE_LIVE=1 cargo test --locked --test meilisearch_live --test qdrant_live --test chroma_live --test weaviate_live --test influxdb_live
+
+  windows:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          key: windows
+      - name: Unit tests
+        working-directory: src-tauri
+        run: cargo test --locked --lib
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets --locked -- -D warnings

@@ -398,6 +398,15 @@ pnpm tauri dev
 server. `pnpm dev` alone serves just the frontend, with the Rust IPC layer mocked in
 `src/lib/commands.ts` (no database needed) — useful for pure UI work.
 
+To build and verify Linux (`.deb`, `.rpm`, `.AppImage`) and Windows (`.exe` NSIS)
+installers cleanly inside Docker without touching host toolchains, see
+[docs/PACKAGING.md](docs/PACKAGING.md):
+
+```sh
+scripts/docker-build-test.sh linux
+scripts/docker-build-test.sh windows
+```
+
 <details>
 <summary>Tests, local databases, and real-app QA</summary>
 

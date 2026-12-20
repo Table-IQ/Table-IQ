@@ -22,10 +22,28 @@ pub struct AvailableUpdate {
     release_url: String,
 }
 
+fn asset_matches_platform(name: &str, target_os: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    match target_os {
+        "macos" => lower.ends_with(".dmg"),
+        "windows" => lower.ends_with(".exe") || lower.ends_with(".msi"),
+        "linux" => lower.ends_with(".appimage") || lower.ends_with(".deb") || lower.ends_with(".rpm"),
+        _ => false,
+    }
+}
+
 fn select_update(releases: Vec<Release>, current: &str) -> Result<Option<AvailableUpdate>, String> {
+    select_update_for_os(releases, current, std::env::consts::OS)
+}
+
+fn select_update_for_os(
+    releases: Vec<Release>,
+    current: &str,
+    target_os: &str,
+) -> Result<Option<AvailableUpdate>, String> {
     let current = semver::Version::parse(current).map_err(|_| "Invalid installed version")?;
     let mut candidates: Vec<_> = releases.into_iter().filter_map(|r| {
-        if r.draft || !r.assets.iter().any(|a| a.state == "uploaded" && a.name.ends_with(".dmg")) {
+        if r.draft || !r.assets.iter().any(|a| a.state == "uploaded" && asset_matches_platform(&a.name, target_os)) {
             return None;
         }
         // Both public developer-preview tags and future stable tags are supported.
@@ -72,8 +90,14 @@ pub async fn check_for_updates() -> Result<Option<AvailableUpdate>, String> {
 mod tests {
     use super::*;
     fn release(tag: &str, draft: bool, downloadable: bool) -> Release {
+        let asset = match std::env::consts::OS {
+            "macos" => "TableIQ_aarch64.dmg",
+            "windows" => "TableIQ_x64-setup.exe",
+            "linux" => "TableIQ_amd64.deb",
+            _ => "TableIQ_aarch64.dmg",
+        };
         Release { tag_name: tag.into(), draft, assets: if downloadable {
-            vec![Asset { name: "TableIQ_aarch64.dmg".into(), state: "uploaded".into() }]
+            vec![Asset { name: asset.into(), state: "uploaded".into() }]
         } else { vec![] } }
     }
     #[test]
@@ -91,5 +115,28 @@ mod tests {
         let result = select_update(vec![release("v0.8.16-rc.1", false, true), release("v0.8.16", false, true), release("v0.9.0/evil", false, true)], "0.8.15").unwrap().unwrap();
         assert_eq!(result.version, "0.8.16");
         assert!(select_update(vec![], "invalid").is_err());
+    }
+
+    #[test]
+    fn matches_assets_per_platform_and_ignores_other_os_only_releases() {
+        let mac_only = Release {
+            tag_name: "preview-v0.9.0".into(),
+            draft: false,
+            assets: vec![Asset { name: "TableIQ_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }],
+        };
+        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "TableIQ_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "macos").unwrap().is_some());
+        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "TableIQ_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "windows").unwrap().is_none());
+        assert!(select_update_for_os(vec![mac_only], "0.8.18", "linux").unwrap().is_none());
+
+        for name in ["TableIQ_0.9.0_x64-setup.exe", "TableIQ_0.9.0_x64_en-US.msi"] {
+            assert!(asset_matches_platform(name, "windows"), "{name}");
+            assert!(!asset_matches_platform(name, "linux"), "{name}");
+        }
+        for name in ["TableIQ_0.9.0_amd64.deb", "TableIQ-0.9.0-1.x86_64.rpm", "TableIQ_0.9.0_amd64.AppImage"] {
+            assert!(asset_matches_platform(name, "linux"), "{name}");
+            assert!(!asset_matches_platform(name, "windows"), "{name}");
+        }
+        assert!(asset_matches_platform("TableIQ_0.9.0_aarch64.dmg", "macos"));
+        assert!(!asset_matches_platform("TableIQ_0.9.0_aarch64.dmg", "other"));
     }
 }

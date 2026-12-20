@@ -133,26 +133,98 @@ pub fn scrub(line: &str, secrets: &[String]) -> String {
 }
 
 /// Find `name`: the override dir first, then each `PATH` entry, then the usual install
-/// locations — a macOS GUI app does not inherit the shell's `PATH`, so Homebrew's and
-/// Postgres.app's bin dirs are rarely on it. Only an executable regular file counts.
+/// locations — a GUI app does not always inherit the shell's `PATH`. Only an executable
+/// regular file counts.
 pub fn resolve_tool(name: &str, override_dir: Option<&str>) -> Option<PathBuf> {
-    let fallbacks: Vec<PathBuf> = FALLBACK_DIRS.iter().map(PathBuf::from).collect();
+    let fallbacks = fallback_dirs();
     resolve_tool_in(name, override_dir, std::env::var_os("PATH").as_deref(), &fallbacks)
 }
 
-const FALLBACK_DIRS: &[&str] = &[
-    "/opt/homebrew/bin",
-    "/usr/local/bin",
-    "/opt/homebrew/opt/libpq/bin",
-    "/opt/homebrew/opt/mysql-client/bin",
-    "/opt/homebrew/opt/postgresql@18/bin",
-    "/opt/homebrew/opt/postgresql@17/bin",
-    "/opt/homebrew/opt/postgresql@16/bin",
-    "/opt/homebrew/opt/postgresql@15/bin",
-    "/opt/homebrew/opt/postgresql@14/bin",
-    "/Applications/Postgres.app/Contents/Versions/latest/bin",
-    "/usr/local/mysql/bin",
-];
+#[cfg(any(target_os = "linux", windows))]
+fn versioned_sub_bins(parent: &Path, prefix: &str, bin_subdir: Option<&str>) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return Vec::new();
+    };
+    let mut dirs: Vec<(String, PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if !prefix.is_empty() && !name.starts_with(prefix) {
+                return None;
+            }
+            let p = match bin_subdir {
+                Some(sub) => e.path().join(sub),
+                None => e.path(),
+            };
+            p.is_dir().then_some((name, p))
+        })
+        .collect();
+    // Highest version string first (numeric segments compared numerically when possible).
+    dirs.sort_by(|a, b| version_key(&b.0).cmp(&version_key(&a.0)).then_with(|| b.0.cmp(&a.0)));
+    dirs.into_iter().map(|(_, p)| p).collect()
+}
+
+#[cfg(any(target_os = "linux", windows))]
+fn version_key(name: &str) -> Vec<u32> {
+    name.split(|c: char| !c.is_ascii_digit())
+        .filter_map(|part| part.parse::<u32>().ok())
+        .collect()
+}
+
+#[cfg(target_os = "macos")]
+fn fallback_dirs() -> Vec<PathBuf> {
+    [
+        "/opt/homebrew/bin",
+        "/usr/local/bin",
+        "/opt/homebrew/opt/libpq/bin",
+        "/opt/homebrew/opt/mysql-client/bin",
+        "/opt/homebrew/opt/postgresql@18/bin",
+        "/opt/homebrew/opt/postgresql@17/bin",
+        "/opt/homebrew/opt/postgresql@16/bin",
+        "/opt/homebrew/opt/postgresql@15/bin",
+        "/opt/homebrew/opt/postgresql@14/bin",
+        "/Applications/Postgres.app/Contents/Versions/latest/bin",
+        "/usr/local/mysql/bin",
+    ]
+    .iter()
+    .map(PathBuf::from)
+    .collect()
+}
+
+#[cfg(target_os = "linux")]
+fn fallback_dirs() -> Vec<PathBuf> {
+    let mut dirs = vec![PathBuf::from("/usr/bin"), PathBuf::from("/usr/local/bin")];
+    dirs.extend(versioned_sub_bins(Path::new("/usr/lib/postgresql"), "", Some("bin")));
+    dirs.extend(versioned_sub_bins(Path::new("/usr"), "pgsql-", Some("bin")));
+    dirs
+}
+
+#[cfg(windows)]
+fn fallback_dirs() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    for var in ["ProgramFiles", "ProgramFiles(x86)"] {
+        let Some(root) = std::env::var_os(var).map(PathBuf::from) else {
+            continue;
+        };
+        dirs.extend(versioned_sub_bins(&root.join("PostgreSQL"), "", Some("bin")));
+        dirs.extend(versioned_sub_bins(&root.join("MySQL"), "MySQL Server ", Some("bin")));
+        dirs.extend(versioned_sub_bins(&root, "MariaDB ", Some("bin")));
+    }
+    dirs
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
+fn fallback_dirs() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+fn candidate_names(name: &str, windows: bool) -> Vec<String> {
+    if windows && !name.to_ascii_lowercase().ends_with(".exe") {
+        vec![format!("{name}.exe"), name.to_string()]
+    } else {
+        vec![name.to_string()]
+    }
+}
 
 fn resolve_tool_in(
     name: &str,
@@ -170,6 +242,10 @@ fn resolve_in(
     fallbacks: &[PathBuf],
 ) -> Option<PathBuf> {
     let on_path = path_var.map(|p| std::env::split_paths(p).collect::<Vec<_>>()).unwrap_or_default();
+    let candidates: Vec<String> = names
+        .iter()
+        .flat_map(|n| candidate_names(n, cfg!(windows)))
+        .collect();
     // Absolute dirs only: an empty or relative entry (`::`, `.`, `bin`) would resolve against
     // the app's working directory. The override is checked by `check_tool_dir` already; this
     // keeps the rule even if a caller forgets.
@@ -179,7 +255,7 @@ fn resolve_in(
         .chain(on_path)
         .filter(|d| d.is_absolute())
         .chain(fallbacks.iter().cloned())
-        .flat_map(|d| names.iter().map(move |n| d.join(n)))
+        .flat_map(|d| candidates.iter().map(move |n| d.join(n)))
         .find(|p| is_executable(p))
 }
 
@@ -326,6 +402,8 @@ pub fn spawn_tool(
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     let mut child = cmd.spawn().map_err(|e| format!("{}: {e}", bin.display()))?;
     let stderr = child.stderr.take();
     let name = bin.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -483,11 +561,38 @@ async fn duckdb_current_database(drv: &dyn SqlDriver) -> Result<String, String> 
     arrow::util::display::array_value_to_string(r.batch.column(0), 0).map_err(|e| e.to_string())
 }
 
-fn missing(tool: &str, brew: &str) -> String {
-    format!(
-        "{tool} was not found. Install it (e.g. `brew install {brew}`) or set its folder in \
-         Settings → Backup tools."
-    )
+fn missing(tool: &str, pkg: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        format!(
+            "{tool} was not found. Install it (e.g. `brew install {pkg}`) or set its folder in \
+             Settings → Backup tools."
+        )
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let hint = match pkg {
+            "libpq" => "postgresql-client",
+            "mysql-client" => "mysql-client",
+            other => other,
+        };
+        format!(
+            "{tool} was not found. Install it with your package manager (e.g. `{hint}`) or set its \
+             folder in Settings → Backup tools."
+        )
+    }
+    #[cfg(windows)]
+    {
+        let _ = pkg;
+        format!(
+            "{tool} was not found. Install the PostgreSQL or MySQL/MariaDB client tools or set \
+             their bin folder in Settings → Backup tools."
+        )
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
+    {
+        format!("{tool} was not found. Install {pkg} or set its folder in Settings → Backup tools.")
+    }
 }
 
 /// Start `pg_dump` / `mysqldump` (or `mariadb-dump`) against `t` as a job.
@@ -531,23 +636,22 @@ pub async fn tool_backup(
 /// The first of `names` found, trying every name in a directory before moving to the next —
 /// so an override dir holding only `mariadb-dump` still beats a `mysqldump` on `PATH`.
 fn resolve_first(names: &[&str], override_dir: Option<&str>) -> Option<PathBuf> {
-    let fallbacks: Vec<PathBuf> = FALLBACK_DIRS.iter().map(PathBuf::from).collect();
+    let fallbacks = fallback_dirs();
     resolve_in(names, override_dir, std::env::var_os("PATH").as_deref(), &fallbacks)
 }
 
 /// First line of `bin --version` (5s budget).
 async fn tool_version(bin: &Path) -> Option<String> {
-    let out = tokio::time::timeout(
-        std::time::Duration::from_secs(5),
-        tokio::process::Command::new(bin)
-            .arg("--version")
-            .stdin(std::process::Stdio::null())
-            .kill_on_drop(true)
-            .output(),
-    )
-    .await
-    .ok()?
-    .ok()?;
+    let mut cmd = tokio::process::Command::new(bin);
+    cmd.arg("--version")
+        .stdin(std::process::Stdio::null())
+        .kill_on_drop(true);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    let out = tokio::time::timeout(std::time::Duration::from_secs(5), cmd.output())
+        .await
+        .ok()?
+        .ok()?;
     let text = String::from_utf8_lossy(if out.stdout.is_empty() { &out.stderr } else { &out.stdout }).into_owned();
     text.lines().map(str::trim).find(|l| !l.is_empty()).map(str::to_string)
 }
@@ -1637,9 +1741,20 @@ mod tests {
     fn tool_dir_must_be_absolute() {
         assert_eq!(check_tool_dir(None), Ok(None));
         assert_eq!(check_tool_dir(Some("  ")), Ok(None), "blank = no override");
-        assert_eq!(check_tool_dir(Some("/opt/homebrew/opt/libpq/bin")), Ok(Some("/opt/homebrew/opt/libpq/bin")));
+        #[cfg(windows)]
+        let abs = r"C:\Program Files\PostgreSQL\16\bin";
+        #[cfg(not(windows))]
+        let abs = "/opt/homebrew/opt/libpq/bin";
+        assert_eq!(check_tool_dir(Some(abs)), Ok(Some(abs)));
         assert!(check_tool_dir(Some("bin")).is_err());
         assert!(check_tool_dir(Some("./tools")).is_err());
+    }
+
+    #[test]
+    fn candidate_names_prefers_exe_on_windows() {
+        assert_eq!(candidate_names("pg_dump", true), vec!["pg_dump.exe", "pg_dump"]);
+        assert_eq!(candidate_names("pg_dump.EXE", true), vec!["pg_dump.EXE"]);
+        assert_eq!(candidate_names("pg_dump", false), vec!["pg_dump"]);
     }
 
     /// `path` relative to the current directory (`../..` up to `/`, then down).

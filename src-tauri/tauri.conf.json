@@ -42,14 +42,49 @@
   },
   "bundle": {
     "active": true,
+    "category": "DeveloperTool",
+    "shortDescription": "Fast, local-first, open-source database client",
+    "longDescription": "TableIQ is a free, open-source database client for browsing tables, running SQL, and reviewing staged edits across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, and more.",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../LICENSE",
+    "copyright": "Copyright (c) Rudresh Narwal and TableIQ contributors",
     "macOS": {
       "minimumSystemVersion": "11.0"
+    },
+    "linux": {
+      "deb": {
+        "section": "devel",
+        "priority": "optional"
+      },
+      "rpm": {
+        "release": "1"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "both",
+        "languages": [
+          "English"
+        ],
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "language": "en-US"
+      }
     },
     "targets": "all",
     "icon": [
       "icons/32x32.png",
+      "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ],

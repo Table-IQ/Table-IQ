@@ -28,6 +28,7 @@ import {
 import { defaultSshConfig, type SshConfig } from "../lib/ssh";
 import { connNameFor, isServerUrlEngine, isUrlHost, normalizeUrlSecrets, toConnUrl, validateConn, withName } from "../lib/connUrl";
 import { PROFILES, applyPreset, presetFor } from "../lib/profiles";
+import { isMacPlatform } from "../lib/shortcut";
 import { confirmDialog } from "../lib/confirmDialog";
 import { cancelConnecting, canLeaveSession, openConnection, reconnectSession, useConnections, type ConnectingState } from "../state/connectionStore";
 import { getLastConnected } from "../lib/lastConnected";
@@ -426,11 +427,13 @@ export function ConnectionManager({ editor }: {
         className="tiq-vibrancy relative flex shrink-0 flex-col border-r border-border"
         style={{ width: 280 }}
       >
-        {/* Drag region — eats the top 56px so the traffic lights have space and the
+        {/* Drag region — eats the top 56px so the macOS traffic lights have space and the
             user can grab anywhere in this strip to move the window. */}
-        <div className="tiq-titlebar-drag absolute inset-x-0 top-0 h-14" aria-hidden />
+        {isMacPlatform() && (
+          <div className="tiq-titlebar-drag absolute inset-x-0 top-0 h-14" aria-hidden />
+        )}
 
-        <div className="flex flex-col items-start gap-3 px-7 pt-12 pb-6">
+        <div className={`flex flex-col items-start gap-3 px-7 ${isMacPlatform() ? "pt-12" : "pt-6"} pb-6`}>
           <h1 className="tableiq-brand" style={{ width: 168, aspectRatio: "246 / 236" }}>
             <img className="brand-on-light" src={logoLight} alt="TableIQ" />
             <img className="brand-on-dark" src={logoDark} alt="TableIQ" />

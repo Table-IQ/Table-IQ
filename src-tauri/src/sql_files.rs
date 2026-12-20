@@ -63,6 +63,78 @@ impl OpenedSqlFiles {
         }
     }
 
+    /// Windows and Linux pass file-association opens as CLI arguments rather than `RunEvent::Opened`.
+    pub fn receive_args<I, S>(&self, args: I)
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<std::ffi::OsString>,
+    {
+        let mut urls = Vec::new();
+        let mut after_double_dash = false;
+        for raw in args {
+            let arg: std::ffi::OsString = raw.into();
+            if arg.is_empty() {
+                continue;
+            }
+            if !after_double_dash {
+                if arg == "--" {
+                    after_double_dash = true;
+                    continue;
+                }
+                if arg.to_str().is_some_and(|s| s.starts_with('-')) {
+                    continue;
+                }
+            }
+            if let Some(s) = arg.to_str().filter(|s| s.starts_with("file://")) {
+                match tauri::Url::parse(s) {
+                    Ok(url) => urls.push(url),
+                    Err(_) => {
+                        let mut pending = crate::lk(&self.pending);
+                        if pending.len() < MAX_PENDING_FILES {
+                            pending.push_back(OpenedSqlFile {
+                                id: self.next_id(),
+                                name: "SQL file".into(),
+                                sql: None,
+                                error: Some("Could not read this local file URL.".into()),
+                            });
+                        }
+                    }
+                }
+                continue;
+            }
+            let path = std::path::PathBuf::from(&arg);
+            let abs = if path.is_absolute() {
+                path
+            } else {
+                match std::env::current_dir() {
+                    Ok(cwd) => cwd.join(path),
+                    Err(_) => path,
+                }
+            };
+            match tauri::Url::from_file_path(&abs) {
+                Ok(url) => urls.push(url),
+                Err(()) => {
+                    let mut pending = crate::lk(&self.pending);
+                    if pending.len() < MAX_PENDING_FILES {
+                        let name = abs
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| "SQL file".into());
+                        pending.push_back(OpenedSqlFile {
+                            id: self.next_id(),
+                            name,
+                            sql: None,
+                            error: Some("Could not read this local file path.".into()),
+                        });
+                    }
+                }
+            }
+        }
+        if !urls.is_empty() {
+            self.receive(urls);
+        }
+    }
+
     fn next_id(&self) -> u64 {
         self.sequence.fetch_add(1, Ordering::Relaxed) + 1
     }
@@ -224,5 +296,37 @@ mod tests {
             .as_deref()
             .unwrap()
             .contains("Too many files"));
+    }
+
+    #[test]
+    fn receive_args_handles_paths_file_urls_flags_and_non_sql_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let one = dir.path().join("alpha.sql");
+        let two = dir.path().join("beta.sql");
+        let bad = dir.path().join("notes.txt");
+        let dash = dir.path().join("-weird.sql");
+        std::fs::write(&one, "SELECT 1;").unwrap();
+        std::fs::write(&two, "SELECT 2;").unwrap();
+        std::fs::write(&bad, "nope").unwrap();
+        std::fs::write(&dash, "SELECT 3;").unwrap();
+
+        let queue = OpenedSqlFiles::default();
+        queue.receive_args([
+            std::ffi::OsString::from("--some-flag"),
+            std::ffi::OsString::from("-x"),
+            std::ffi::OsString::new(),
+            one.as_os_str().to_os_string(),
+            std::ffi::OsString::from(tauri::Url::from_file_path(&two).unwrap().as_str()),
+            bad.as_os_str().to_os_string(),
+            std::ffi::OsString::from("--"),
+            dash.as_os_str().to_os_string(),
+        ]);
+
+        let files = queue.take();
+        assert_eq!(files.len(), 4);
+        assert_eq!(files[0].sql.as_deref(), Some("SELECT 1;"));
+        assert_eq!(files[1].sql.as_deref(), Some("SELECT 2;"));
+        assert!(files[2].error.as_deref().unwrap().contains(".sql extension"));
+        assert_eq!(files[3].sql.as_deref(), Some("SELECT 3;"));
     }
 }

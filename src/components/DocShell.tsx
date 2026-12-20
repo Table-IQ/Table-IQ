@@ -3,6 +3,7 @@ import { ConnectionRail } from "./ConnectionRail";
 import { Wordmark } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 import { docCollections, docCount } from "../lib/commands";
+import { isMacPlatform } from "../lib/shortcut";
 import { canLeaveSession, closeConnection, TAB_GUARD_LABELS, useConnections } from "../state/connectionStore";
 import { StatusBar, StatusDot } from "./ui/StatusBar";
 import { ColorDot } from "./ui/Chip";
@@ -92,7 +93,7 @@ export function DocShell() {
   return (
     <div className="flex h-full flex-col">
       <header
-        className="tiq-chrome tiq-titlebar-drag flex shrink-0 items-center gap-3 border-b border-border bg-surface pl-[88px] pr-3"
+        className={`tiq-chrome tiq-titlebar-drag flex shrink-0 items-center gap-3 border-b border-border bg-surface ${isMacPlatform() ? "pl-[88px]" : "pl-3"} pr-3`}
         style={{ height: "var(--header-h)" }}
       >
         <Wordmark className="text-sm" />

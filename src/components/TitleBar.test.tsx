@@ -84,6 +84,30 @@ describe("TitleBar", () => {
     expect(renderToStaticMarkup(<TitleBar {...props} />)).toContain('title="No staged changes"');
   });
 
+  it("reserves traffic-light padding only on macOS", () => {
+    const orig = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    try {
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)" },
+      });
+      const macHtml = renderToStaticMarkup(<TitleBar {...props} />);
+      expect(macHtml).toContain("pl-[84px]");
+      expect(macHtml).not.toMatch(/\bpl-3\b/);
+
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" },
+      });
+      const linuxHtml = renderToStaticMarkup(<TitleBar {...props} />);
+      expect(linuxHtml).toContain("pl-3");
+      expect(linuxHtml).not.toContain("pl-[84px]");
+    } finally {
+      if (orig) Object.defineProperty(globalThis, "navigator", orig);
+      else delete (globalThis as { navigator?: Navigator }).navigator;
+    }
+  });
+
   describe("with staged edits", () => {
     const api = { preview: () => "", commit() {}, discard() {} };
     const stage = (patch: Partial<typeof staged.current>) => {
