@@ -98,31 +98,33 @@ Cursor, Codex, Windsurf, Zed, and Claude Desktop configs: [docs/MCP-FIREWALL.md]
 
 ---
 
-## Benchmarks & Adversarial Guard Scorecard
+## Benchmarks &amp; Security Proof
 
-Measured head-to-head on **Apple M4 · 16 GB RAM · macOS 27.2.1** (`commit 512287e`, disposable Docker PostgreSQL 16). Full tables, honest tradeoffs, methodology, and raw JSON live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
-
-- **Fastest cold start & smallest `.app` among 6 clients:** **310.9 ms** / **73.4 MB** (`Sqlward.app v0.8.18`) vs Tabularis (`336.5 ms` / `74.2 MB`), TablePlus (`489.4 ms` / `466.5 MB`), DbGate (`541.6 ms` / `784.9 MB`), Beekeeper Studio (`1,394.4 ms` / `1,242.1 MB`), and DBeaver (`3,041.4 ms` / `210.9 MB`). Native TablePlus leads idle RAM (`169.2 MB` vs Sqlward's `248.3 MB` incl. WKWebView XPC).
-- **Only DB MCP server blocking 51/51 live Postgres attacks before the DB:** **Sqlward 51/51 (100%, HTTP `401` auth)** vs `crystaldba/postgres-mcp` (`46/51`, 5 leaked, no HTTP auth), `bytebase/dbhub` (`44/51`, 7 leaked, no HTTP auth), and archived `server-postgres` (`42/51`, 9 leaked). Full 601-payload SQL/Mongo/Redis guard suite: **1,210/1,210 blocked, 0 FN/FP, 1.54 µs median**.
-- **20M-row Postgres (`big.sql`, stats faked to ~1T) → Arrow IPC:** **`0.53 ms`** estimate, **`0.66 ms`** first page, **`0.70 ms`** keyset seek @ row 10M vs `40.63 ms` `OFFSET 1M` (**58.0× faster**). SQLite 1M: `0.56 ms` vs `10.43 ms` (**18.6×**); DuckDB 1M: `0.81 ms` vs `147.81 ms` (**182.5×**).
+Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker PostgreSQL 16. Full methodology, raw JSON, and where other tools win (TablePlus idle RAM, stdio latency) live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
 
 <p align="center">
-  <img src="docs/brand/bench-clients.svg" alt="Head-to-head desktop database workbench benchmark comparing Sqlward, Tabularis, TablePlus, DbGate, Beekeeper Studio, and DBeaver" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bench-mcp-compare.svg">
+    <img src="docs/brand/bench-mcp-compare-light.svg" alt="Live PostgreSQL 16 MCP server security matrix comparing Sqlward, DBHub, postgres-mcp, and server-postgres" width="100%">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="docs/brand/bench-mcp-compare.svg" alt="Live PostgreSQL 16 MCP server security and latency comparison across Sqlward, DBHub, postgres-mcp, and server-postgres" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bench-clients.svg">
+    <img src="docs/brand/bench-clients-light.svg" alt="Desktop database workbench comparison of window-open time, summed process-tree RSS, and installed app size across Sqlward, Tabularis, TablePlus, DbGate, Beekeeper Studio, and DBeaver" width="100%">
+  </picture>
 </p>
 
-<p align="center">
-  <img src="docs/brand/bench-performance.svg" alt="Sqlward large-scale keyset vs OFFSET Arrow IPC benchmark across 20M-row Postgres, 1M-row SQLite, and 1M-row DuckDB" width="100%">
-</p>
+- **Live PostgreSQL 16 MCP security (`log_statement=all` + `pg_locks`):** Sqlward blocked **43/43 Tier 1** dangerous payloads and **11/11 Tier 2** single-statement hygiene probes with **0 SQL statements reaching Postgres** and **`401` bearer auth / `403` Origin** (incl. `localhost:3000`). `bytebase/dbhub` and archived `server-postgres` left **2 advisory locks held in `pg_locks`**; `crystaldba/postgres-mcp` (`@03c9b31`) truncated a `\u0000` `DELETE` payload to `SELECT 1` without refusing it.
+- **Workbenches (`n=5` warm-cache runs):** `Sqlward.app v0.8.18` (unsigned `arm64`) measured **311 ms** to first window / **73.4 MB** `.app` / **248 MB** summed RSS (incl. `134 MB` WKWebView XPC). Native Universal `TablePlus` leads idle RAM (**169 MB**).
+- **Large-scale Arrow IPC &amp; guard overhead:** [docs/BENCHMARKS.md](docs/BENCHMARKS.md) covers **20M-row Postgres keyset vs OFFSET (`0.70 ms` vs `40.63 ms`)**, 1M SQLite &amp; DuckDB, and the **601-payload MIT guard suite (`1.21 µs` median)**.
 
 ---
 
 ## Install
 
-- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`)* from the [latest release](https://github.com/sqlward/sqlward/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
+- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Sqlward.app v0.8.18` is `73.4 MB` on disk)* from the [latest release](https://github.com/sqlward/sqlward/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
 - **Linux (`.deb`, `.rpm`, `.AppImage`) & Windows (`.exe` NSIS):** Docker packaging is complete and under test — see [docs/PACKAGING.md](docs/PACKAGING.md) and the commands below.
 
 ---

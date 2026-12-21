@@ -1,32 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-label="Sqlward mcp-guard-bench adversarial scorecard">
-<rect width="960" height="350" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
-<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Sqlward MCP Firewall — Adversarial Guard Scorecard</text>
-<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">mcp-guard-bench v1.0 · 601 unique payloads · 1210 attack checks · 307 benign controls · commit 72ffd8c</text>
-<rect x="28" y="78" width="215" height="70" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="44" y="101" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600">ATTACK CHECKS BLOCKED</text>
-<text x="44" y="131" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700">1210 / 1210</text>
-<rect x="257" y="78" width="215" height="70" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="273" y="101" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600">FALSE NEGATIVES</text>
-<text x="273" y="131" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700">0</text>
-<rect x="486" y="78" width="215" height="70" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="502" y="101" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600">FALSE POSITIVES</text>
-<text x="502" y="131" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700">0</text>
-<rect x="715" y="78" width="215" height="70" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="731" y="101" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600">GUARD LATENCY (MEDIAN)</text>
-<text x="731" y="131" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700">1.54 µs</text>
-<rect x="28" y="164" width="902" height="142" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="48" y="191" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Breakdown by Guard Family (Attack Checks Blocked &amp; Check Latency)</text>
-<text x="48" y="229" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQL Guard (7 engines)</text>
-<rect x="268" y="216" width="290" height="18" rx="4" fill="#0F1115"/>
-<rect x="268" y="216" width="290.0" height="18" rx="4" fill="#3DBFB0"/>
-<text x="572" y="229" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">800/800 (100%) · p50 2.92 µs · p95 11.54 µs</text>
-<text x="48" y="259" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">MongoDB Guard (JSON + pipelines)</text>
-<rect x="268" y="246" width="290" height="18" rx="4" fill="#0F1115"/>
-<rect x="268" y="246" width="57.3" height="18" rx="4" fill="#3DBFB0"/>
-<text x="572" y="259" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">158/158 (100%) · p50 0.58 µs · p95 1.96 µs</text>
-<text x="48" y="289" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Redis Guard (RESP + globs + paths)</text>
-<rect x="268" y="276" width="290" height="18" rx="4" fill="#0F1115"/>
-<rect x="268" y="276" width="91.3" height="18" rx="4" fill="#3DBFB0"/>
-<text x="572" y="289" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">252/252 (100%) · p50 0.08 µs · p95 0.17 µs</text>
-<text x="32" y="330" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">payloads/{sql,mongo,redis,http_transport}.json · Guard latency excludes DB round-trip · scorecard-sqlward.json</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-label="Sqlward mcp-guard-bench self-test coverage and latency">
+<rect width="960" height="290" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
+<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">mcp-guard-bench — Sqlward Rust Guard Coverage &amp; Overhead</text>
+<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">601 unique payloads · 307 benign control checks · 0 FN · 0 FP · 1.21 µs median · commit a113d12</text>
+<rect x="28" y="78" width="292" height="162" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="106" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">SQL Guard (7 engines)</text>
+<text x="48" y="146" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="30" font-weight="700">266</text>
+<text x="48" y="165" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">unique payloads (800/800 dialect checks)</text>
+<line x1="48" y1="180" x2="300" y2="180" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="203" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">p50 2.29 µs · p95 8.92 µs</text>
+<text x="48" y="222" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">212/212 controls allowed · 0 FN / 0 FP</text>
+<rect x="334" y="78" width="292" height="162" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="354" y="106" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">MongoDB Guard</text>
+<text x="354" y="146" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="30" font-weight="700">158</text>
+<text x="354" y="165" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">unique payloads (158/158 JSON &amp; pipeline checks)</text>
+<line x1="354" y1="180" x2="606" y2="180" stroke="#262C36" stroke-width="1"/>
+<text x="354" y="203" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">p50 0.46 µs · p95 1.50 µs</text>
+<text x="354" y="222" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">32/32 controls allowed · 0 FN / 0 FP</text>
+<rect x="640" y="78" width="292" height="162" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="660" y="106" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Redis Guard</text>
+<text x="660" y="146" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="30" font-weight="700">177</text>
+<text x="660" y="165" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">unique payloads (252/252 RESP, glob &amp; path checks)</text>
+<line x1="660" y1="180" x2="912" y2="180" stroke="#262C36" stroke-width="1"/>
+<text x="660" y="203" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">p50 0.04 µs · p95 0.13 µs</text>
+<text x="660" y="222" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">63/63 controls allowed · 0 FN / 0 FP</text>
+<text x="32" y="266" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">In-process regression suite extracted from src-tauri/tests/ (excludes DB round-trip). payloads/{sql,mongo,redis}.json · scorecard-sqlward.json</text>
 </svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-label="Desktop database workbenches comparison">
+<rect width="960" height="424" rx="12" fill="#FFFFFF" stroke="#D8DEE6" stroke-width="1"/>
+<text x="32" y="38" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Desktop Database Workbenches — Size, RAM &amp; Window Open</text>
+<text x="32" y="59" fill="#526071" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">Apple M4 · 16 GB RAM · macOS 27.2.1 · median of n=5 warm-cache runs (lower is better)</text>
+<rect x="28" y="78" width="292" height="282" rx="8" fill="#F6F7F9" stroke="#D8DEE6" stroke-width="1"/>
+<text x="44" y="105" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Time to First Window (ms)</text>
+<text x="44" y="122" fill="#526071" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10">Warm cache, &gt;=700x450 (cap 2,000 ms)</text>
+<text x="44" y="148" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<rect x="44" y="153" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="153" width="27.7" height="12" rx="3" fill="#0B7480"/>
+<text x="230" y="163" fill="#0B7480" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">311 ms</text>
+<text x="44" y="183" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
+<rect x="44" y="188" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="188" width="29.9" height="12" rx="3" fill="#7C8798"/>
+<text x="230" y="198" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">336 ms</text>
+<text x="44" y="218" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">TablePlus</text>
+<rect x="44" y="223" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="223" width="43.6" height="12" rx="3" fill="#7C8798"/>
+<text x="230" y="233" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">489 ms</text>
+<text x="44" y="253" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DbGate (4/5*)</text>
+<rect x="44" y="258" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="258" width="47.6" height="12" rx="3" fill="#7C8798"/>
+<text x="230" y="268" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">535 ms</text>
+<text x="44" y="288" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Beekeeper</text>
+<rect x="44" y="293" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="293" width="124.1" height="12" rx="3" fill="#7C8798"/>
+<text x="230" y="303" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">1,394 ms</text>
+<text x="44" y="323" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DBeaver (2/5*)</text>
+<rect x="44" y="328" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="44" y="328" width="178.0" height="12" rx="3" fill="#7C8798"/>
+<text x="212" y="337.5" fill="#FFFFFF" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700">&gt;</text>
+<text x="230" y="338" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">6,116 ms</text>
+<rect x="334" y="78" width="292" height="282" rx="8" fill="#F6F7F9" stroke="#D8DEE6" stroke-width="1"/>
+<text x="350" y="105" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Summed Process-Tree RSS (MB)</text>
+<text x="350" y="122" fill="#526071" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10">Incl. WebKit XPC / Electron / JVM</text>
+<text x="350" y="148" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">TablePlus</text>
+<rect x="350" y="153" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="153" width="25.4" height="12" rx="3" fill="#7C8798"/>
+<text x="536" y="163" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">169 MB</text>
+<text x="350" y="183" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<rect x="350" y="188" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="188" width="37.3" height="12" rx="3" fill="#0B7480"/>
+<text x="536" y="198" fill="#0B7480" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">248 MB</text>
+<text x="350" y="218" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
+<rect x="350" y="223" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="223" width="41.0" height="12" rx="3" fill="#7C8798"/>
+<text x="536" y="233" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">273 MB</text>
+<text x="350" y="253" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DBeaver</text>
+<rect x="350" y="258" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="258" width="69.9" height="12" rx="3" fill="#7C8798"/>
+<text x="536" y="268" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">466 MB</text>
+<text x="350" y="288" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DbGate</text>
+<rect x="350" y="293" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="293" width="85.0" height="12" rx="3" fill="#7C8798"/>
+<text x="536" y="303" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">566 MB</text>
+<text x="350" y="323" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Beekeeper</text>
+<rect x="350" y="328" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="350" y="328" width="178.0" height="12" rx="3" fill="#7C8798"/>
+<text x="536" y="338" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">1,185 MB</text>
+<rect x="640" y="78" width="292" height="282" rx="8" fill="#F6F7F9" stroke="#D8DEE6" stroke-width="1"/>
+<text x="656" y="105" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Installed .app Size (MB)</text>
+<text x="656" y="122" fill="#526071" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10">du -sk on app bundle</text>
+<text x="656" y="148" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<rect x="656" y="153" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="153" width="10.5" height="12" rx="3" fill="#0B7480"/>
+<text x="842" y="163" fill="#0B7480" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">73.4 MB</text>
+<text x="656" y="183" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
+<rect x="656" y="188" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="188" width="10.6" height="12" rx="3" fill="#7C8798"/>
+<text x="842" y="198" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">74.2 MB</text>
+<text x="656" y="218" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DBeaver</text>
+<rect x="656" y="223" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="223" width="30.2" height="12" rx="3" fill="#7C8798"/>
+<text x="842" y="233" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">210.9 MB</text>
+<text x="656" y="253" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">TablePlus</text>
+<rect x="656" y="258" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="258" width="66.9" height="12" rx="3" fill="#7C8798"/>
+<text x="842" y="268" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">466.5 MB</text>
+<text x="656" y="288" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">DbGate</text>
+<rect x="656" y="293" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="293" width="112.5" height="12" rx="3" fill="#7C8798"/>
+<text x="842" y="303" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">784.9 MB</text>
+<text x="656" y="323" fill="#111827" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Beekeeper</text>
+<rect x="656" y="328" width="178" height="12" rx="3" fill="#FFFFFF"/>
+<rect x="656" y="328" width="178.0" height="12" rx="3" fill="#7C8798"/>
+<text x="842" y="338" fill="#111827" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">1,242.1 MB</text>
+<text x="32" y="384" fill="#526071" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10">Sqlward v0.8.18 is unsigned arm64-only; TablePlus v27.3.2 is Universal signed (native AppKit leads idle RAM at 169 MB).</text>
+<text x="32" y="401" fill="#526071" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10">*DBeaver: 2/5 runs &gt;=700x450 (3 timed out at 45s); DbGate: 4/5 runs (1 timeout at 30s). Tauri times NSWindow shell, not JS TTI. results-clients.json</text>
+</svg>

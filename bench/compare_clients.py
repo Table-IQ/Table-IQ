@@ -14,7 +14,9 @@ import json
 import os
 import platform
 import plistlib
+import re
 import shutil
+import statistics
 import subprocess
 import tempfile
 import time
@@ -175,10 +177,32 @@ def force_quit_app(app_path: Path, main_pid: int | None = None) -> None:
     time.sleep(0.5)
 
 
-def percentile(values: list[float], p: float) -> float:
-    ordered = sorted(values)
-    idx = int(round((len(ordered) - 1) * p))
-    return round(ordered[min(idx, len(ordered) - 1)], 1)
+def true_median(values: list[float]) -> float:
+    return round(float(statistics.median(values)), 1)
+
+
+def phys_footprint_mb(pid: int) -> float | None:
+    """Best-effort macOS physical memory footprint (`footprint -p <pid>`), None if unavailable."""
+    if platform.system() != "Darwin":
+        return None
+    try:
+        res = subprocess.run(["footprint", "-p", str(pid)], capture_output=True, text=True, timeout=5)
+        if res.returncode != 0:
+            return None
+        m = re.search(r"Footprint:\s*([0-9.]+)\s*(B|KB|MB|GB)", res.stdout)
+        if not m:
+            return None
+        val = float(m.group(1))
+        unit = m.group(2)
+        if unit == "KB":
+            return round(val / 1024.0, 1)
+        if unit == "MB":
+            return round(val, 1)
+        if unit == "GB":
+            return round(val * 1024.0, 1)
+        return round(val / (1024.0 * 1024.0), 1)
+    except Exception:
+        return None
 
 
 def compile_window_helper(tmpdir: Path) -> Path:
@@ -222,6 +246,8 @@ def measure_one_trial(helper: Path, app_path: Path, timeout_s: float, settle_s: 
     app_tree_mb = round(app_tree_kb / 1024.0, 1)
     webkit_delta_mb = round(webkit_delta_kb / 1024.0, 1)
     total_mb = round((app_tree_kb + webkit_delta_kb) / 1024.0, 1)
+    fp_vals = [phys_footprint_mb(p) for p in tree_pids]
+    fp_mb = round(sum(v for v in fp_vals if v is not None), 1) if all(v is not None for v in fp_vals) else None
 
     force_quit_app(app_path, main_pid)
     time.sleep(1.5)
@@ -233,6 +259,7 @@ def measure_one_trial(helper: Path, app_path: Path, timeout_s: float, settle_s: 
         "app_tree_rss_mb": app_tree_mb,
         "webkit_delta_rss_mb": webkit_delta_mb,
         "total_idle_rss_mb": total_mb,
+        "app_tree_phys_footprint_mb": fp_mb,
         "process_count": len(tree_pids),
     }
 
@@ -336,13 +363,14 @@ def main() -> int:
                         wk = [t["webkit_delta_rss_mb"] for t in ok]
                         entry["launch_failed"] = False
                         entry["trials_succeeded"] = len(ok)
-                        entry["median_cold_start_ms"] = percentile(cs, 0.50)
-                        entry["p95_cold_start_ms"] = percentile(cs, 0.95)
-                        entry["median_app_tree_rss_mb"] = percentile(tr, 0.50)
-                        entry["median_webkit_delta_rss_mb"] = percentile(wk, 0.50)
-                        entry["median_total_idle_rss_mb"] = percentile(tot, 0.50)
-                        entry["p95_total_idle_rss_mb"] = percentile(tot, 0.95)
-                        # Preserve legacy key name too
+                        entry["median_cold_start_ms"] = true_median(cs)
+                        entry["min_cold_start_ms"] = round(min(cs), 1)
+                        entry["max_cold_start_ms"] = round(max(cs), 1)
+                        entry["median_app_tree_rss_mb"] = true_median(tr)
+                        entry["median_webkit_delta_rss_mb"] = true_median(wk)
+                        entry["median_total_idle_rss_mb"] = true_median(tot)
+                        entry["min_total_idle_rss_mb"] = round(min(tot), 1)
+                        entry["max_total_idle_rss_mb"] = round(max(tot), 1)
                         entry["median_idle_tree_rss_mb"] = entry["median_total_idle_rss_mb"]
                     else:
                         entry["launch_failed"] = True

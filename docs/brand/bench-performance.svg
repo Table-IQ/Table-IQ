@@ -1,44 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="439" viewBox="0 0 960 439" role="img" aria-label="Sqlward keyset vs OFFSET Arrow IPC benchmark">
-<rect width="960" height="439" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
-<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Sqlward Large-Scale Paging → Apache Arrow IPC (ms, median)</text>
-<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">Apple M4 · 16 GB RAM · Real Rust SqlDriver + StreamWriter · 300-row page · n=20 (lower is better)</text>
-<rect x="28" y="78" width="904" height="323" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="48" y="105" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Keyset Seek (teal) vs OFFSET Scan (slate) — 20M-row Postgres, 1M-row SQLite &amp; DuckDB</text>
-<text x="48" y="140" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · First page (row 0)</text>
-<rect x="330" y="128" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="128" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="140" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.66 ms</text>
-<text x="48" y="169" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · Keyset seek (row 10M)</text>
-<rect x="330" y="157" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="157" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="169" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.70 ms</text>
-<text x="48" y="198" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · OFFSET scan (row 1M)</text>
-<rect x="330" y="186" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="186" width="131.9" height="16" rx="4" fill="#4E5869"/>
-<text x="824" y="198" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">40.63 ms</text>
-<text x="48" y="227" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · First page (row 1)</text>
-<rect x="330" y="215" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="215" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="227" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.57 ms</text>
-<text x="48" y="256" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · Keyset seek (row 900k)</text>
-<rect x="330" y="244" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="244" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="256" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.56 ms</text>
-<text x="48" y="285" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · OFFSET scan (row 900k)</text>
-<rect x="330" y="273" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="273" width="33.9" height="16" rx="4" fill="#4E5869"/>
-<text x="824" y="285" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">10.43 ms</text>
-<text x="48" y="314" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · First page (row 1)</text>
-<rect x="330" y="302" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="302" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="314" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.83 ms</text>
-<text x="48" y="343" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · Keyset seek (row 900k)</text>
-<rect x="330" y="331" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="331" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
-<text x="824" y="343" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.81 ms</text>
-<text x="48" y="372" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · OFFSET scan (row 900k)</text>
-<rect x="330" y="360" width="480" height="16" rx="4" fill="#0F1115"/>
-<rect x="330" y="360" width="480.0" height="16" rx="4" fill="#4E5869"/>
-<text x="824" y="372" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">147.81 ms</text>
-<text x="32" y="419" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">PG 20M catalog estimate: 0.53 ms · 100-col Arrow IPC (300 rows): 95.8 µs (10,444 win/s) · bench/results-local.json</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="392" viewBox="0 0 960 392" role="img" aria-label="Sqlward per-engine keyset vs OFFSET Arrow IPC benchmark">
+<rect width="960" height="392" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
+<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Sqlward Keyset Seek vs OFFSET Scan → Arrow IPC</text>
+<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">Each engine normalized to its own OFFSET bar · Real Rust SqlDriver + StreamWriter · 300-row page (lower is better)</text>
+<rect x="28" y="78" width="904" height="82" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="104" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">PostgreSQL 16 · 20M rows (partitioned)</text>
+<text x="48" y="122" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Keyset @ 10M (n=20) vs OFFSET 1M (n=5) · catalog est 0.53 ms</text>
+<rect x="48" y="131" width="110" height="20" rx="4" fill="#0F2922"/>
+<text x="103" y="145" text-anchor="middle" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700">58x faster</text>
+<text x="408" y="110" text-anchor="end" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Keyset</text>
+<rect x="420" y="98" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="98" width="8.0" height="15" rx="3" fill="#3DBFB0"/>
+<text x="822" y="110" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.70 ms</text>
+<text x="408" y="136" text-anchor="end" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">OFFSET</text>
+<rect x="420" y="124" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="124" width="390" height="15" rx="3" fill="#4E5869"/>
+<text x="822" y="136" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">40.63 ms</text>
+<rect x="28" y="170" width="904" height="82" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="196" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">SQLite · 1M rows (54.4 MB DB)</text>
+<text x="48" y="214" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Keyset @ 900k vs OFFSET 900k (n=20)</text>
+<rect x="48" y="223" width="110" height="20" rx="4" fill="#0F2922"/>
+<text x="103" y="237" text-anchor="middle" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700">18.6x faster</text>
+<text x="408" y="202" text-anchor="end" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Keyset</text>
+<rect x="420" y="190" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="190" width="20.9" height="15" rx="3" fill="#3DBFB0"/>
+<text x="822" y="202" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.56 ms</text>
+<text x="408" y="228" text-anchor="end" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">OFFSET</text>
+<rect x="420" y="216" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="216" width="390" height="15" rx="3" fill="#4E5869"/>
+<text x="822" y="228" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">10.43 ms</text>
+<rect x="28" y="262" width="904" height="82" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="288" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">DuckDB · 1M rows (11.0 MB DB)</text>
+<text x="48" y="306" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Keyset @ 900k vs OFFSET 900k (n=20)</text>
+<rect x="48" y="315" width="110" height="20" rx="4" fill="#0F2922"/>
+<text x="103" y="329" text-anchor="middle" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700">182x faster</text>
+<text x="408" y="294" text-anchor="end" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Keyset</text>
+<rect x="420" y="282" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="282" width="8.0" height="15" rx="3" fill="#3DBFB0"/>
+<text x="822" y="294" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.81 ms</text>
+<text x="408" y="320" text-anchor="end" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">OFFSET</text>
+<rect x="420" y="308" width="390" height="15" rx="3" fill="#0F1115"/>
+<rect x="420" y="308" width="390" height="15" rx="3" fill="#4E5869"/>
+<text x="822" y="320" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">147.81 ms</text>
+<text x="32" y="370" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Self-comparison validating keyset paging (not cross-client). 100-col × 300-row Arrow IPC slice: 95.8 µs (10,444 win/s) · bench/results-local.json</text>
 </svg>

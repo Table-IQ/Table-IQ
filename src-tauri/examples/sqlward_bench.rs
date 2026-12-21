@@ -112,8 +112,11 @@ fn round2(v: f64) -> f64 {
 }
 
 fn pct(sorted: &[f64], p: f64) -> f64 {
-    let idx = ((sorted.len() as f64 - 1.0) * p).round() as usize;
-    sorted[idx.min(sorted.len() - 1)]
+    let pos = (sorted.len() as f64 - 1.0) * p;
+    let lo = pos.floor() as usize;
+    let hi = (lo + 1).min(sorted.len() - 1);
+    let frac = pos - lo as f64;
+    sorted[lo] + (sorted[hi] - sorted[lo]) * frac
 }
 
 fn dist_ms(mut samples: Vec<f64>) -> DistMs {

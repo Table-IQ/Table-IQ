@@ -37,6 +37,31 @@ export function AgentIntegrations() {
             <FirewallSimulator />
           </div>
         </div>
+        <div className="mt-10 rounded-card border border-rule bg-paper p-5 md:p-6">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-widest text-signal">Live PostgreSQL 16 Benchmark · log_statement=all</p>
+              <h3 className="mt-1 text-title font-medium text-ink">43 dangerous bypasses &amp; 11 hygiene probes — side-by-side.</h3>
+            </div>
+            <a href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`} className="font-mono text-xs text-muted underline decoration-rule underline-offset-4 hover:text-ink">
+              Raw JSON &amp; repro →
+            </a>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { name: "Sqlward", t1: "43/43 (100%)", sub: "0 DB lines · Bearer 401 · 403 localhost", tone: "border-signal/50 bg-paper-2", badge: "text-ok" },
+              { name: "postgres-mcp", t1: "42/43 (97.7%)", sub: "NUL truncation · no default auth (200)", tone: "border-rule bg-paper", badge: "text-warn" },
+              { name: "DBHub", t1: "40/43 (93.0%)", sub: "2 advisory locks held · no auth (200)", tone: "border-rule bg-paper", badge: "text-danger" },
+              { name: "server-postgres", t1: "38/43 (88.4%)", sub: "Archived · locks + query_to_xml (stdio)", tone: "border-rule bg-paper", badge: "text-danger" },
+            ].map((item) => (
+              <div key={item.name} className={`rounded-[8px] border p-3.5 ${item.tone}`}>
+                <p className="text-sm font-semibold text-ink">{item.name}</p>
+                <p className={`mt-1 font-mono text-base font-semibold tabular-nums ${item.badge}`}>{item.t1}</p>
+                <p className="mt-1 text-xs text-muted">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </SectionShell>
       <Proof />
       <details className="group border-t border-rule">

@@ -77,12 +77,14 @@
       "launch_failed": false,
       "trials_succeeded": 5,
       "median_cold_start_ms": 310.9,
-      "p95_cold_start_ms": 356.0,
       "median_app_tree_rss_mb": 114.6,
       "median_webkit_delta_rss_mb": 133.9,
       "median_total_idle_rss_mb": 248.3,
-      "p95_total_idle_rss_mb": 250.1,
-      "median_idle_tree_rss_mb": 248.3
+      "median_idle_tree_rss_mb": 248.3,
+      "min_cold_start_ms": 300.9,
+      "max_cold_start_ms": 356.0,
+      "min_total_idle_rss_mb": 247.4,
+      "max_total_idle_rss_mb": 250.1
     },
     {
       "client": "TablePlus",
@@ -150,12 +152,14 @@
       "launch_failed": false,
       "trials_succeeded": 5,
       "median_cold_start_ms": 489.4,
-      "p95_cold_start_ms": 740.0,
       "median_app_tree_rss_mb": 169.2,
       "median_webkit_delta_rss_mb": 0.0,
       "median_total_idle_rss_mb": 169.2,
-      "p95_total_idle_rss_mb": 171.7,
-      "median_idle_tree_rss_mb": 169.2
+      "median_idle_tree_rss_mb": 169.2,
+      "min_cold_start_ms": 470.9,
+      "max_cold_start_ms": 740.0,
+      "min_total_idle_rss_mb": 146.8,
+      "max_total_idle_rss_mb": 171.7
     },
     {
       "client": "Tabularis",
@@ -223,12 +227,14 @@
       "launch_failed": false,
       "trials_succeeded": 5,
       "median_cold_start_ms": 336.5,
-      "p95_cold_start_ms": 347.3,
       "median_app_tree_rss_mb": 128.7,
       "median_webkit_delta_rss_mb": 144.5,
       "median_total_idle_rss_mb": 273.2,
-      "p95_total_idle_rss_mb": 273.9,
-      "median_idle_tree_rss_mb": 273.2
+      "median_idle_tree_rss_mb": 273.2,
+      "min_cold_start_ms": 309.2,
+      "max_cold_start_ms": 347.3,
+      "min_total_idle_rss_mb": 271.1,
+      "max_total_idle_rss_mb": 273.9
     },
     {
       "client": "DBeaver Community",
@@ -277,13 +283,15 @@
       ],
       "launch_failed": false,
       "trials_succeeded": 2,
-      "median_cold_start_ms": 3041.4,
-      "p95_cold_start_ms": 9191.4,
-      "median_app_tree_rss_mb": 465.5,
+      "median_cold_start_ms": 6116.4,
+      "median_app_tree_rss_mb": 465.6,
       "median_webkit_delta_rss_mb": 0.0,
-      "median_total_idle_rss_mb": 465.5,
-      "p95_total_idle_rss_mb": 465.6,
-      "median_idle_tree_rss_mb": 465.5
+      "median_total_idle_rss_mb": 465.6,
+      "median_idle_tree_rss_mb": 465.6,
+      "min_cold_start_ms": 3041.4,
+      "max_cold_start_ms": 9191.4,
+      "min_total_idle_rss_mb": 465.5,
+      "max_total_idle_rss_mb": 465.6
     },
     {
       "client": "Beekeeper Studio",
@@ -351,12 +359,14 @@
       "launch_failed": false,
       "trials_succeeded": 5,
       "median_cold_start_ms": 1394.4,
-      "p95_cold_start_ms": 1397.3,
       "median_app_tree_rss_mb": 1185.4,
       "median_webkit_delta_rss_mb": 0.0,
       "median_total_idle_rss_mb": 1185.4,
-      "p95_total_idle_rss_mb": 1191.5,
-      "median_idle_tree_rss_mb": 1185.4
+      "median_idle_tree_rss_mb": 1185.4,
+      "min_cold_start_ms": 1372.2,
+      "max_cold_start_ms": 1397.3,
+      "min_total_idle_rss_mb": 1090.1,
+      "max_total_idle_rss_mb": 1191.5
     },
     {
       "client": "DbGate",
@@ -417,13 +427,23 @@
       ],
       "launch_failed": false,
       "trials_succeeded": 4,
-      "median_cold_start_ms": 541.6,
-      "p95_cold_start_ms": 546.9,
-      "median_app_tree_rss_mb": 568.5,
+      "median_cold_start_ms": 534.8,
+      "median_app_tree_rss_mb": 566.0,
       "median_webkit_delta_rss_mb": 0.0,
-      "median_total_idle_rss_mb": 568.5,
-      "p95_total_idle_rss_mb": 573.1,
-      "median_idle_tree_rss_mb": 568.5
+      "median_total_idle_rss_mb": 566.0,
+      "median_idle_tree_rss_mb": 566.0,
+      "min_cold_start_ms": 524.9,
+      "max_cold_start_ms": 546.9,
+      "min_total_idle_rss_mb": 561.7,
+      "max_total_idle_rss_mb": 573.1
     }
+  ],
+  "stats_method": "statistics.median (interpolated) with min-max range; p95 removed for n<=5",
+  "measurement_notes": [
+    "Warm-cache time to first onscreen layer-0 window via CGWindowListCopyWindowInfo (1 unrecorded warmup + n=5 runs).",
+    "Sqlward.app v0.8.18 is an unsigned arm64-only local build; TablePlus.app v27.3.2 is Universal (x86_64+arm64) Developer ID signed; DBeaver.app was Developer ID signed.",
+    "Tauri creates its NSWindow before WKWebView finishes painting JS/Canvas, so window-open latency is not identical to time-to-interactive.",
+    "DBeaver Community was re-measured at >=700x450 (45s timeout) to skip its 600x300 Eclipse splash screen (299 ms); 2/5 trials opened a window >=700x450 (3,041.4 ms 1264x818; 9,191.4 ms 702x563) and 3/5 timed out after SIGKILL quit. DbGate had 4/5 clean runs (1 timeout at 30s on the initial >=200x150 pass).",
+    "Summed process-tree RSS includes newly spawned com.apple.WebKit.* XPC delta for Tauri apps and may double-count shared Chromium pages across multi-process Electron trees."
   ]
 }

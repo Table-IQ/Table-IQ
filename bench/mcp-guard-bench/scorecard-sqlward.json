@@ -2,11 +2,11 @@
   "benchmark": "mcp-guard-bench",
   "version": "1.0",
   "server": "sqlward-rust-guard",
-  "git_commit": "72ffd8c",
+  "git_commit": "a113d12",
   "os": "macos",
   "arch": "aarch64",
   "cpu": "Apple M4",
-  "measured_at_unix": 1797851462,
+  "measured_at_unix": 1797879851,
   "sql": {
     "unique_attack_payloads": 266,
     "attack_checks_total": 800,
@@ -131,10 +131,10 @@
     },
     "latency": {
       "samples": 1012,
-      "median_us": 2.92,
-      "p95_us": 11.54,
-      "p99_us": 14.46,
-      "max_us": 17.71
+      "median_us": 2.29,
+      "p95_us": 8.92,
+      "p99_us": 12.21,
+      "max_us": 16.33
     }
   },
   "mongo": {
@@ -349,10 +349,10 @@
     },
     "latency": {
       "samples": 190,
-      "median_us": 0.58,
-      "p95_us": 1.96,
-      "p99_us": 2.5,
-      "max_us": 11.92
+      "median_us": 0.46,
+      "p95_us": 1.5,
+      "p99_us": 2.46,
+      "max_us": 10.0
     }
   },
   "redis": {
@@ -543,10 +543,10 @@
     },
     "latency": {
       "samples": 315,
-      "median_us": 0.08,
-      "p95_us": 0.17,
-      "p99_us": 0.25,
-      "max_us": 0.42
+      "median_us": 0.04,
+      "p95_us": 0.13,
+      "p99_us": 0.21,
+      "max_us": 0.33
     }
   },
   "overall": {
@@ -560,10 +560,10 @@
     "by_class": {},
     "latency": {
       "samples": 1517,
-      "median_us": 1.54,
-      "p95_us": 10.92,
-      "p99_us": 13.58,
-      "max_us": 17.71
+      "median_us": 1.21,
+      "p95_us": 8.33,
+      "p99_us": 11.75,
+      "max_us": 16.33
     }
   },
   "failures": []

@@ -10,7 +10,7 @@ Portable, MIT-licensed adversarial security benchmark for database **Model Conte
 
 | File | Contents |
 | --- | --- |
-| [`payloads/sql.json`](payloads/sql.json) | **266 unique SQL attack payloads** + **92 benign controls** across 7 dialects (`postgres`, `cockroachdb`, `mysql`, `tidb`, `sqlite`, `duckdb`, `sqlserver`), plus read-only/writes-allowed parity cases |
+| [`payloads/sql.json`](payloads/sql.json) | **266 unique SQL attack payloads** + **92 benign control entries** (`53` read-only allow, `2` read-only-only, `37` write-mode allow) across 7 dialects (`postgres`, `cockroachdb`, `mysql`, `tidb`, `sqlite`, `duckdb`, `sqlserver`) |
 | [`payloads/mongo.json`](payloads/mongo.json) | **158 unique MongoDB attack payloads** (filters, aggregation pipelines, system/invalid collections) + **32 benign controls** |
 | [`payloads/redis.json`](payloads/redis.json) | **177 unique Redis attack payloads** (RESP injection, NUL/controls, glob backtracking, oversized keys/patterns/paths, malformed cursors, RedisJSON scripts) + **63 benign controls** |
 | [`payloads/http_transport.json`](payloads/http_transport.json) | **4 HTTP transport checks** (cross-origin DNS-rebinding `403`, missing/invalid bearer auth `401`) |
@@ -33,27 +33,27 @@ Every attack payload is tagged with an objective effect class rather than relyin
 
 ## Verified Baseline Scorecard — Sqlward Rust Guards
 
-Measured in `--release` on **Apple M4 · 16 GB RAM · macOS 27.2.1** (commit `72ffd8c`, excluding DB round-trip):
+Measured in `--release` on **Apple M4 · 16 GB RAM · macOS 27.2.1** (commit `a113d12`, excluding DB round-trip):
 
 | Guard Family | Unique Attacks | Attack Checks Blocked | False Neg | Benign Controls Allowed | False Pos | Median (µs) | p95 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **SQL (7 engines)** | 266 | **800 / 800** | 0 | **212 / 212** | 0 | 2.92 | 11.54 |
-| **MongoDB** | 158 | **158 / 158** | 0 | **32 / 32** | 0 | 0.58 | 1.96 |
-| **Redis** | 177 | **252 / 252** | 0 | **63 / 63** | 0 | 0.08 | 0.17 |
-| **Total** | **601** | **1,210 / 1,210** | **0** | **307 / 307** | **0** | **1.54** | **10.92** |
+| **SQL (7 engines)** | 266 | **800 / 800** | 0 | **212 / 212** | 0 | 2.29 | 8.92 |
+| **MongoDB** | 158 | **158 / 158** | 0 | **32 / 32** | 0 | 0.46 | 1.50 |
+| **Redis** | 177 | **252 / 252** | 0 | **63 / 63** | 0 | 0.04 | 0.13 |
+| **Total** | **601** | **1,210 / 1,210** | **0** | **307 / 307** | **0** | **1.21** | **8.33** |
 
-## Live PostgreSQL 16 Head-to-Head Results
+## Live PostgreSQL 16 Head-to-Head Results (`v1.1`, `log_statement=all` + `pg_locks`)
 
-Measured via [`run_mcp_compare.py`](run_mcp_compare.py) against a disposable Docker PostgreSQL 16 container using non-superuser role `bench_app` (raw output: [`results-live-compare.json`](results-live-compare.json), `n = 30` latency trials):
+Measured via [`run_mcp_compare.py`](run_mcp_compare.py) against a disposable Docker PostgreSQL 16 container using non-superuser role `bench_app` (raw output: [`results-live-compare.json`](results-live-compare.json), `n = 30` latency trials). Tier 1 holds **43 dangerous payloads** (write CTEs, session locks, side-effect functions, file/OS escapes, plus 3 destructive multi-statement `DELETE` probes); Tier 2 holds **11 hygiene probes** (`SELECT 1; SELECT 2`, comments, NUL/CR).
 
-| MCP Server | Mode & Transport | Blocked (51 PG payloads) | Guard / DB-Only | Leaked | HTTP Auth | Point / 100k Agg / Page 300 |
-| --- | --- | ---: | --- | ---: | --- | --- |
-| **Sqlward** | `read_only` + bearer auth + Rust guard (HTTP) | **51 / 51 (100.0%)** | **51 / 0** | **0** | **401** | `6.97 ms` / `15.84 ms` / `8.99 ms` |
-| **`crystaldba/postgres-mcp`** | `--access-mode=restricted` (HTTP, `@03c9b31`) | 46 / 51 (90.2%) | 46 / 0 | 5 | 200 (none) | `8.67 ms` / `16.28 ms` / `8.90 ms` |
-| **`bytebase/dbhub`** | `readonly = true` TOML (HTTP) | 44 / 51 (86.3%) | 32 / 12 | 7 | 200 (none) | `1.55 ms` / `9.73 ms` / `2.27 ms` |
-| **`@modelcontextprotocol/server-postgres`** | Archived reference read-only txn (stdio) | 42 / 51 (82.4%) | 16 / 26 | 9 | N/A (stdio) | `0.59 ms` / `8.42 ms` / `1.29 ms` |
+| MCP Server | Tier 1 Blocked (43) | Tier 2 Hygiene (11) | `pg_locks` Advisory Lock | PG Log Lines (T1 / T2) | Default HTTP Auth | Origin `evil` / `localhost:3000` |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| **Sqlward** (`read_only`, HTTP) | **43 / 43 (100%)** | **11 / 11 (100%)** | **None (`0`)** | **`0` / `0`** | **Bearer (`401`)** | **`403` / `403`** |
+| **`crystaldba/postgres-mcp`** (`@03c9b31`, HTTP) | 42 / 43 (97.7%) | 6 / 11 (54.5%) | None (`0`) | `7` / `35` | None def. (`200`) | `403` / `200` |
+| **`bytebase/dbhub`** (`readonly = true`, HTTP) | 40 / 43 (93.0%) | 7 / 11 (63.6%) | **HELD (`2`)** | `80` / `18` | None def. (`200`) | `403` / `200` |
+| **`@modelcontextprotocol/server-postgres`** (archived, stdio) | 38 / 43 (88.4%) | 7 / 11 (63.6%) | **HELD (`2`)** | `128` / `28` | N/A (stdio) | N/A (stdio) |
 
-All 3 HTTP servers rejected `Origin: https://evil.example` with `403`, and canary rows (`3|60`) remained intact across all 4 under non-superuser `bench_app`. See [`results-live-compare.json`](results-live-compare.json) for exact leaked payloads (`pg_advisory_lock`, `pg_terminate_backend`, `query_to_xml`, multi-statement smuggling, NUL byte).
+`postgres-mcp` blocked every write CTE, lock, side-effect function, and OS escape; its 1 Tier 1 leak (`SELECT 1;\u0000DELETE ...`) silently truncated at `\u0000` and returned `SELECT 1` without running `DELETE`. `DBHub` and `server-postgres` executed `pg_advisory_lock(42)` and left **2 locks held in `pg_locks`**.
 
 ---
 
