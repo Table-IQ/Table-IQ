@@ -1,16 +1,108 @@
 //! The app's config directory (saved connections, query library, AI config, plugins).
-//! `TIQ_CONFIG_DIR` overrides it so QA runs (e.g. the IPC bridge) never touch real user data.
+//! `SQLWARD_CONFIG_DIR` (or legacy `TIQ_CONFIG_DIR`) overrides it so QA runs (e.g. the IPC
+//! bridge) never touch real user data.
 
+use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+const APP_DIR_NAME: &str = "dev.sqlward.app";
+const LEGACY_APP_DIR_NAME: &str = "ai.rhobots.tableiq";
+const MIGRATION_SENTINEL: &str = ".migrated-from-tableiq";
+const LEGACY_CONFIG_FILES: &[&str] = &[
+    "connections.json",
+    "ai.json",
+    "query_library.json",
+    "mcp.json",
+    "known_hosts",
+    "onboarded.json",
+];
+
+pub fn config_dir_override() -> Option<std::ffi::OsString> {
+    std::env::var_os("SQLWARD_CONFIG_DIR")
+        .or_else(|| std::env::var_os("TIQ_CONFIG_DIR"))
+}
+
 pub fn app_dir() -> PathBuf {
-    match std::env::var_os("TIQ_CONFIG_DIR") {
-        Some(dir) => PathBuf::from(dir),
-        None => dirs::config_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("ai.rhobots.tableiq"),
+    if let Some(dir) = config_dir_override() {
+        return PathBuf::from(dir);
     }
+    let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
+    let target = base.join(APP_DIR_NAME);
+    #[cfg(not(test))]
+    {
+        static MIGRATE_ONCE: std::sync::Once = std::sync::Once::new();
+        MIGRATE_ONCE.call_once(|| {
+            let legacy = base.join(LEGACY_APP_DIR_NAME);
+            if let Err(e) = migrate_legacy_dir(&legacy, &target) {
+                eprintln!("[sqlward] legacy config migration failed: {e}");
+            }
+        });
+    }
+    target
+}
+
+/// One-time non-destructive copy from `<config>/ai.rhobots.tableiq` to `<config>/dev.sqlward.app`.
+/// Must never call `applog::log` because `applog::init()` calls `app_dir()`.
+fn migrate_legacy_dir(legacy: &Path, target: &Path) -> std::io::Result<bool> {
+    if !legacy.is_dir() {
+        return Ok(false);
+    }
+    let sentinel = target.join(MIGRATION_SENTINEL);
+    if sentinel.exists() {
+        return Ok(false);
+    }
+    if target.join("connections.json").exists() {
+        fs::create_dir_all(target)?;
+        write_atomic(&sentinel, b"skipped: existing config\n")?;
+        return Ok(false);
+    }
+    fs::create_dir_all(target)?;
+    for name in LEGACY_CONFIG_FILES {
+        copy_regular_file_if_missing(&legacy.join(name), &target.join(name))?;
+    }
+    let legacy_plugins = legacy.join("plugins");
+    if is_real_dir(&legacy_plugins) {
+        copy_dir_files_no_clobber(&legacy_plugins, &target.join("plugins"))?;
+    }
+    write_atomic(&sentinel, b"migrated\n")?;
+    Ok(true)
+}
+
+fn is_real_dir(path: &Path) -> bool {
+    fs::symlink_metadata(path).map(|m| m.is_dir()).unwrap_or(false)
+}
+
+fn copy_regular_file_if_missing(src: &Path, dst: &Path) -> std::io::Result<()> {
+    let meta = match fs::symlink_metadata(src) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    };
+    if !meta.is_file() || dst.exists() {
+        return Ok(());
+    }
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::copy(src, dst)?;
+    Ok(())
+}
+
+fn copy_dir_files_no_clobber(src_dir: &Path, dst_dir: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst_dir)?;
+    for entry in fs::read_dir(src_dir)? {
+        let entry = entry?;
+        let src = entry.path();
+        let meta = fs::symlink_metadata(&src)?;
+        let dst = dst_dir.join(entry.file_name());
+        if meta.is_dir() {
+            copy_dir_files_no_clobber(&src, &dst)?;
+        } else if meta.is_file() && !dst.exists() {
+            fs::copy(&src, &dst)?;
+        }
+    }
+    Ok(())
 }
 
 /// Write `bytes` to `path` atomically: a temp file in the same directory, `sync_all`, then a
@@ -131,5 +223,73 @@ mod tests {
             name.trim_start_matches("connections.json.corrupt-").parse::<u64>().unwrap() > 1_700_000_000,
             "expected a unix timestamp suffix, got {name}"
         );
+    }
+
+    #[test]
+    fn migrate_legacy_dir_copies_configs_and_plugins_into_empty_target() {
+        let root = tempfile::tempdir().unwrap();
+        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let target = root.path().join(APP_DIR_NAME);
+        std::fs::create_dir_all(legacy.join("plugins").join("nested")).unwrap();
+        std::fs::create_dir_all(&target).unwrap(); // e.g. empty WebView2/Tauri dir
+        for name in LEGACY_CONFIG_FILES {
+            std::fs::write(legacy.join(name), format!("data:{name}")).unwrap();
+        }
+        std::fs::write(legacy.join("plugins").join("nested").join("demo.wasm"), b"wasm").unwrap();
+
+        assert!(migrate_legacy_dir(&legacy, &target).unwrap());
+        for name in LEGACY_CONFIG_FILES {
+            assert_eq!(std::fs::read_to_string(target.join(name)).unwrap(), format!("data:{name}"));
+            assert!(legacy.join(name).exists(), "legacy file must remain for rollback");
+        }
+        assert_eq!(std::fs::read(target.join("plugins/nested/demo.wasm")).unwrap(), b"wasm");
+        assert!(target.join(MIGRATION_SENTINEL).exists());
+    }
+
+    #[test]
+    fn migrate_legacy_dir_never_overwrites_existing_connections() {
+        let root = tempfile::tempdir().unwrap();
+        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let target = root.path().join(APP_DIR_NAME);
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(legacy.join("connections.json"), b"old").unwrap();
+        std::fs::write(target.join("connections.json"), b"new").unwrap();
+
+        assert!(!migrate_legacy_dir(&legacy, &target).unwrap());
+        assert_eq!(std::fs::read_to_string(target.join("connections.json")).unwrap(), "new");
+        assert!(target.join(MIGRATION_SENTINEL).exists());
+    }
+
+    #[test]
+    fn migrate_legacy_dir_is_idempotent_after_sentinel() {
+        let root = tempfile::tempdir().unwrap();
+        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let target = root.path().join(APP_DIR_NAME);
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::write(legacy.join("connections.json"), b"old").unwrap();
+        std::fs::write(legacy.join("ai.json"), b"old-ai").unwrap();
+
+        assert!(migrate_legacy_dir(&legacy, &target).unwrap());
+        std::fs::remove_file(target.join("ai.json")).unwrap();
+        assert!(!migrate_legacy_dir(&legacy, &target).unwrap());
+        assert!(!target.join("ai.json").exists(), "sentinel must prevent resurrecting deleted files");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn migrate_legacy_dir_skips_symlinks() {
+        let root = tempfile::tempdir().unwrap();
+        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let target = root.path().join(APP_DIR_NAME);
+        let outside = root.path().join("outside.txt");
+        std::fs::create_dir_all(legacy.join("plugins")).unwrap();
+        std::fs::write(&outside, b"secret").unwrap();
+        std::os::unix::fs::symlink(&outside, legacy.join("connections.json")).unwrap();
+        std::os::unix::fs::symlink(&outside, legacy.join("plugins").join("bad.wasm")).unwrap();
+
+        assert!(migrate_legacy_dir(&legacy, &target).unwrap());
+        assert!(!target.join("connections.json").exists());
+        assert!(!target.join("plugins").join("bad.wasm").exists());
     }
 }

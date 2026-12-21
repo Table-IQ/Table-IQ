@@ -216,7 +216,7 @@ const TIDB_HINTS: [&str; 3] = ["SET_VAR", "MEMORY_QUOTA", "RESOURCE_GROUP"];
 /// Refusal for a read timestamp the agent picks: the wrapper's `AS OF TIMESTAMP NOW(6)` is the
 /// one snapshot.
 const TIDB_CUSTOM_SNAPSHOT: &str =
-    "TableIQ chooses the snapshot (query start); a custom read timestamp is not supported over MCP.";
+    "Sqlward chooses the snapshot (query start); a custom read timestamp is not supported over MCP.";
 
 /// Why a catalog table or `METRICS_SCHEMA` is refused.
 const TIDB_CLUSTER_READS: &str = "it reads node log files, another server, or other sessions' SQL across the cluster";
@@ -236,8 +236,8 @@ fn tidb_family_refusal(name: &str, reason: &str) -> String {
         None
     };
     let rest = match alternative {
-        Some(a) => format!("Use {a} instead; the user can see the rest in TableIQ's Metrics widgets."),
-        None => "There is no agent alternative; the user can see it in TableIQ's Metrics widgets.".into(),
+        Some(a) => format!("Use {a} instead; the user can see the rest in Sqlward's Metrics widgets."),
+        None => "There is no agent alternative; the user can see it in Sqlward's Metrics widgets.".into(),
     };
     format!(
         "{name} is not available to agents on TiDB: {reason}. {rest} See docs/ENGINES.md#tidb-over-mcp"
@@ -642,7 +642,7 @@ fn guard(engine: &str, sql: &str, writes: bool, mcp: bool) -> Result<(), String>
         }
         return Ok(());
     }
-    // A session snapshot would move every later read of the session off TableIQ's.
+    // A session snapshot would move every later read of the session off Sqlward's.
     if tidb && has_word(&upper, "SET") && has_word(&upper, "TIDB_SNAPSHOT") {
         return Err(TIDB_CUSTOM_SNAPSHOT.into());
     }

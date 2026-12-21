@@ -1,55 +1,50 @@
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { GITHUB } from "@/lib/site";
 
 const ROWS = [
-  { label: "Source license", tableiq: "AGPL-3.0-only for application code", tableplus: "Proprietary", dbeaver: "Apache-2.0 Community; separate commercial editions" },
-  { label: "Free desktop use", tableiq: "SQL/table tabs and connections free; no tab, engine or device-count paywall", tableplus: "Free trial: 2 tabs, 2 windows, 2 advanced filters; paid perpetual license available", dbeaver: "Free Community Edition; paid PRO editions" },
-  { label: "Everyday data work", tableiq: "Browse tables, run SQL and review staged grid edits", tableplus: "SQL and data editors; preview changes as SQL before committing", dbeaver: "SQL and data editors; manual transactions and rollback" },
-  { label: "Optional AI", tableiq: "Configure Anthropic, OpenAI, Gemini, OpenRouter or local Ollama; preview compatibility varies", tableplus: "Built-in assistant with API-key providers and local Ollama; check vendor plan terms", dbeaver: "Community has AI Chat with OpenAI/custom endpoints; additional providers and tools in PRO" },
-  { label: "Release scope", tableiq: "Apple silicon Mac developer preview; unsigned and not notarized", tableplus: "Established releases across multiple platforms", dbeaver: "Established releases across multiple platforms" },
+  { label: "License", sqlward: "MIT (zero CLA, corporate-friendly)", tableplus: "Proprietary ($99+/device)", dbeaver: "Apache-2.0 Community; paid PRO", tabularis: "Apache-2.0" },
+  { label: "Runtime & Data Path", sqlward: "Rust + Tauri v2 + raw Apache Arrow IPC + Canvas grid", tableplus: "Native macOS/Win/Linux", dbeaver: "Java / Eclipse RCP", tabularis: "Rust + Tauri v2 + React" },
+  { label: "Tabs & Connections", sqlward: "Unlimited, free forever", tableplus: "2-tab limit on free tier", dbeaver: "Unlimited", tabularis: "Unlimited" },
+  { label: "Adversarial MCP Firewall", sqlward: "SQL + Mongo + Redis fail-closed guards, 100+ attack tests, DuckDB lockdown, DNS-rebind protection", tableplus: "Scoped MCP tokens & approvals", dbeaver: "Community AI Chat; MCP/enterprise in add-ons", tabularis: "Read-only MCP + write approval" },
+  { label: "Staged Atomic Edits", sqlward: "Visual diff bar (BEGIN; ...; COMMIT;) + optimistic lock checks + prod confirm", tableplus: "SQL preview before commit", dbeaver: "Manual commit / rollback", tabularis: "Grid editing" },
+  { label: "Reproducible Proof", sqlward: "Public 20M-row fixture + Phase 4 benchmark & mcp-guard-bench suite", tableplus: "Closed source", dbeaver: "No agent firewall bench", tabularis: "Plugin ecosystem" },
 ];
 
 export function Comparison() {
   return (
     <SectionShell id="compare" surface="paper-2" label="compare-title">
-      <SectionHeading id="compare-title" title="Considering TablePlus or DBeaver?">
-        Keep more SQL and table tabs open without buying a license. Compare your everyday browsing, query and edit workflow beside TablePlus or DBeaver. DBeaver Community is also free and open source; both established clients already offer AI features.
+      <SectionHeading id="compare-title" title="How Sqlward stacks up.">
+        Built for developers tired of tab paywalls, JVM bloat, and giving AI coding agents unchecked database credentials.
       </SectionHeading>
-      <p className="mb-3 text-sm text-muted lg:hidden">Swipe or scroll horizontally to compare all three clients.</p>
+      <p className="mb-3 text-sm text-muted lg:hidden">Swipe horizontally to compare all four clients.</p>
       <div className="overflow-x-auto rounded-card border border-rule" role="region" aria-label="Database client comparison" tabIndex={0}>
-        <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
-          <caption className="sr-only">A factual comparison of TableIQ, TablePlus and DBeaver, checked November 15, 2026</caption>
+        <table className="w-full min-w-[54rem] border-collapse text-left text-sm">
+          <caption className="sr-only">Feature and architecture comparison of Sqlward, TablePlus, DBeaver, and Tabularis</caption>
           <thead className="bg-paper-3">
             <tr>
-              <th scope="col" className="w-1/5 p-4 font-medium">What matters</th>
-              <th scope="col" className="p-4 font-medium">TableIQ</th>
+              <th scope="col" className="w-[18%] p-4 font-medium">Dimension</th>
+              <th scope="col" className="w-[24%] p-4 font-semibold text-signal">Sqlward</th>
               <th scope="col" className="p-4 font-medium">TablePlus</th>
               <th scope="col" className="p-4 font-medium">DBeaver</th>
+              <th scope="col" className="p-4 font-medium">Tabularis</th>
             </tr>
           </thead>
           <tbody>
             {ROWS.map((row) => (
               <tr key={row.label} className="border-t border-rule">
                 <th scope="row" className="p-4 align-top font-medium">{row.label}</th>
-                <td className="p-4 align-top text-ink-2">{row.tableiq}</td>
+                <td className="bg-paper p-4 align-top font-medium text-ink">{row.sqlward}</td>
                 <td className="p-4 align-top text-ink-2">{row.tableplus}</td>
                 <td className="p-4 align-top text-ink-2">{row.dbeaver}</td>
+                <td className="p-4 align-top text-ink-2">{row.tabularis}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-4xl text-sm text-muted">
-        Checked November 15, 2026 using vendor documentation. This is not a performance benchmark or a feature parity claim. Provider API usage can cost money in any client. TableIQ uses manual updates and does not preserve a server session or open transaction between separate query runs. Compare your required engine and workflow before switching.
-      </p>
-      <p className="mt-3 text-sm text-muted">
-        Sources: <a href="/license" className="underline decoration-rule underline-offset-4 hover:text-ink">TableIQ license</a>{" · "}
-        <a href="https://tableplus.com/pricing" className="underline decoration-rule underline-offset-4 hover:text-ink">TablePlus pricing</a>{" · "}
-        <a href="https://tableplus.com/docs/utilities/shortcut-keys" className="underline decoration-rule underline-offset-4 hover:text-ink">TablePlus SQL preview</a>{" · "}
-        <a href="https://tableplus.com/docs/llm-plugin" className="underline decoration-rule underline-offset-4 hover:text-ink">TablePlus AI</a>{" · "}
-        <a href="https://github.com/dbeaver/dbeaver" className="underline decoration-rule underline-offset-4 hover:text-ink">DBeaver Community</a>{" · "}
-        <a href="https://dbeaver.com/docs/dbeaver/AI-Smart-Assistance/" className="underline decoration-rule underline-offset-4 hover:text-ink">DBeaver AI</a>{" · "}
-        <a href="https://dbeaver.com/docs/dbeaver/Auto-and-Manual-Commit-Modes/" className="underline decoration-rule underline-offset-4 hover:text-ink">DBeaver transactions</a>.
+      <p className="mt-4 text-sm text-muted">
+        See our open benchmark spec in <a href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">docs/BENCHMARKS.md</a> and exact engine compatibility in <a href={`${GITHUB}/blob/main/docs/ENGINES.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">docs/ENGINES.md</a>.
       </p>
     </SectionShell>
   );

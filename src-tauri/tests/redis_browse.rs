@@ -17,9 +17,9 @@ use std::sync::Arc;
 
 use redis::aio::MultiplexedConnection;
 use serde_json::{json, Value};
-use tableiq_lib::drivers::kv_redis::{check_command, split_command, Gate, RedisDriver};
-use tableiq_lib::drivers::{KvBytes, KvChange, KvDriver, KvItem, KvReadOpts, KvReply, KV_CHANGED};
-use tableiq_lib::sql_log::{SqlLog, CURRENT};
+use sqlward_lib::drivers::kv_redis::{check_command, split_command, Gate, RedisDriver};
+use sqlward_lib::drivers::{KvBytes, KvChange, KvDriver, KvItem, KvReadOpts, KvReply, KV_CHANGED};
+use sqlward_lib::sql_log::{SqlLog, CURRENT};
 
 async fn open(url: &str) -> RedisDriver {
     RedisDriver::connect(url).await.unwrap()

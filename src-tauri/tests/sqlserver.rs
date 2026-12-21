@@ -11,7 +11,7 @@ mod common;
 use common::live_url;
 
 use arrow::array::{Array, StringArray};
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     sqlserver::SqlServerDriver, CancelToken, Change, ChangesResult, ColumnFilter, DriverError,
     EditSpec, FilterOp, ObjectKind, SortKey, SqlDriver,
 };

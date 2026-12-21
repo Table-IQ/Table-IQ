@@ -10,9 +10,9 @@ use common::live_url;
 
 use std::time::Duration;
 
-use tableiq_lib::drivers::{CancelToken, SqlDriver};
-use tableiq_lib::ipc::connect::rows_of;
-use tableiq_lib::mcp::guard::{guard_sql, read_only_stmts, read_only_wrap};
+use sqlward_lib::drivers::{CancelToken, SqlDriver};
+use sqlward_lib::ipc::connect::rows_of;
+use sqlward_lib::mcp::guard::{guard_sql, read_only_stmts, read_only_wrap};
 
 async fn one(drv: &dyn SqlDriver, sql: &str) -> Result<Option<String>, String> {
     let r = rows_of(drv, &[sql.to_string()], 10, &CancelToken::new()).await?;
@@ -31,7 +31,7 @@ async fn pg_wrapped(drv: &dyn SqlDriver, sql: &str) -> Result<(), String> {
 #[tokio::test]
 async fn postgres_gaps_were_real_and_are_refused() {
     let Some(url) = live_url("TIQ_PG_URL") else { return };
-    let pg = tableiq_lib::drivers::postgres::PgDriver::connect(&url).await.unwrap();
+    let pg = sqlward_lib::drivers::postgres::PgDriver::connect(&url).await.unwrap();
 
     let key = 7_000_000 + std::process::id() as i64;
     let lock = format!("SELECT pg_try_advisory_lock({key})");
@@ -67,7 +67,7 @@ async fn postgres_gaps_were_real_and_are_refused() {
 async fn mysql_outfile_was_real_and_is_refused() {
     let Some(mysql) = live_url("TIQ_MYSQL_URL") else { return };
     for url in std::iter::once(mysql).chain(live_url("TIQ_MARIADB_URL")) {
-        let my = tableiq_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
+        let my = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
         let mut dir = one(&my, "SELECT @@secure_file_priv").await.unwrap().unwrap_or_default();
         // MariaDB leaves the variable unset (NULL) when files may go anywhere; MySQL's empty
         // or NULL value turns them off, so it skips below.
@@ -107,7 +107,7 @@ async fn sqlserver_guards_refuse_writes_and_server_escape_commands() {
     }
     let address = cfg.get_addr();
     let (host, port) = address.rsplit_once(':').expect("host:port");
-    let d = tableiq_lib::drivers::sqlserver::SqlServerDriver::connect(host, port.parse().unwrap(), &database, &user, &password, "prefer").await.unwrap();
+    let d = sqlward_lib::drivers::sqlserver::SqlServerDriver::connect(host, port.parse().unwrap(), &database, &user, &password, "prefer").await.unwrap();
     let setup = d.run_statements(&["CREATE TABLE #guard_probe (n int)".into(), "INSERT INTO #guard_probe VALUES (7)".into()], 10, &CancelToken::new()).await.unwrap();
     assert!(setup.iter().all(|o| o.error.is_none()));
     for sql in ["SELECT 1 DELETE FROM #guard_probe", "EXEC xp_cmdshell 'echo forbidden'", "SELECT * FROM OPENROWSET(BULK '/tmp/secret', SINGLE_CLOB) t"] {

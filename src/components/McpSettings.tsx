@@ -189,7 +189,7 @@ export function McpSettings() {
     ? `Running at ${status.url}`
     : status?.error ?? (cfg.enabled ? "Not running" : "Stopped");
   const setup = {
-    claude: { title: "Claude Code", hint: "Run this command in your terminal. It adds TableIQ to your private user configuration.", text: (t: string) => claudeCodeCommand(cfg.port, t) },
+    claude: { title: "Claude Code", hint: "Run this command in your terminal. It adds Sqlward to your private user configuration.", text: (t: string) => claudeCodeCommand(cfg.port, t) },
     codex: { title: "Codex", hint: "Merge this section into ~/.codex/config.toml, keeping your existing settings. Restart your local Codex app, CLI or IDE extension.", text: (t: string) => codexConfig(cfg.port, t) },
     opencode: { title: "OpenCode 2", hint: "Merge this into your private ~/.config/opencode/opencode.json configuration, then restart OpenCode. V2 uses mcp.servers.", text: (t: string) => openCodeConfig(cfg.port, t) },
     "opencode-v1": { title: "OpenCode 1 (legacy)", hint: "Merge this into your private ~/.config/opencode/opencode.json configuration. Select OpenCode 2 if you have upgraded.", text: (t: string) => openCodeConfig(cfg.port, t, "v1") },
@@ -313,7 +313,7 @@ export function McpSettings() {
       <div className="space-y-2">
         <SectionLabel>Connect an agent</SectionLabel>
         <p className="text-xs text-muted">
-          Keep TableIQ running on the same Mac as your agent. Turn the server on and share a connection above first.
+          Keep Sqlward running on the same machine as your agent. Turn the server on and share a connection above first.
           Hosted cloud agents cannot reach this Mac&apos;s local endpoint.
         </p>
         <label className="flex items-center justify-between gap-3 text-xs text-text">
@@ -336,7 +336,7 @@ export function McpSettings() {
         />
         <p className="text-xs text-muted">
           Copy includes your real token; the preview masks it. Keep copied setup in private user configuration, not a shared repository.
-          This copies setup only and does not change your agent&apos;s files. After setup, ask the agent to list TableIQ connections and confirm only the connections you shared appear.
+          This copies setup only and does not change your agent&apos;s files. After setup, ask the agent to list Sqlward connections and confirm only the connections you shared appear.
         </p>
         <p className="font-mono text-xs text-muted">{mcpUrl(cfg.port)}</p>
       </div>
@@ -363,7 +363,7 @@ export function McpSettings() {
         </p>
         <p>
           On MySQL, DDL commits before the read-only transaction can refuse it — the guard is what
-          stops it. After 30 seconds TableIQ requests cancellation where supported; completion is not guaranteed. SQL Server closes the separate agent session. A DuckDB query cannot be stopped — it
+          stops it. After 30 seconds Sqlward requests cancellation where supported; completion is not guaranteed. SQL Server closes the separate agent session. A DuckDB query cannot be stopped — it
           runs to the end, holding one of four query slots. Agent queries also appear in the
           connection's SQL log. SQL Server write-enabled batches can run several statements and return only the first result set. MySQL CALL can merge result sets; a false truncated flag does not prove completeness.
         </p>

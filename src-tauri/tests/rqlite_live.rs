@@ -11,11 +11,11 @@ use std::time::{Duration, Instant};
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     logged::Logged, rqlite::RqliteDriver, CancelToken, ColumnFilter, DriverError, EditSpec, FilterOp, ObjectKind,
     SortKey, SqlDriver,
 };
-use tableiq_lib::sql_log::{init_tracing, SqlLog};
+use sqlward_lib::sql_log::{init_tracing, SqlLog};
 
 /// docker/rqlite/auth.json: throwaway fixtures for the container on 54002 and nothing else.
 const ADMIN: (&str, &str) = ("admin", "adminpw");

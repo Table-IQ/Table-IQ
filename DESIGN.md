@@ -1,4 +1,4 @@
-# TableIQ Design System
+# Sqlward Design System
 
 Source of truth for the visual system. Tokens defined here are mirrored 1:1 in
 [src/index.css](src/index.css) as CSS custom properties. Any component that
@@ -24,24 +24,24 @@ Three principles, in order:
 
 ## Brand
 
-The [November 2026 brand guidelines and original kit](docs/brand/README.md) are the
-source of truth for identity and marketing. The app design tokens below still govern
-product UI; the brand refresh does not change its layout, typography, or state colors.
+The [Sqlward Brand Ideology & Identity Guide](docs/brand/README.md) is the source
+of truth for identity and marketing. The app design tokens below continue to govern
+product UI unchanged; the brand refresh does not alter desktop layout, typography,
+or state colors.
 
-- **Name:** TableIQ (one word, capital T and IQ).
-- **Mark:** the supplied **Witness Q**: table frame, header and divider, with a visible
-  query tail. Use the original SVG geometry from `src/assets/brand/`.
-- **Wordmark:** use the supplied outlined horizontal lockups, never retyped text.
-  Use the light-background artwork on light surfaces and dark-background artwork on dark.
-- **Palette:** Ledger Ink `#0C1A2B`, Pearl `#F1F6FB`, secondary Pearl Blue `#3E6694`.
-  Query tail: Lumen Deep `#0B7480` on light, Lumen `#38D6E0` on dark.
-- **App tile:** supplied Ink tile with Pearl Blue header glass and Lumen tail.
-  Regenerate with `node scripts/render-brand-icon.mjs && pnpm tauri icon src/assets/brand/icon-1024.png`.
-- **Spacing:** clear space of ¼ mark height; minimum 16 px mark and 96 px lockup.
-- **Fonts:** native system fonts stay in the app. Marketing uses Instrument Sans and
-  IBM Plex Mono. Do not apply marketing fonts to database cells or app chrome.
-- **Voice:** “Let your agent in. See every query.” State behavior and limitations together.
-- **AI:** violet remains reserved for in-app AI features. No violet in brand artwork or marketing.
+- **Name:** Sqlward (one word, capital S).
+- **Mark:** **The Keyed Ward** — two 180°-symmetric opposing lock-wards forming a
+  sharp `S` / data strata around a square Ward Teal center bolt, shipped as three
+  optical masters (`1024` tile, `32` glyph, monochrome `16` favicon).
+- **Wordmark:** single-ink monochrome `Sqlward` (`Instrument Sans` 600, `-0.03em`).
+- **Palette (brand & web):** neutral `#0F1115` / `#FFFFFF` grounds matching the
+  desktop grid canvas, Ward Teal `#3DBFB0` (dark) / `#0B7480` (light) for the bolt
+  plus restrained micro-accents, and exact reuse of `--ok / --warn / --danger`.
+- **Spacing:** clear space of ¼ mark height; minimum `16 px` mark and `96 px` lockup.
+- **Fonts:** native system fonts stay in the app. Marketing uses `Instrument Sans`
+  and `IBM Plex Mono`.
+- **AI:** violet remains reserved strictly for in-app AI features. Never in brand
+  artwork or marketing.
 
 ## Type scale
 

@@ -1269,7 +1269,7 @@ const MOCK_MCP_STATUS: McpStatus = {
   running: false,
   port: null,
   url: null,
-  error: "Browser preview: the MCP server runs only in the TableIQ app.",
+  error: "Browser preview: the MCP server runs only in the Sqlward app.",
 };
 
 export async function mcpGetConfig(): Promise<McpConfig> {
@@ -1805,7 +1805,7 @@ export async function writeOnboardingState(state: OnboardingState): Promise<void
 }
 
 /**
- * Record a front-end error in the app log (`app_dir()/logs/tableiq.log`). Fire-and-forget:
+ * Record a front-end error in the app log (`app_dir()/logs/sqlward.log`). Fire-and-forget:
  * a logging failure must never mask the error being logged, and outside Tauri there is no
  * backend to write to.
  */

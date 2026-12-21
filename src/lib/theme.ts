@@ -1,10 +1,11 @@
-// TableIQ theming: light / dark / auto. Pure helpers are unit-tested; the React
+// Sqlward theming: light / dark / auto. Pure helpers are unit-tested; the React
 // hook wires them to the DOM (data-theme on <html>) + localStorage + matchMedia.
 
 export type ThemeChoice = "light" | "dark" | "auto";
 export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "tableiq-theme";
+const STORAGE_KEY = "sqlward-theme";
+const LEGACY_STORAGE_KEY = "tableiq-theme";
 
 /** Resolve the active theme from the user's choice + the system preference. */
 export function resolveTheme(choice: ThemeChoice, systemPrefersDark: boolean): ResolvedTheme {
@@ -128,7 +129,7 @@ export function systemPrefersDark(): boolean {
 
 export function loadThemeChoice(): ThemeChoice {
   if (typeof localStorage === "undefined") return "auto";
-  const v = localStorage.getItem(STORAGE_KEY);
+  const v = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
   return v === "light" || v === "dark" || v === "auto" ? v : "auto";
 }
 

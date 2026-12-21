@@ -89,7 +89,7 @@ impl QueryLibrary {
         if self.unreadable {
             return Err(format!(
                 "{} could not be read, so it will not be overwritten. Fix its permissions or \
-                 move it aside, then restart TableIQ.",
+                 move it aside, then restart Sqlward.",
                 p.display()
             ));
         }

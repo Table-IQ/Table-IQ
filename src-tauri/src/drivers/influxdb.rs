@@ -91,7 +91,7 @@ const FILE_BUDGET: usize = 100;
 /// How a file-limit refusal begins once [`file_limit_message`] has made it readable.
 const FILE_LIMIT_PREFIX: &str = "InfluxDB 3 Core will not read ";
 const WINDOW_TTL: Duration = Duration::from_secs(60);
-const READ_ONLY: &str = "InfluxDB tables are read-only in TableIQ's grid: write points as line protocol \
+const READ_ONLY: &str = "InfluxDB tables are read-only in Sqlward's grid: write points as line protocol \
      (POST /api/v3/write_lp, or the influxdb3 CLI)";
 const ONE_AT_A_TIME: &str = "InfluxDB runs one SQL statement per request and has no transactions, so there is \
      nothing to wrap in BEGIN and COMMIT: run the statements without them";
@@ -341,7 +341,7 @@ impl InfluxDriver {
             401 => "authentication failed (HTTP 401): the server rejected the token in the Token field".into(),
             403 => self.redact(format!("the token may not do that (HTTP 403){}", if reason.is_empty() { String::new() } else { format!(": {reason}") })),
             301..=308 => format!(
-                "{} redirected the request (HTTP {status}); TableIQ does not follow redirects: connect to the final address",
+                "{} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the final address",
                 self.host()
             ),
             404 if reason.is_empty() || reason == "Not found" => {
@@ -566,8 +566,8 @@ impl InfluxDriver {
 #[async_trait]
 impl SqlDriver for InfluxDriver {
     fn agent_access(&self) -> Result<(), String> {
-        Err("InfluxDB cannot be shared over MCP yet: TableIQ's agent guard has not been reviewed for it. \
-             Ask the user to run this in a TableIQ query tab."
+        Err("InfluxDB cannot be shared over MCP yet: Sqlward's agent guard has not been reviewed for it. \
+             Ask the user to run this in a Sqlward query tab."
             .into())
     }
 

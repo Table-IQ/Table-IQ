@@ -6,7 +6,7 @@
 mod redis_attacks;
 
 use redis_attacks::*;
-use tableiq_lib::mcp::redis_guard::{count, cursor, key, path, pattern, MAX_COUNT, MAX_KEY_BYTES, MAX_PATH_BYTES, MAX_PATTERN_BYTES};
+use sqlward_lib::mcp::redis_guard::{count, cursor, key, path, pattern, MAX_COUNT, MAX_KEY_BYTES, MAX_PATH_BYTES, MAX_PATTERN_BYTES};
 
 /// `r` is a refusal that starts with the argument's name.
 fn refused(r: Result<impl std::fmt::Debug, String>, arg: &str) -> Result<(), String> {

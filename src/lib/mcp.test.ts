@@ -23,7 +23,7 @@ const base: McpConfig = { enabled: true, port: 7431, row_cap: 500, connections: 
 describe("MCP copy-config snippets", () => {
   it("builds the Claude Code command with the URL and bearer header", () => {
     expect(claudeCodeCommand(7431, "abc123")).toBe(
-      "claude mcp add --transport http --scope user tableiq http://127.0.0.1:7431/mcp --header 'Authorization: Bearer abc123'",
+      "claude mcp add --transport http --scope user sqlward http://127.0.0.1:7431/mcp --header 'Authorization: Bearer abc123'",
     );
   });
 
@@ -33,26 +33,26 @@ describe("MCP copy-config snippets", () => {
 
   it("configures Codex's native HTTP transport with correctly escaped private headers", () => {
     const cfg = codexConfig(9000, 'token"\\end');
-    expect(cfg).toContain('[mcp_servers.tableiq]\nurl = "http://127.0.0.1:9000/mcp"');
+    expect(cfg).toContain('[mcp_servers.sqlward]\nurl = "http://127.0.0.1:9000/mcp"');
     expect(cfg).toContain(`Authorization = ${JSON.stringify('Bearer token"\\end')}`);
     expect(cfg).not.toContain("mcp-remote");
   });
 
   it("uses OpenCode 2's server nesting and explicitly disables OAuth for token auth", () => {
     const cfg = JSON.parse(openCodeConfig(9000, 'tok"\\end'));
-    expect(cfg.mcp.servers.tableiq).toEqual({ type: "remote", url: "http://127.0.0.1:9000/mcp", oauth: false, headers: { Authorization: 'Bearer tok"\\end' } });
-    expect(cfg.mcp.tableiq).toBeUndefined();
+    expect(cfg.mcp.servers.sqlward).toEqual({ type: "remote", url: "http://127.0.0.1:9000/mcp", oauth: false, headers: { Authorization: 'Bearer tok"\\end' } });
+    expect(cfg.mcp.sqlward).toBeUndefined();
   });
 
   it("keeps OpenCode 1 configuration explicitly separate from the current schema", () => {
     const cfg = JSON.parse(openCodeConfig(7431, "tok", "v1"));
-    expect(cfg.mcp.tableiq.headers.Authorization).toBe("Bearer tok");
+    expect(cfg.mcp.sqlward.headers.Authorization).toBe("Bearer tok");
     expect(cfg.mcp.servers).toBeUndefined();
   });
 
   it("builds a Claude Desktop config that goes through mcp-remote", () => {
     const cfg = JSON.parse(claudeDesktopConfig(9000, "tok"));
-    const s = cfg.mcpServers.tableiq;
+    const s = cfg.mcpServers.sqlward;
     expect(s.command).toBe("npx");
     expect(s.args).toContain("mcp-remote");
     expect(s.args).toContain("http://127.0.0.1:9000/mcp");
@@ -108,7 +108,7 @@ describe("mcpRowState (a connection's row in Settings → MCP)", () => {
     const row = mcpRowState({ engine: "mysql", profile: "from-the-future" }, on);
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false });
     expect(row.note).toContain(
-      "this connection's profile (from-the-future) was saved by a newer TableIQ. Update TableIQ to manage it.",
+      "this connection's profile (from-the-future) was saved by a newer Sqlward. Update Sqlward to manage it.",
     );
   });
 
@@ -126,7 +126,7 @@ describe("mcpRowState (a connection's row in Settings → MCP)", () => {
     expect(isMcpEngine("clickhouse")).toBe(false);
     const row = mcpRowState({ engine: "clickhouse" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for ClickHouse.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for ClickHouse.");
     // Hand-edited into the allowlist, it is pruned like any unshareable one.
     const cfg = { port: 1, token: "t", connections: [{ id: "c1", writes: true, rev: AGENT_REV }] } as unknown as McpConfig;
     expect(pruneUnshareable(cfg, [{ id: "c1", engine: "clickhouse", profile: null }]).connections).toEqual([]);
@@ -256,7 +256,7 @@ describe("Turso / libSQL over MCP", () => {
     expect(isMcpEngine("libsql")).toBe(false);
     const row = mcpRowState({ engine: "libsql" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for Turso / libSQL.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for Turso / libSQL.");
   });
 });
 
@@ -265,7 +265,7 @@ describe("Elasticsearch over MCP", () => {
     expect(isMcpEngine("elasticsearch")).toBe(false);
     const row = mcpRowState({ engine: "elasticsearch" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for Elasticsearch.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for Elasticsearch.");
   });
 });
 
@@ -274,7 +274,7 @@ describe("rqlite over MCP", () => {
     expect(isMcpEngine("rqlite")).toBe(false);
     const row = mcpRowState({ engine: "rqlite" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for rqlite.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for rqlite.");
   });
 });
 
@@ -283,7 +283,7 @@ describe("Meilisearch over MCP", () => {
     expect(isMcpEngine("meilisearch")).toBe(false);
     const row = mcpRowState({ engine: "meilisearch" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for Meilisearch.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for Meilisearch.");
   });
 });
 
@@ -292,7 +292,7 @@ describe("Qdrant over MCP", () => {
     expect(isMcpEngine("qdrant")).toBe(false);
     const row = mcpRowState({ engine: "qdrant" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for Qdrant.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for Qdrant.");
   });
 });
 
@@ -301,7 +301,7 @@ describe("ChromaDB over MCP", () => {
     expect(isMcpEngine("chroma")).toBe(false);
     const row = mcpRowState({ engine: "chroma" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for ChromaDB.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for ChromaDB.");
   });
 });
 
@@ -310,7 +310,7 @@ describe("Weaviate over MCP", () => {
     expect(isMcpEngine("weaviate")).toBe(false);
     const row = mcpRowState({ engine: "weaviate" }, { id: "w1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for Weaviate.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for Weaviate.");
   });
 });
 
@@ -319,7 +319,7 @@ describe("InfluxDB over MCP", () => {
     expect(isMcpEngine("influxdb")).toBe(false);
     const row = mcpRowState({ engine: "influxdb" }, { id: "c1", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shareable: false, shared: false, writes: false, writable: false });
-    expect(row.note).toBe("Not available over MCP yet: TableIQ's agent guard has not been reviewed for InfluxDB.");
+    expect(row.note).toBe("Not available over MCP yet: Sqlward's agent guard has not been reviewed for InfluxDB.");
   });
 });
 

@@ -12,7 +12,7 @@ use common::live_url;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, CancelToken, ColumnFilter,
     DriverError, FilterOp, SortKey, SqlDriver,
 };
@@ -589,7 +589,7 @@ async fn sqlite_keyset_pages_equal_offset_pages() {
 /// carries the `__tiq_ctid` cursor — paging plumbing that must not reach the file.
 #[tokio::test]
 async fn pg_export_of_a_no_pk_table_has_no_ctid_column() {
-    use tableiq_lib::ipc::connect::table_export;
+    use sqlward_lib::ipc::connect::table_export;
     let Some(url) = pg() else {
         return;
     };
@@ -614,7 +614,7 @@ async fn pg_export_of_a_no_pk_table_has_no_ctid_column() {
 async fn pg_count_rows_exact_ipc_registers_and_cancels() {
     use std::collections::HashMap;
     use std::sync::Mutex;
-    use tableiq_lib::ipc::connect::{cancel_registered, exact_count};
+    use sqlward_lib::ipc::connect::{cancel_registered, exact_count};
     let Some(url) = pg() else {
         return;
     };

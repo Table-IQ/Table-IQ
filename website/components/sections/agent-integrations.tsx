@@ -1,30 +1,51 @@
-import { AgentTrace } from "@/components/motion/agent-trace";
+import { CopyCommand } from "@/components/motion/copy-command";
+import { FirewallSimulator } from "@/components/motion/firewall-simulator";
+import { SectionHeading } from "@/components/blocks/section-heading";
+import { SectionShell } from "@/components/blocks/section-shell";
 import { AdvancedDemos } from "@/components/sections/demo";
 import { Guides } from "@/components/sections/guides";
 import { Proof } from "@/components/sections/proof";
 import { GITHUB } from "@/lib/site";
 
+const CLAUDE_CMD = 'claude mcp add --transport http --scope user sqlward http://127.0.0.1:7431/mcp --header "Authorization: Bearer YOUR_TOKEN"';
+
 export function AgentIntegrations() {
   return (
-    <section id="agents" className="scroll-mt-16 border-y border-rule bg-paper-2" aria-label="Optional coding-agent integrations">
+    <section id="firewall" className="scroll-mt-20 border-y border-rule bg-paper-2" aria-label="AI-agent MCP firewall">
+      <SectionShell id="agents" surface="paper-2" label="firewall-title" tight>
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <p className="mb-3 font-mono text-xs uppercase tracking-widest text-signal">Fail-Closed AI-Agent Firewall</p>
+            <SectionHeading id="firewall-title" title="Let AI agents query. Refuse what you didn't allow.">
+              Connect Claude Code, Cursor, Codex, OpenCode or Claude Desktop over loopback MCP. Shared connections sit behind a Rust guard written for each protocol.
+            </SectionHeading>
+            <ul className="space-y-3 text-sm text-ink-2">
+              <li className="flex gap-2.5"><span className="font-mono text-signal">01</span><span><strong className="text-ink">Fail-closed SQL guard:</strong> blocks multi-statement smuggling, data-modifying CTEs, OS escapes, full-width SQL Server procs, and DuckDB external file access.</span></li>
+              <li className="flex gap-2.5"><span className="font-mono text-signal">02</span><span><strong className="text-ink">NoSQL locked read-only:</strong> MongoDB and Redis expose strictly read-only MCP tools with zero arbitrary command execution.</span></li>
+              <li className="flex gap-2.5"><span className="font-mono text-signal">03</span><span><strong className="text-ink">Agent access today:</strong> 17 of 43 engines (all 7 native engines + 10 reviewed/base profiles). HTTP search, analytics and vector engines stay closed to agents until their guards are reviewed.</span></li>
+            </ul>
+            <div className="mt-6">
+              <CopyCommand command={CLAUDE_CMD} label="Copy Claude Code MCP command" />
+            </div>
+            <p className="mt-4 text-sm text-muted">
+              <a href={`${GITHUB}/blob/main/docs/MCP-FIREWALL.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">Read the firewall architecture</a>
+              {" · "}
+              <a href="/guides/mcp-permissions" className="underline decoration-rule underline-offset-4 hover:text-ink">MCP permissions guide</a>
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <FirewallSimulator />
+          </div>
+        </div>
+      </SectionShell>
       <Proof />
-      <details className="group">
-        <summary className="mx-auto flex max-w-site cursor-pointer list-none items-center justify-between gap-6 px-gutter py-10 marker:content-none [&::-webkit-details-marker]:hidden">
-          <span><span className="block text-title font-medium">Optional: connect a coding agent</span><span className="mt-2 block text-ink-2">MCP setup and advanced demonstrations.</span></span>
+      <details className="group border-t border-rule">
+        <summary className="mx-auto flex max-w-site cursor-pointer list-none items-center justify-between gap-6 px-gutter py-8 marker:content-none [&::-webkit-details-marker]:hidden">
+          <span><span className="block text-title font-medium">Explore MCP walkthrough film &amp; setup guides</span><span className="mt-1 block text-sm text-ink-2">Recorded local agent investigation using synthetic data.</span></span>
           <span aria-hidden="true" className="text-2xl transition-transform group-open:rotate-45">+</span>
         </summary>
         <div className="border-t border-rule">
-          <div className="mx-auto grid max-w-site gap-8 px-gutter py-12 lg:grid-cols-2">
-            <div className="space-y-4 text-ink-2">
-              <h2 className="text-title font-medium text-ink">Share chosen connections. Inspect recent calls.</h2>
-              <p>TableIQ also includes a local MCP server for compatible coding agents. In Settings → MCP, select the connections to share and copy setup for Claude Code, Codex, OpenCode or Claude Desktop. Writes are off by default.</p>
-              <p>Open <strong className="text-ink">MCP Activity</strong> in the top toolbar to inspect recent redacted SQL, row counts and outcomes. Full result sets are not retained in Activity, and it is not a permanent audit log.</p>
-              <p>Use a least-privilege database role. Read access can expose sensitive data or run expensive queries; results an agent receives may go to its provider. Local agents need TableIQ running on the same Mac. Hosted agents cannot reach your Mac through their own localhost.</p>
-              <a href={`${GITHUB}/blob/main/docs/launch/AGENT-SETUP.md`} className="inline-block underline decoration-rule underline-offset-4 hover:text-ink">Read client setup instructions</a>
-            </div>
-            <div><AgentTrace /></div>
-          </div>
-          <div className="mx-auto max-w-site px-gutter pb-16"><AdvancedDemos /></div>
+          <div className="mx-auto max-w-site px-gutter pb-12"><AdvancedDemos /></div>
           <Guides />
         </div>
       </details>

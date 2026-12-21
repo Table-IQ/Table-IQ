@@ -141,7 +141,7 @@ fn http_error(status: u16, body: &[u8], host: &str) -> DriverError {
     DriverError::Db(match (status, reason) {
         (401, _) => "this Meilisearch server needs an API key (HTTP 401): enter the master key, or a key that can read, in the API key field".into(),
         (403, _) => format!("Meilisearch rejected the API key (HTTP 403): it is wrong or expired, or it lacks one of the permissions a browser needs ({KEY_NEEDS})"),
-        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); TableIQ does not follow redirects: connect to the final address"),
+        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the final address"),
         (_, Some(r)) => r,
         (s, None) => format!("Meilisearch answered HTTP {s}"),
     })

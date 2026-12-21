@@ -3,26 +3,26 @@ import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
 
 const LARGE = [
-  { title: "Rust core. Mac system webview.", body: "Database drivers, paging and staged commits run in a Rust backend. The Tauri app uses the WebKit already in macOS instead of bundling Chromium." },
-  { title: "Keyset paging", body: "Pages load by key instead of OFFSET, the method that keeps deep pages practical. Exercised against a 20-million-row test table. Use ⌘. to cancel supported queries; cancellation support varies by engine." },
+  { title: "Rust core. System webview.", body: "Drivers, Arrow serialization, SSH tunnels, backups, and the MCP firewall all run natively in Rust. Uses the OS webview instead of bundling Chromium or a JVM." },
+  { title: "Keyset paging at scale", body: "Estimate-first counts and keyset paging keep deep scans practical — exercised against a 20-million-row partitioned Postgres fixture and a 2M-row no-PK table." },
 ];
 const SMALL = [
-  { title: "Command palette", body: "⌘K finds tables, databases, saved queries and every action." },
-  { title: "Many connections", body: "Keep several open. A rail switches between them without reconnecting." },
-  { title: "SSH tunnels", body: "Password, agent or key-file auth, with host-key verification." },
-  { title: "Environment tags", body: "Local to production. Production tints the title bar and guards commits." },
-  { title: "Optional AI settings", body: "Configure Anthropic, OpenAI, Gemini, OpenRouter or local Ollama for SQL assistance. Provider usage may cost money. Inspect suggested SQL before running it." },
-  { title: "Backup and restore", body: "pg_dump, mysqldump, SQL Server backups, SQLite and DuckDB files." },
-  { title: "User management", body: "Create roles and change access on Postgres, MySQL and SQL Server, with a SQL preview." },
-  { title: "Metrics board", body: "Read-only number, bar, line and table widgets that refresh on a timer." },
-  { title: "CSV import", body: "Load a CSV into a table from the database lobby." },
+  { title: "Command palette", body: "⌘K finds tables, databases, saved queries, and every action instantly." },
+  { title: "Multi-connection rail", body: "Keep multiple databases open simultaneously and switch without reconnecting." },
+  { title: "SSH bastion tunnels", body: "Password, agent, or key-file auth with strict host-key verification." },
+  { title: "Environment guardrails", body: "Color-coded local to production pills with commit confirmations on prod." },
+  { title: "WASM plugins", body: "Sandboxed Extism/wasmtime plugins with no WASI file or socket access." },
+  { title: "Backup & restore", body: "Native pg_dump, mysqldump, SQL Server, SQLite online backup, and DuckDB." },
+  { title: "Role management", body: "Inspect and manage Postgres, MySQL, and SQL Server roles with SQL preview." },
+  { title: "Metrics board", body: "Read-only auto-refreshing charts and tables built from validated SQL." },
+  { title: "CSV & Parquet ingest", body: "Schema-previewed CSV, JSON, and Parquet import backed by Arrow." },
 ];
 
 export function Toolkit() {
   return (
     <SectionShell surface="paper-2" label="toolkit-title">
-      <SectionHeading id="toolkit-title" title="The rest of a full desktop client.">
-        Filter with stacked rules or raw WHERE, save queries and run history per connection. Passwords are masked in the SQL log.
+      <SectionHeading id="toolkit-title" title="Everything you expect in a serious client.">
+        Stacked filter rules, masked SQL logs, schema &amp; result diffs, MongoDB &amp; Redis shells, and zero bloat.
       </SectionHeading>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {LARGE.map((f) => (

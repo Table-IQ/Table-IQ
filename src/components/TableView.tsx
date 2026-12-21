@@ -1056,7 +1056,7 @@ export function TableView({ connId, schema, object, view }: Props) {
           ) : reason === "no-transactions" ? (
             <span>
               {isReadOnlyEngine(engine)
-                ? `Read-only: ${productLabel} is a read-only connection in TableIQ.`
+                ? `Read-only: ${productLabel} is a read-only connection in Sqlward.`
                 : `Read-only: ${productLabel} has no multi-statement transactions. Run INSERT or UPDATE from a query tab.`}
             </span>
           ) : (

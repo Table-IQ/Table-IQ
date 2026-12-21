@@ -92,8 +92,9 @@ pub fn save_config(cfg: &McpConfig) -> Result<(), String> {
 /// Cached so auth never touches the keychain per request; regenerate replaces it.
 static TOKEN: Mutex<Option<String>> = Mutex::new(None);
 
-/// Keychain account for the bearer token. A QA/test config dir (`TIQ_CONFIG_DIR`) gets an
-/// account of its own, so the bridge never reads or replaces the installed app's token.
+/// Keychain account for the bearer token. A QA/test config dir (`SQLWARD_CONFIG_DIR` or
+/// legacy `TIQ_CONFIG_DIR`) gets an account of its own, so the bridge never reads or replaces
+/// the installed app's token.
 fn token_account(config_dir: Option<&std::ffi::OsStr>) -> String {
     match config_dir {
         None => "mcp:token".into(),
@@ -123,7 +124,7 @@ pub fn regenerate_token() -> Result<String, String> {
 }
 
 fn load_or_rotate_token(rotate: bool) -> Result<String, String> {
-    let account = token_account(std::env::var_os("TIQ_CONFIG_DIR").as_deref());
+    let account = token_account(crate::appdir::config_dir_override().as_deref());
     token_with(&TOKEN, rotate, || {
         crate::connections::get_optional_password(&account)
             .map_err(|e| format!("Could not read the MCP token from the keychain: {e}"))

@@ -1,30 +1,66 @@
 import { ProductShot } from "@/components/blocks/product-shot";
 import { Button } from "@/components/ui/button";
-import { DOWNLOAD_URL, PREVIEW } from "@/lib/site";
+import { ENGINE_STRIP, ENGINE_TOTAL } from "@/lib/engines";
+import { CREATOR_NAME, CREATOR_URL, DOWNLOAD_URL, GITHUB } from "@/lib/site";
 
 export function Hero() {
+  const moreCount = ENGINE_TOTAL - ENGINE_STRIP.length;
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden bg-paper">
-      <div className="mx-auto max-w-site px-gutter pt-14 pb-16 md:pt-24 md:pb-24">
+      <div className="mx-auto max-w-site px-gutter pt-10 pb-14 md:pt-14 md:pb-20">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="hero-rise mb-5 text-sm text-muted">TableIQ for Mac</p>
-          <h1 id="hero-title" className="hero-rise text-display font-medium text-balance">
-            <span className="block">A database client.</span>
-            <span className="block">Free and open source.</span>
-          </h1>
-          <p className="hero-rise-2 mx-auto mt-6 max-w-2xl text-lead text-ink-2">
-            Browse, query and review your data without a tab paywall. Optional AI uses your own key.
+          <p className="hero-rise mb-4 inline-flex items-center gap-2 rounded-[4px] border border-rule bg-paper-2 px-3 py-1 font-mono text-xs text-ink-2">
+            <span className="inline-block size-1.5 rounded-full bg-signal" aria-hidden="true" />
+            MIT Open Source · 27 MB Apple Silicon DMG
           </p>
-          <div className="hero-rise-2 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button href={DOWNLOAD_URL}>Download for Mac</Button>
-            <Button href="#demo" variant="text">Watch demo</Button>
+          <h1 id="hero-title" className="hero-rise text-display font-medium text-balance text-ink">
+            The database workbench with a firewall for your coding agents.
+          </h1>
+          <p className="hero-rise-2 mx-auto mt-5 max-w-3xl text-lead text-ink-2">
+            Postgres, MySQL, SQL Server, SQLite, DuckDB, MongoDB and Redis natively — plus 26 compatible products and 10 search, analytics and vector engines in one window. Agents reach only the connections you share, through a fail-closed Rust guard.
+          </p>
+          <div className="hero-rise-2 mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Button href={DOWNLOAD_URL}>Download for Apple Silicon</Button>
+            <Button href={GITHUB} variant="secondary">View on GitHub</Button>
           </div>
-          <p className="hero-rise-2 mx-auto mt-5 max-w-2xl text-xs leading-relaxed text-muted">{PREVIEW.platform} · Unsigned / not notarized · Windows and Linux coming soon.</p>
+          <p className="hero-rise-2 mx-auto mt-3.5 text-xs text-muted">
+            Built by <a href={CREATOR_URL} className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">{CREATOR_NAME}</a> · Linux &amp; Windows installers under test · Signed Universal macOS in v0.9.0
+          </p>
+          <div className="hero-rise-2 mt-6 flex flex-wrap items-center justify-center gap-2">
+            {ENGINE_STRIP.map((e) => (
+              <a
+                key={e.label}
+                href="#engines"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-rule bg-paper-2 px-2.5 py-1 font-mono text-xs text-ink-2 transition-colors hover:border-ink-2 hover:text-ink"
+              >
+                <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-pearl">
+                  <img src={e.src} alt="" width={12} height={12} className="size-3 object-contain" />
+                </span>
+                {e.label}
+              </a>
+            ))}
+            <a
+              href="#engines"
+              className="inline-flex items-center rounded-[6px] border border-rule bg-paper-2 px-2.5 py-1 font-mono text-xs text-signal transition-colors hover:border-signal"
+            >
+              +{moreCount} more
+            </a>
+          </div>
         </div>
-        <div className="hero-rise-3 mt-12 md:mt-16">
-          <figure>
-            <ProductShot name="hero" priority sizes="(min-width: 1440px) 1312px, 92vw" width={2360} height={1475} alt="TableIQ interface preview showing an orders table, schema sidebar, data grid and table inspector" />
-            <figcaption className="mt-3 text-center text-xs text-muted">Interface preview with sample data. No account required.</figcaption>
+        <div className="hero-rise-3 mt-9 md:mt-11">
+          <figure className="rounded-[10px] border border-rule bg-paper-2 p-1.5 shadow-2xl">
+            <ProductShot
+              name="hero"
+              priority
+              framed={false}
+              sizes="(min-width: 1440px) 1312px, 92vw"
+              width={2360}
+              height={1475}
+              alt="Sqlward interface showing an orders table, schema sidebar, Apache Arrow data grid and table inspector"
+            />
+            <figcaption className="mt-2.5 text-center text-xs text-muted">
+              27 MB download (Apple Silicon v0.8.17). Windows, Linux and signed Universal macOS ship in v0.9.0.
+            </figcaption>
           </figure>
         </div>
       </div>

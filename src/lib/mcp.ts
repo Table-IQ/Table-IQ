@@ -30,13 +30,13 @@ export function mcpUrl(port: number): string {
 export function claudeCodeCommand(port: number, token: string): string {
   // A copied command is shell code, even though today's generated tokens are hex.
   const header = `Authorization: Bearer ${token}`.replace(/'/g, "'\\''");
-  return `claude mcp add --transport http --scope user tableiq ${mcpUrl(port)} --header '${header}'`;
+  return `claude mcp add --transport http --scope user sqlward ${mcpUrl(port)} --header '${header}'`;
 }
 
 /** Codex CLI, app and IDE extension share ~/.codex/config.toml. Native HTTP needs
  *  no Node bridge. JSON string quoting is valid for these TOML basic strings. */
 export function codexConfig(port: number, token: string): string {
-  return `[mcp_servers.tableiq]\nurl = ${JSON.stringify(mcpUrl(port))}\nhttp_headers = { Authorization = ${JSON.stringify(`Bearer ${token}`)} }`;
+  return `[mcp_servers.sqlward]\nurl = ${JSON.stringify(mcpUrl(port))}\nhttp_headers = { Authorization = ${JSON.stringify(`Bearer ${token}`)} }`;
 }
 
 /** OpenCode 2 moved named servers under mcp.servers; keep an explicit V1 option
@@ -50,7 +50,7 @@ export function openCodeConfig(port: number, token: string, version: "v1" | "v2"
   };
   return JSON.stringify({
     $schema: "https://opencode.ai/config.json",
-    mcp: version === "v2" ? { servers: { tableiq: server } } : { tableiq: server },
+    mcp: version === "v2" ? { servers: { sqlward: server } } : { sqlward: server },
   }, null, 2);
 }
 
@@ -60,7 +60,7 @@ export function openCodeConfig(port: number, token: string, version: "v1" | "v2"
 export function claudeDesktopConfig(port: number, token: string): string {
   const cfg = {
     mcpServers: {
-      tableiq: {
+      sqlward: {
         command: "npx",
         args: ["-y", "mcp-remote", mcpUrl(port), "--allow-http", "--header", "Authorization:${AUTH_HEADER}"],
         env: { AUTH_HEADER: `Bearer ${token}` },
@@ -114,16 +114,16 @@ export function mcpRowState(conn: Pick<ConnConfig, "engine" | "profile">, shared
   const note = p
     ? `Not available over MCP yet: ${AGENT_NOTE}`
     : conn.engine === "clickhouse"
-      ? "Not available over MCP yet: TableIQ's agent guard has not been reviewed for ClickHouse."
+      ? "Not available over MCP yet: Sqlward's agent guard has not been reviewed for ClickHouse."
       : conn.engine === "libsql"
-        ? "Not available over MCP yet: TableIQ's agent guard has not been reviewed for Turso / libSQL."
+        ? "Not available over MCP yet: Sqlward's agent guard has not been reviewed for Turso / libSQL."
         : conn.engine === "elasticsearch"
-          ? "Not available over MCP yet: TableIQ's agent guard has not been reviewed for Elasticsearch."
+          ? "Not available over MCP yet: Sqlward's agent guard has not been reviewed for Elasticsearch."
           : conn.engine === "rqlite"
-            ? "Not available over MCP yet: TableIQ's agent guard has not been reviewed for rqlite."
+            ? "Not available over MCP yet: Sqlward's agent guard has not been reviewed for rqlite."
             : conn.engine === "meilisearch" || conn.engine === "qdrant" || conn.engine === "chroma" || conn.engine === "weaviate" || conn.engine === "influxdb"
-              ? `Not available over MCP yet: TableIQ's agent guard has not been reviewed for ${conn.engine === "qdrant" ? "Qdrant" : conn.engine === "chroma" ? "ChromaDB" : conn.engine === "weaviate" ? "Weaviate" : conn.engine === "influxdb" ? "InfluxDB" : "Meilisearch"}.`
-              : `Not available over MCP: this connection's profile (${conn.profile}) was saved by a newer TableIQ. Update TableIQ to manage it.`;
+              ? `Not available over MCP yet: Sqlward's agent guard has not been reviewed for ${conn.engine === "qdrant" ? "Qdrant" : conn.engine === "chroma" ? "ChromaDB" : conn.engine === "weaviate" ? "Weaviate" : conn.engine === "influxdb" ? "InfluxDB" : "Meilisearch"}.`
+              : `Not available over MCP: this connection's profile (${conn.profile}) was saved by a newer Sqlward. Update Sqlward to manage it.`;
   return { shareable: false, shared: false, writes: false, writable: false, note };
 }
 

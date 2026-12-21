@@ -8,15 +8,15 @@ import { ENGINE_GROUPS, ENGINE_STRIP, ENGINE_TOTAL } from "@/lib/engines";
 export function Engines() {
   return (
     <SectionShell id="engines" label="engines-title">
-      <SectionHeading id="engines-title" title={<>From Postgres to Qdrant,<br />in one window.</>}>
-        Connect to PostgreSQL, MySQL, SQLite, MongoDB, Redis and more. Beta profiles are available but not yet verified against the live product.
+      <SectionHeading id="engines-title" title={`${ENGINE_TOTAL} engines. Here's exactly what works on each.`}>
+        7 native engines (PostgreSQL, MySQL, SQL Server, SQLite, DuckDB, MongoDB, Redis) with full browsing, editing and MCP guards. 26 Postgres/MySQL-compatible profiles (15 verified, 11 Beta). 10 HTTP search, analytics and vector engines (read-only, closed to agents today).
       </SectionHeading>
-      <p className="text-sm text-muted">Connects to {ENGINE_TOTAL} databases and cloud services</p>
+      <p className="text-sm text-muted">Agent access today: 17 of {ENGINE_TOTAL} engines</p>
       <ul className="mt-5 flex flex-wrap items-center gap-3">
         {ENGINE_STRIP.map((e) => (
           <li key={e.label}><EngineMark engine={e} size="lg" alt={e.label} /></li>
         ))}
-        <li><a href="#engine-list" className="text-sm text-ink underline decoration-rule underline-offset-4 hover:decoration-accent">+{ENGINE_TOTAL - ENGINE_STRIP.length} more</a></li>
+        <li><a href="#engine-list" className="text-sm text-ink underline decoration-rule underline-offset-4 hover:decoration-signal">+{ENGINE_TOTAL - ENGINE_STRIP.length} more</a></li>
       </ul>
       <details id="engine-list" className="group mt-10 rounded-card border border-rule">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-6 font-medium [&::-webkit-details-marker]:hidden">

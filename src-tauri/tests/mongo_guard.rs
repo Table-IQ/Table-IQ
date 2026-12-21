@@ -6,7 +6,7 @@
 mod mongo_attacks;
 
 use mongo_attacks::*;
-use tableiq_lib::mcp::mongo_guard::{collection, object, pipeline, MAX_DEPTH, MAX_JSON_BYTES};
+use sqlward_lib::mcp::mongo_guard::{collection, object, pipeline, MAX_DEPTH, MAX_JSON_BYTES};
 
 #[test]
 fn every_attack_is_refused_and_ordinary_reads_are_not() {

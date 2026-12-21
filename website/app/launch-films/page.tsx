@@ -3,43 +3,33 @@ import { Film } from "@/components/sections/demo";
 import { pageMeta } from "@/lib/meta";
 import { APP_ID, GITHUB, SITE, graph } from "@/lib/site";
 
-const DESCRIPTION = "Watch three TableIQ launch films: a guided walkthrough, a story and a motion introduction of the same sample investigation.";
-export const metadata = pageMeta("/launch-films", "TableIQ launch films", DESCRIPTION);
+const DESCRIPTION = "Watch the two Sqlward walkthrough recordings: the everyday database client flow and the local MCP agent investigation.";
+export const metadata = pageMeta("/launch-films", "Sqlward demo films", DESCRIPTION);
 const schema = graph({
-  "@type": "WebPage", name: "TableIQ launch films", url: `${SITE}/launch-films`,
+  "@type": "WebPage", name: "Sqlward demo films", url: `${SITE}/launch-films`,
   description: DESCRIPTION, about: { "@id": APP_ID },
 });
 
 const FILMS = [
   {
     id: "walkthrough",
-    title: "The guided walkthrough",
+    title: "Guided walkthrough",
     duration: "75 seconds",
-    description: "Follow real table and schema navigation, SQL entry and manual Run. Then explore optional AI and actual MCP Activity.",
-    maker: "HyperFrames picture with Argo alignment and export",
+    description: "Follow real table and schema navigation, SQL entry, manual Run, optional BYOK AI, and live MCP Activity.",
+    maker: "HyperFrames + Argo capture",
     src: "/video/tableiq-launch-walkthrough-v5.mp4",
     poster: "/video/tableiq-launch-walkthrough-v5-poster.jpg",
     captions: "/video/tableiq-launch-walkthrough-v5.vtt",
   },
   {
-    id: "story",
-    title: "The story cut",
-    duration: "75 seconds",
-    description: "A narrated switching story follows everyday client work into a real SQL investigation and its two matching orders.",
-    maker: "HyperFrames composition with local narration",
-    src: "/video/tableiq-launch-story-v5.mp4",
-    poster: "/video/tableiq-launch-story-v5-poster.jpg",
-    captions: "/video/tableiq-launch-story-v5.vtt",
-  },
-  {
-    id: "motion",
-    title: "The motion introduction",
-    duration: "75 seconds",
-    description: "A focused introduction for Mac developers: room for more tabs, familiar database work, then optional AI and agent visibility.",
-    maker: "HyperFrames composition",
-    src: "/video/tableiq-launch-motion-v5.mp4",
-    poster: "/video/tableiq-launch-motion-v5-poster.jpg",
-    captions: "/video/tableiq-launch-motion-v5.vtt",
+    id: "mcp",
+    title: "Narrated MCP walkthrough",
+    duration: "56 seconds",
+    description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually.",
+    maker: "Argo capture",
+    src: "/video/tableiq-argo-mcp-56s.mp4",
+    poster: "/video/tableiq-argo-poster.png",
+    captions: "/video/tableiq-argo.vtt",
   },
 ];
 
@@ -48,14 +38,12 @@ export default function LaunchFilmsPage() {
     <div className="mx-auto max-w-site px-gutter pt-14 pb-24 md:pt-24">
       <JsonLd data={schema} />
       <div className="max-w-3xl">
-        <a href="/" className="text-sm text-muted underline underline-offset-4">TableIQ home</a>
-        <h1 className="mt-6 text-section font-medium text-balance">Three ways to show TableIQ.</h1>
-        <p className="mt-6 text-lead text-ink-2">Start with the guided walkthrough, then compare the story and motion introduction. Each follows the same sample database investigation.</p>
-        <p className="mt-5 text-sm text-muted">The films combine real development build recordings with a previously verified native AI example. SQL excerpts and native result stills are identified on screen. The MCP calls come from a real local protocol client in a separate sample session.</p>
+        <a href="/" className="text-sm text-muted underline underline-offset-4">Sqlward home</a>
+        <h1 className="mt-6 text-section font-medium text-balance">Sqlward in motion.</h1>
+        <p className="mt-6 text-lead text-ink-2">Recorded from preview builds (TableIQ v0.8.15–0.8.17) on synthetic data. Updated v0.9.0 demos ship with the cross-platform release.</p>
         <nav aria-label="Choose a launch film" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           <a href="#walkthrough" className="underline underline-offset-4">Guided walkthrough</a>
-          <a href="#story" className="underline underline-offset-4">Story</a>
-          <a href="#motion" className="underline underline-offset-4">Motion</a>
+          <a href="#mcp" className="underline underline-offset-4">MCP walkthrough</a>
         </nav>
       </div>
       <div className="mt-14 space-y-16">
@@ -66,13 +54,13 @@ export default function LaunchFilmsPage() {
             <p className="mt-3 text-sm text-muted">{film.duration} · {film.maker}</p>
             <div className="mt-6"><Film {...film} /></div>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-              <a href={film.src} download className="underline underline-offset-4">Download this film</a>
+              <a href={film.src} download className="underline underline-offset-4">Download film</a>
               <a href={film.captions} className="underline underline-offset-4">Read captions</a>
             </div>
           </article>
         ))}
       </div>
-      <p className="mt-14 max-w-prose text-sm text-muted">Synthetic data and edited time. This example does not establish a general AI accuracy rate or a performance comparison. Cloud AI provider charges may apply. <a href={`${GITHUB}/blob/main/docs/launch/research/2026-11-16-native-ai-acceptance.md`} className="underline underline-offset-4">Read the native AI verification</a>.</p>
+      <p className="mt-14 max-w-prose text-sm text-muted">Explore the <a href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`} className="underline underline-offset-4">benchmark spec</a> and <a href={`${GITHUB}/blob/main/docs/MCP-FIREWALL.md`} className="underline underline-offset-4">MCP firewall docs</a>.</p>
     </div>
   );
 }

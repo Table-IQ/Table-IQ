@@ -45,10 +45,10 @@ for exe in "$nsis_dir/"*.exe; do
     cp -v "$exe" "$OUT_DIR/"
   fi
 done
-if [[ -f "$rel_dir/tableiq.exe" ]]; then
-  cp -v "$rel_dir/tableiq.exe" "$OUT_DIR/TableIQ.exe"
-elif [[ -f "$rel_dir/TableIQ.exe" ]]; then
-  cp -v "$rel_dir/TableIQ.exe" "$OUT_DIR/TableIQ.exe"
+if [[ -f "$rel_dir/sqlward.exe" ]]; then
+  cp -v "$rel_dir/sqlward.exe" "$OUT_DIR/Sqlward.exe"
+elif [[ -f "$rel_dir/Sqlward.exe" ]]; then
+  cp -v "$rel_dir/Sqlward.exe" "$OUT_DIR/Sqlward.exe"
 fi
 
 (

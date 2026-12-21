@@ -141,7 +141,7 @@ export function ObjectTree({ schema, activeKey, pinned = [], onlySchema, onOpen,
             )}
           </div>
         ))}
-        {/* Render an empty Functions placeholder so the user can see what TableIQ supports
+        {/* Render an empty Functions placeholder so the user can see what Sqlward supports
             today; once introspection returns functions the section will populate. */}
         <Section label="Functions" count={0} defaultOpen={false}>
           <div className="flex items-center gap-2 px-3 py-1 text-[11px] text-muted">

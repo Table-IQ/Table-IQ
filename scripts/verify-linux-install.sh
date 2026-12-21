@@ -96,11 +96,11 @@ case "$mode" in
   deb)
     apt-get update
     apt-get install -y --no-install-recommends "$pkg"
-    echo "--- dpkg -s table-iq / tableiq"
+    echo "--- dpkg -s sqlward"
     pkg_name="$(dpkg-deb -f "$pkg" Package)"
     dpkg -s "$pkg_name" | grep -E '^(Package|Status|Version|Architecture|Depends|Maintainer|Description):'
     files="$(dpkg -L "$pkg_name")"
-    bin="$(grep -E '^/usr/bin/.*tableiq$' <<< "$files" | head -n1 || true)"
+    bin="$(grep -E '^/usr/bin/.*sqlward$' <<< "$files" | head -n1 || true)"
     [[ -n "$bin" && -x "$bin" ]] || { echo "ERROR: Missing installed binary in /usr/bin" >&2; echo "$files" >&2; exit 1; }
     check_ldd "$bin"
     desktop="$(grep -E '^/usr/share/applications/.*\.desktop$' <<< "$files" | head -n1 || true)"
@@ -118,7 +118,7 @@ case "$mode" in
     echo "--- rpm -qi $pkg_name"
     rpm -qi "$pkg_name" | head -n 20
     files="$(rpm -ql "$pkg_name")"
-    bin="$(grep -E '^/usr/bin/.*tableiq$' <<< "$files" | head -n1 || true)"
+    bin="$(grep -E '^/usr/bin/.*sqlward$' <<< "$files" | head -n1 || true)"
     [[ -n "$bin" && -x "$bin" ]] || { echo "ERROR: Missing installed binary in /usr/bin" >&2; echo "$files" >&2; exit 1; }
     check_ldd "$bin"
     desktop="$(grep -E '^/usr/share/applications/.*\.desktop$' <<< "$files" | head -n1 || true)"

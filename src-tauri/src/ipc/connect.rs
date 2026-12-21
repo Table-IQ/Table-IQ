@@ -380,7 +380,7 @@ pub fn list_connections(state: State<ConnState>) -> Vec<ConnConfig> {
 }
 
 /// Normalise an empty profile to none and refuse a known profile on the wrong engine.
-/// An unknown id is kept: a newer TableIQ saved it, and it must survive a round trip.
+/// An unknown id is kept: a newer Sqlward saved it, and it must survive a round trip.
 fn check_profile(cfg: &mut ConnConfig) -> Result<(), String> {
     if cfg.profile.as_deref() == Some("") {
         cfg.profile = None;
@@ -876,7 +876,7 @@ pub async fn doc_apply_changes(
 /// The clear refusal for an edit the connection cannot take (the driver's own is a bare `NotImplemented`).
 fn refuse_read_only_doc(drv: &dyn DocumentDriver) -> Result<(), String> {
     if drv.read_only() {
-        return Err("This connection is read-only: its data can't be edited in TableIQ".into());
+        return Err("This connection is read-only: its data can't be edited in Sqlward".into());
     }
     Ok(())
 }
@@ -1235,7 +1235,7 @@ fn refuse_no_backup(caps: profiles::Caps, product: Option<&str>, what: &str) -> 
     }
     let label = product.map_or_else(|| "This server".to_string(), profiles::label);
     Err(format!(
-        "{what} is not supported for {label}: TableIQ backs up with pg_dump or mysqldump, which {label} does not fully support. Use {label}'s own backup tool."
+        "{what} is not supported for {label}: Sqlward backs up with pg_dump or mysqldump, which {label} does not fully support. Use {label}'s own backup tool."
     ))
 }
 
@@ -1245,7 +1245,7 @@ fn refuse_unsafe_literals(safe: bool) -> Result<(), String> {
     if safe {
         return Ok(());
     }
-    Err("Import is not available on this connection: the server did not turn on standard_conforming_strings, so TableIQ cannot quote text safely. Load the data with the server's own import tool.".to_string())
+    Err("Import is not available on this connection: the server did not turn on standard_conforming_strings, so Sqlward cannot quote text safely. Load the data with the server's own import tool.".to_string())
 }
 
 /// ClickHouse, Turso, rqlite and InfluxDB are read-only browsers here. ClickHouse: a MergeTree has no transactions
@@ -2434,14 +2434,14 @@ fn check_dest_in(path: &str, app_dir: &std::path::Path, exts: &[&str], what: &st
         Some(ext) if exts.contains(&ext.as_str()) => {}
         _ => return Err(format!("{path}: {what} must end in {}", exts.join(", "))),
     }
-    // `json` is on the allowlist and TableIQ's own config dir is full of json, so the
+    // `json` is on the allowlist and Sqlward's own config dir is full of json, so the
     // extension check alone left `connections.json` (→ the bundle-import path) and `ai.json`
     // wide open to a compromised webview. Nothing the app exports ever belongs in there.
     let real = |d: &std::path::Path| std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf());
     let dir = p.parent().unwrap_or(p);
     if dir.starts_with(app_dir) || real(dir).starts_with(real(app_dir)) {
         return Err(format!(
-            "{path}: {what} cannot be written into TableIQ's own configuration directory"
+            "{path}: {what} cannot be written into Sqlward's own configuration directory"
         ));
     }
     Ok(())
@@ -2750,7 +2750,7 @@ mod tests {
         for what in ["Backup", "Restore"] {
             assert_eq!(
                 refuse_no_backup(no, Some("tidb"), what).unwrap_err(),
-                format!("{what} is not supported for TiDB: TableIQ backs up with pg_dump or mysqldump, which TiDB does not fully support. Use TiDB's own backup tool.")
+                format!("{what} is not supported for TiDB: Sqlward backs up with pg_dump or mysqldump, which TiDB does not fully support. Use TiDB's own backup tool.")
             );
         }
         assert!(refuse_no_backup(profiles::Caps { backup: true, ..no }, Some("tidb"), "Backup").is_ok());
@@ -2910,7 +2910,7 @@ mod tests {
     fn import_is_refused_when_literals_are_not_safe() {
         assert_eq!(
             refuse_unsafe_literals(false).unwrap_err(),
-            "Import is not available on this connection: the server did not turn on standard_conforming_strings, so TableIQ cannot quote text safely. Load the data with the server's own import tool."
+            "Import is not available on this connection: the server did not turn on standard_conforming_strings, so Sqlward cannot quote text safely. Load the data with the server's own import tool."
         );
         assert!(refuse_unsafe_literals(true).is_ok());
     }
@@ -2959,7 +2959,7 @@ mod tests {
         assert_eq!(profile("empty"), None);
         assert_eq!(profile("wrong-base"), None, "dropped, and the rest of the bundle still imports");
         assert_eq!(profile("right-base").as_deref(), Some("tidb"));
-        assert_eq!(profile("unknown").as_deref(), Some("from-the-future"), "a newer TableIQ's id survives");
+        assert_eq!(profile("unknown").as_deref(), Some("from-the-future"), "a newer Sqlward's id survives");
         assert_eq!(profile("x"), Some(String::new()), "only the imported entries are touched");
     }
 
@@ -3045,7 +3045,7 @@ mod tests {
     #[test]
     fn export_path_accepts_what_the_app_actually_exports() {
         let tmp = tempfile::tempdir().unwrap();
-        let app = tmp.path().join("ai.rhobots.tableiq");
+        let app = tmp.path().join("dev.sqlward.app");
         std::fs::create_dir_all(&app).unwrap();
         for name in [
             "result.csv",
@@ -3068,7 +3068,7 @@ mod tests {
         assert!(check_export_path("~/result.csv").is_err(), "unexpanded tilde is not absolute");
     }
 
-    /// `json` is on the export allowlist, and TableIQ's own config dir is full of json:
+    /// `json` is on the export allowlist, and Sqlward's own config dir is full of json:
     /// `connections.json` (chaining into the bundle-import hijack) and `ai.json`. The
     /// extension check alone kept a compromised webview away from dotfiles but not from the
     /// app's own state — nor from any project's `package.json`, though only the former is
@@ -3076,7 +3076,7 @@ mod tests {
     #[test]
     fn export_path_rejects_a_write_into_the_app_config_dir() {
         let tmp = tempfile::tempdir().unwrap();
-        let app = tmp.path().join("ai.rhobots.tableiq");
+        let app = tmp.path().join("dev.sqlward.app");
         std::fs::create_dir_all(app.join("plugins")).unwrap();
         for name in ["connections.json", "ai.json", "query_library.json", "onboarded.json"] {
             let p = app.join(name);
@@ -3097,7 +3097,7 @@ mod tests {
     #[test]
     fn backup_path_accepts_backup_files_and_rejects_the_rest() {
         let tmp = tempfile::tempdir().unwrap();
-        let app = tmp.path().join("ai.rhobots.tableiq");
+        let app = tmp.path().join("dev.sqlward.app");
         std::fs::create_dir_all(&app).unwrap();
         for ext in ["dump", "sql", "backup", "db", "sqlite", "duckdb", "bak", "DUMP"] {
             let p = tmp.path().join(format!("shop.{ext}"));
@@ -3485,7 +3485,7 @@ mod tests {
     #[test]
     fn export_path_rejects_a_file_type_the_app_never_exports() {
         let tmp = tempfile::tempdir().unwrap();
-        let app = tmp.path().join("ai.rhobots.tableiq");
+        let app = tmp.path().join("dev.sqlward.app");
         std::fs::create_dir_all(&app).unwrap();
         for name in [
             ".zshrc",

@@ -35,7 +35,7 @@ export function ScreenTabs({ screens, initial }: { screens: Screen[]; initial: s
 
   return (
     <div ref={scope}>
-      <div role="tablist" aria-label="TableIQ screens" data-needs-js className="mb-6 inline-flex flex-wrap gap-1 rounded-card border border-rule bg-paper-2 p-1">
+      <div role="tablist" aria-label="Sqlward screens" data-needs-js className="mb-6 inline-flex flex-wrap gap-1 rounded-card border border-rule bg-paper-2 p-1">
         {screens.map((s, i) => {
           const selected = s.id === active;
           return (

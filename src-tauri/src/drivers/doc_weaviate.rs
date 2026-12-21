@@ -1,7 +1,7 @@
 //! Weaviate `DocumentDriver` over the REST and GraphQL APIs (reqwest, rustls; no extra dependency).
 //! **Read-only**: classes are the collections, objects are the documents, and every change or index
 //! edit is refused (`read_only()` tells the shell to offer none). No similarity search (`nearText`,
-//! `nearVector`, hybrid): that needs a vectorizer module or a query embedding, which TableIQ does not have.
+//! `nearVector`, hybrid): that needs a vectorizer module or a query embedding, which Sqlward does not have.
 //!
 //! **Auth.** An API key goes in the password field with a blank user and travels as
 //! `Authorization: Bearer <key>`, marked sensitive. A server with anonymous access needs none. The
@@ -100,7 +100,7 @@ fn http_error(status: u16, body: &[u8], host: &str, sent: bool) -> DriverError {
     DriverError::Db(match (status, reason_of(body)) {
         (401 | 403, _) if !sent => format!("this Weaviate server needs an API key (HTTP {status}): enter it in the API key field"),
         (401 | 403, _) => format!("Weaviate rejected the API key (HTTP {status}): it is wrong, or it lacks permission to read"),
-        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); TableIQ does not follow redirects: connect to the final address"),
+        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the final address"),
         (503, _) => "Weaviate is not ready (HTTP 503)".into(),
         (_, Some(r)) => r,
         (s, None) => format!("Weaviate answered HTTP {s}"),

@@ -3,7 +3,7 @@
 mod common;
 use common::live_url;
 
-use tableiq_lib::drivers::{postgres::PgDriver, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 #[tokio::test]
 async fn explain_returns_a_plan_tree() {

@@ -185,6 +185,6 @@ export default function ConnectionGallery() {
         <Panel variant={variant} props={props} interactive onClose={close} focusRequest={focusRequest} />
       </Scene>
     </section>}
-    <footer className="cg-footer"><span>TABLEIQ / CONNECTION STUDIES</span><span>Same form. Four expressions.<span className="cg-footer-divider">/</span>Built with Tailwind CSS</span><button type="button" onClick={() => { setCompare(false); setOpen(false); }}><IconClose size={12} /> Close preview</button></footer>
+    <footer className="cg-footer"><span>SQLWARD / CONNECTION STUDIES</span><span>Same form. Four expressions.<span className="cg-footer-divider">/</span>Built with Tailwind CSS</span><button type="button" onClick={() => { setCompare(false); setOpen(false); }}><IconClose size={12} /> Close preview</button></footer>
   </main>;
 }

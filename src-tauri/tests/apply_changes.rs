@@ -8,7 +8,7 @@ use common::live_url;
 #[allow(dead_code)]
 mod changes_common;
 use changes_common::*;
-use tableiq_lib::drivers::{postgres::PgDriver, SqlDriver};
+use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 async fn pg() -> Option<PgDriver> {
     let url = live_url("TIQ_PG_URL")?;
@@ -28,7 +28,7 @@ async fn pg_apply_changes() {
     d.run_script("DROP TABLE tiq_changes").await.ok();
 }
 
-use tableiq_lib::drivers::{mysql::MySqlDriver, sqlite::SqliteDriver};
+use sqlward_lib::drivers::{mysql::MySqlDriver, sqlite::SqliteDriver};
 
 #[tokio::test]
 async fn mysql_apply_changes() {
@@ -64,7 +64,7 @@ async fn sqlite_apply_changes() {
 async fn duckdb_apply_changes() {
     // In-process: always runs.
     let dir = tempfile::tempdir().unwrap();
-    let d = tableiq_lib::drivers::duckdb::DuckDriver::connect(dir.path().join("c.duckdb").to_str().unwrap())
+    let d = sqlward_lib::drivers::duckdb::DuckDriver::connect(dir.path().join("c.duckdb").to_str().unwrap())
         .await
         .unwrap();
     composite_row_updates(&d, "main").await;

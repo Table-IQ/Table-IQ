@@ -8,9 +8,9 @@ use common::live_url;
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
 
-use tableiq_lib::drivers::{postgres::PgDriver, SqlDriver};
-use tableiq_lib::query::ddl::Dialect;
-use tableiq_lib::query::import::{build_insert_sql, parse_csv};
+use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
+use sqlward_lib::query::ddl::Dialect;
+use sqlward_lib::query::import::{build_insert_sql, parse_csv};
 
 fn cell(batch: &RecordBatch, col: &str, row: usize) -> Option<String> {
     let idx = batch.schema().index_of(col).unwrap();

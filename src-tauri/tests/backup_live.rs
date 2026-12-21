@@ -23,8 +23,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use tableiq_lib::backup::{self, JobStatus, PgFormat, Target};
-use tableiq_lib::drivers::{duckdb::DuckDriver, sqlite::SqliteDriver, sqlserver::SqlServerDriver, SqlDriver};
+use sqlward_lib::backup::{self, JobStatus, PgFormat, Target};
+use sqlward_lib::drivers::{duckdb::DuckDriver, sqlite::SqliteDriver, sqlserver::SqlServerDriver, SqlDriver};
 
 /// Poll the job the way the dialog does, until it finishes (60s budget).
 async fn wait(id: &str) -> (JobStatus, Vec<String>) {

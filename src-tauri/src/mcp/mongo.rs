@@ -49,7 +49,7 @@ pub(super) struct MongoFindArgs {
     pub sort: Option<String>,
     /// Documents to skip (at most 1000000).
     pub skip: Option<u64>,
-    /// Documents to return (at least 1, and never more than the row cap set in TableIQ or 4999).
+    /// Documents to return (at least 1, and never more than the row cap set in Sqlward or 4999).
     pub limit: Option<usize>,
 }
 
@@ -72,7 +72,7 @@ pub(super) struct MongoAggregateArgs {
     /// The pipeline: a JSON array of stage objects as text, e.g.
     /// `[{"$match": {"age": {"$gt": 30}}}, {"$group": {"_id": "$city", "n": {"$sum": 1}}}]`.
     pub pipeline: String,
-    /// Documents to return (at least 1, and never more than the row cap set in TableIQ or 1000).
+    /// Documents to return (at least 1, and never more than the row cap set in Sqlward or 1000).
     pub limit: Option<usize>,
 }
 
@@ -101,7 +101,7 @@ fn db_err(e: impl std::fmt::Display) -> String {
     let s = e.to_string();
     if s.contains("Topology") || s.contains("Address:") || s.contains("mongodb://") || s.contains("mongodb+srv://") {
         crate::applog::log("error", &format!("MCP: MongoDB: {s}"));
-        return "MongoDB could not be reached or did not answer. Ask the user to check the connection in TableIQ.".into();
+        return "MongoDB could not be reached or did not answer. Ask the user to check the connection in Sqlward.".into();
     }
     s
 }

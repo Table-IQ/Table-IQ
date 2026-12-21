@@ -11,11 +11,11 @@ use std::time::{Duration, Instant};
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use tableiq_lib::drivers::{
+use sqlward_lib::drivers::{
     libsql::LibsqlDriver, logged::Logged, CancelToken, ColumnFilter, DriverError, EditSpec, FilterOp, ObjectKind,
     SortKey, SqlDriver,
 };
-use tableiq_lib::sql_log::{init_tracing, SqlLog};
+use sqlward_lib::sql_log::{init_tracing, SqlLog};
 
 /// A JWT signed (EdDSA, claim `a: rw`) by the throwaway key `libsql-jwt` in
 /// docker/libsql/docker-compose.yml trusts. Test data: it opens nothing but that container.

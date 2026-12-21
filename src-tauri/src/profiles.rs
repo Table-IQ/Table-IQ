@@ -52,7 +52,7 @@ pub const MONGODB_AGENT_SINCE: u32 = 2;
 /// Why an allowlist entry confirmed under generation `rev` cannot serve a MongoDB connection.
 pub fn mongodb_reconfirm_block(rev: u32) -> Option<String> {
     (rev < MONGODB_AGENT_SINCE).then(|| {
-        "This connection was shared before TableIQ supported MongoDB over MCP. Turn sharing off and on again for it in TableIQ → Settings → MCP to confirm it (MongoDB is always read-only for agents).".to_string()
+        "This connection was shared before Sqlward supported MongoDB over MCP. Turn sharing off and on again for it in Sqlward → Settings → MCP to confirm it (MongoDB is always read-only for agents).".to_string()
     })
 }
 
@@ -64,7 +64,7 @@ pub const REDIS_AGENT_SINCE: u32 = 3;
 /// Why an allowlist entry confirmed under generation `rev` cannot serve a Redis connection.
 pub fn redis_reconfirm_block(rev: u32) -> Option<String> {
     (rev < REDIS_AGENT_SINCE).then(|| {
-        "This connection was shared before TableIQ supported Redis over MCP. Turn sharing off and on again for it in TableIQ → Settings → MCP to confirm it (Redis is always read-only for agents).".to_string()
+        "This connection was shared before Sqlward supported Redis over MCP. Turn sharing off and on again for it in Sqlward → Settings → MCP to confirm it (Redis is always read-only for agents).".to_string()
     })
 }
 
@@ -133,23 +133,23 @@ pub fn agent_block(base: &str, saved: Option<&str>, detected: Option<&str>, dete
     let saved = saved.filter(|id| !id.is_empty());
     if let Some(id) = saved.filter(|id| lookup(id).is_none_or(|p| p.base != base)) {
         return Some(format!(
-            "This connection cannot be shared over MCP: its profile ({id}) was saved by a newer TableIQ. Update TableIQ to manage it."
+            "This connection cannot be shared over MCP: its profile ({id}) was saved by a newer Sqlward. Update Sqlward to manage it."
         ));
     }
     if let Some(p) = [saved, detected].into_iter().flatten().filter_map(lookup).find(|p| !p.agent()) {
         return Some(format!(
-            "{} cannot be shared over MCP yet: {AGENT_NOTE} Ask the user to run this in a TableIQ query tab.",
+            "{} cannot be shared over MCP yet: {AGENT_NOTE} Ask the user to run this in a Sqlward query tab.",
             p.label
         ));
     }
     (!detect_ok).then(|| {
-        "TableIQ could not identify this server (its version query failed), so it cannot be shared over MCP. Ask the user to reconnect, or to run this in a TableIQ query tab.".to_string()
+        "Sqlward could not identify this server (its version query failed), so it cannot be shared over MCP. Ask the user to reconnect, or to run this in a Sqlward query tab.".to_string()
     })
 }
 
 /// Why a closed product is not shared. Mirrored in `mcp.ts`.
 pub const AGENT_NOTE: &str =
-    "TableIQ's agent guard has been reviewed for PostgreSQL, MySQL, MariaDB, CockroachDB and TiDB only.";
+    "Sqlward's agent guard has been reviewed for PostgreSQL, MySQL, MariaDB, CockroachDB and TiDB only.";
 
 /// Why an allowlist entry confirmed under generation `rev` cannot be served yet: the product
 /// behind the connection (saved or detected) was opened to agents after it was shared, so
@@ -158,7 +158,7 @@ pub const AGENT_NOTE: &str =
 pub fn reconfirm_block(saved: Option<&str>, detected: Option<&str>, rev: u32) -> Option<String> {
     [saved, detected].into_iter().flatten().filter_map(lookup).find(|p| p.agent() && p.agent_since > rev).map(|p| {
         format!(
-            "This connection was shared before TableIQ supported {} over MCP. Turn sharing off and on again for it in TableIQ → Settings → MCP to confirm it (writes start off).",
+            "This connection was shared before Sqlward supported {} over MCP. Turn sharing off and on again for it in Sqlward → Settings → MCP to confirm it (writes start off).",
             p.label
         )
     })
@@ -287,7 +287,7 @@ mod tests {
     #[test]
     fn agent_block_edges() {
         let m = agent_block("postgres", Some("tidb"), None, true).unwrap();
-        assert!(m.contains("(tidb) was saved by a newer TableIQ"), "{m}");
+        assert!(m.contains("(tidb) was saved by a newer Sqlward"), "{m}");
         // A real engine under a vendor name is shared, unless the version query failed.
         assert!(agent_block("postgres", Some("neon"), None, true).is_none());
         let m = agent_block("postgres", Some("neon"), None, false).unwrap();
@@ -364,7 +364,7 @@ mod tests {
         let m = agent_block("mysql", None, None, false).unwrap();
         assert!(m.contains("could not identify this server"), "{m}");
         let m = agent_block("mysql", Some("from-the-future"), None, true).unwrap();
-        assert!(m.contains("was saved by a newer TableIQ"), "{m}");
+        assert!(m.contains("was saved by a newer Sqlward"), "{m}");
         // An empty saved profile is no profile: what was detected still decides.
         let m = agent_block("mysql", Some(""), Some("doris"), true).unwrap();
         assert!(m.contains("Apache Doris cannot be shared over MCP yet"), "{m}");

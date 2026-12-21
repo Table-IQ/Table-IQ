@@ -1,4 +1,4 @@
-//! WASM plugin host (Extism). A plugin is a `.wasm` file in `<config>/ai.rhobots.tableiq/plugins/`
+//! WASM plugin host (Extism). A plugin is a `.wasm` file in `<config>/dev.sqlward.app/plugins/`
 //! that exports two functions (the ABI):
 //!   `info()`       -> JSON `{name, description, kind}`  — for the plugin list
 //!   `transform(s)` -> string                            — input is a result set
