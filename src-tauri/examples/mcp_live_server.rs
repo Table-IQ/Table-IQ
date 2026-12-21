@@ -1,6 +1,6 @@
-//! Standalone read-only Sqlward MCP Streamable HTTP server for live comparative benchmarking.
+//! Standalone read-only Gridbolt MCP Streamable HTTP server for live comparative benchmarking.
 //!
-//! Uses a temporary config directory (`SQLWARD_CONFIG_DIR` / `TIQ_CONFIG_DIR`), never touches
+//! Uses a temporary config directory (`GRIDBOLT_CONFIG_DIR` / `TIQ_CONFIG_DIR`), never touches
 //! the user's real app config or OS keychain, and shares one live PostgreSQL connection read-only.
 //!
 //! Usage:
@@ -10,10 +10,10 @@
 use std::io::Write;
 use std::sync::Arc;
 
-use sqlward_lib::connections::{ConnConfig, ConnStore};
-use sqlward_lib::drivers::postgres::PgDriver;
-use sqlward_lib::ipc::connect::ConnState;
-use sqlward_lib::mcp::{serve, Host, McpConfig, McpConn, WriteMode};
+use gridbolt_lib::connections::{ConnConfig, ConnStore};
+use gridbolt_lib::drivers::postgres::PgDriver;
+use gridbolt_lib::ipc::connect::ConnState;
+use gridbolt_lib::mcp::{serve, Host, McpConfig, McpConn, WriteMode};
 use tokio_util::sync::CancellationToken;
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
@@ -33,7 +33,7 @@ async fn main() {
 
     // Keep tempdir alive for the duration of the process so saved connections stay readable.
     let dir = tempfile::tempdir().expect("create temp config dir");
-    std::env::set_var("SQLWARD_CONFIG_DIR", dir.path());
+    std::env::set_var("GRIDBOLT_CONFIG_DIR", dir.path());
     std::env::set_var("TIQ_CONFIG_DIR", dir.path());
 
     let mut store = ConnStore::default();
@@ -68,7 +68,7 @@ async fn main() {
             id: "pg".into(),
             writes: false,
             write_mode: Some(WriteMode::ReadOnly),
-            rev: sqlward_lib::profiles::agent_rev(),
+            rev: gridbolt_lib::profiles::agent_rev(),
             ..McpConn::default()
         }],
         ..McpConfig::default()

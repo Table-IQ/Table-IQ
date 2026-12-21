@@ -12,7 +12,7 @@ use common::live_url;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     mysql::MySqlDriver, postgres::PgDriver, CancelToken, ColumnFilter, DriverError, FilterOp,
     SortKey, SqlDriver,
 };
@@ -163,7 +163,7 @@ async fn mysql_window_timeout_and_cancel() {
 async fn pg_same_request_key_supersedes_the_page_in_flight() {
     use std::collections::HashMap;
     use std::sync::Mutex;
-    use sqlward_lib::ipc::connect::table_window;
+    use gridbolt_lib::ipc::connect::table_window;
     let Some(url) = live_url("TIQ_PG_URL") else {
         return;
     };

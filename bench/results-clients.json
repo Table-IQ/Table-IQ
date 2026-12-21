@@ -1,5 +1,5 @@
 {
-  "benchmark": "sqlward-client-comparison",
+  "benchmark": "gridbolt-client-comparison",
   "mode": "footprint+launch",
   "trials_per_app": 5,
   "settle_seconds": 5.0,
@@ -12,13 +12,13 @@
   },
   "clients": [
     {
-      "client": "Sqlward",
-      "repo": "sqlward/sqlward",
+      "client": "Gridbolt",
+      "repo": "gridbolt/gridbolt",
       "stack": "Rust / Tauri v2",
       "github_stars": null,
       "installed": true,
-      "bundle_path": "/Users/rudy/orca/Table-IQ/src-tauri/target/release/bundle/macos/Sqlward.app",
-      "bundle_name": "Sqlward.app",
+      "bundle_path": "/Users/rudy/orca/Table-IQ/src-tauri/target/release/bundle/macos/Gridbolt.app",
+      "bundle_name": "Gridbolt.app",
       "version": "0.8.18",
       "size_mb": 73.4,
       "size_mib": 70.0,
@@ -441,7 +441,7 @@
   "stats_method": "statistics.median (interpolated) with min-max range; p95 removed for n<=5",
   "measurement_notes": [
     "Warm-cache time to first onscreen layer-0 window via CGWindowListCopyWindowInfo (1 unrecorded warmup + n=5 runs).",
-    "Sqlward.app v0.8.18 is an unsigned arm64-only local build; TablePlus.app v27.3.2 is Universal (x86_64+arm64) Developer ID signed; DBeaver.app was Developer ID signed.",
+    "Gridbolt.app v0.8.18 is an unsigned arm64-only local build; TablePlus.app v27.3.2 is Universal (x86_64+arm64) Developer ID signed; DBeaver.app was Developer ID signed.",
     "Tauri creates its NSWindow before WKWebView finishes painting JS/Canvas, so window-open latency is not identical to time-to-interactive.",
     "DBeaver Community was re-measured at >=700x450 (45s timeout) to skip its 600x300 Eclipse splash screen (299 ms); 2/5 trials opened a window >=700x450 (3,041.4 ms 1264x818; 9,191.4 ms 702x563) and 3/5 timed out after SIGKILL quit. DbGate had 4/5 clean runs (1 timeout at 30s on the initial >=200x150 pass).",
     "Summed process-tree RSS includes newly spawned com.apple.WebKit.* XPC delta for Tauri apps and may double-count shared Chromium pages across multi-process Electron trees."

@@ -245,7 +245,7 @@ pub fn parquet_metadata(bytes: &[u8]) -> DResult<ParquetMeta> {
 }
 
 /// Parse a parquet file and return the first `PREVIEW_ROW_CAP` rows as text + columns.
-/// Each cell is stringified consistently with the rest of Sqlward (display-first).
+/// Each cell is stringified consistently with the rest of Gridbolt (display-first).
 pub fn parse_parquet_preview(bytes: &[u8]) -> DResult<Parsed> {
     let b = Bytes::copy_from_slice(bytes);
     let builder = ParquetRecordBatchReaderBuilder::try_new(b)

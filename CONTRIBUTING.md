@@ -1,10 +1,10 @@
-# Contributing to Sqlward
+# Contributing to Gridbolt
 
-Thanks for helping make **Sqlward** the fastest, safest open-source database workbench and AI-agent firewall. Focused bug fixes, UX polish, MCP guard tests, database profile verification, and documentation improvements are welcome.
+Thanks for helping make **Gridbolt** the fastest, safest open-source database workbench and AI-agent firewall. Focused bug fixes, UX polish, MCP guard tests, database profile verification, and documentation improvements are welcome.
 
 ## Opening an issue
 
-Search existing issues first and include your Sqlward version, OS/architecture, database engine/version, expected behavior, actual behavior, and a minimal synthetic reproduction. Never attach credentials, bearer tokens, private rows, or credential-bearing connection URLs. For security vulnerabilities, follow [SECURITY.md](SECURITY.md).
+Search existing issues first and include your Gridbolt version, OS/architecture, database engine/version, expected behavior, actual behavior, and a minimal synthetic reproduction. Never attach credentials, bearer tokens, private rows, or credential-bearing connection URLs. For security vulnerabilities, follow [SECURITY.md](SECURITY.md).
 
 ## Development
 
@@ -19,7 +19,7 @@ pnpm tauri dev
 
 ## Pull requests
 
-Open pull requests against **`main`** from a focused branch (for example `fix/sql-file-opening`, `feat/mcp-staged-writes`, or `docs/benchmarks`). External contributors should fork [`sqlward/sqlward`](https://github.com/sqlward/sqlward) and open a PR into `sqlward/sqlward:main`.
+Open pull requests against **`main`** from a focused branch (for example `fix/sql-file-opening`, `feat/mcp-staged-writes`, or `docs/benchmarks`). External contributors should fork [`gridbolt/gridbolt`](https://github.com/gridbolt/gridbolt) and open a PR into `gridbolt/gridbolt:main`.
 
 Checks to run before opening a PR:
 
@@ -46,6 +46,6 @@ Never relax a guard check to make a test pass — investigate and document every
 
 ## License
 
-Sqlward is licensed under the **[MIT License](LICENSE)** — **no CLA required**. By submitting a pull request, you agree that your contribution will be licensed under the same MIT License. Retain required third-party notices listed in [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md).
+Gridbolt is licensed under the **[MIT License](LICENSE)** — **no CLA required**. By submitting a pull request, you agree that your contribution will be licensed under the same MIT License. Retain required third-party notices listed in [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md).
 
 Please follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

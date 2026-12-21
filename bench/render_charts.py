@@ -5,7 +5,7 @@ Reads only:
   - bench/mcp-guard-bench/results-live-compare.json
   - bench/results-clients.json
   - bench/results-local.json
-  - bench/mcp-guard-bench/scorecard-sqlward.json
+  - bench/mcp-guard-bench/scorecard-gridbolt.json
 
 Writes:
   - docs/brand/bench-mcp-compare.svg & bench-mcp-compare-light.svg
@@ -31,7 +31,7 @@ DARK = {
     "border": "#262C36",
     "ink": "#E6EEF8",
     "muted": "#8E98A8",
-    "teal": "#3DBFB0",
+    "teal": "#2FD4F5",
     "slate": "#4E5869",
     "ok": "#10B981",
     "ok_bg": "#0F2922",
@@ -48,7 +48,7 @@ LIGHT = {
     "border": "#D8DEE6",
     "ink": "#111827",
     "muted": "#526071",
-    "teal": "#0B7480",
+    "teal": "#006E8C",
     "slate": "#7C8798",
     "ok": "#047857",
     "ok_bg": "#E6F4EE",
@@ -97,7 +97,7 @@ def render_mcp_compare(cmp_data: dict, p: dict[str, str]) -> str:
 
     y = 128
     for idx, s in enumerate(servers):
-        is_sq = s["server"] == "Sqlward"
+        is_sq = s["server"] == "Gridbolt"
         if is_sq:
             parts.append(f'<rect x="36" y="{y}" width="888" height="46" rx="6" fill="{p["surface_alt"]}" stroke="{p["teal"]}" stroke-opacity="0.45" stroke-width="1"/>')
         elif idx < len(servers) - 1:
@@ -111,9 +111,9 @@ def render_mcp_compare(cmp_data: dict, p: dict[str, str]) -> str:
         tr = s["transport"]
 
         sub_lbl = {
-            "Sqlward": "Rust guard + bearer auth (HTTP)",
+            "Gridbolt": "Rust guard + bearer auth (HTTP)",
             "DBHub": "readonly = true TOML (HTTP)",
-            "postgres-mcp": "--access-mode=restricted (@03c9b31)",
+            "postgres-mcp": "restricted mode (@03c9b31)",
             "server-postgres": "Archived reference txn (stdio)",
         }.get(s["server"], s["mode"])
 
@@ -157,7 +157,7 @@ def render_mcp_compare(cmp_data: dict, p: dict[str, str]) -> str:
 
     parts.append(
         f'<text x="32" y="354" fill="{p["muted"]}" font-family="{FONT_MONO}" font-size="10.5">'
-        f'All 3 HTTP servers returned 403 on https://evil.example; only Sqlward also returned 403 on http://localhost:3000.'
+        f'All 3 HTTP servers returned 403 on https://evil.example; only Gridbolt also returned 403 on http://localhost:3000.'
         f'</text>'
     )
     parts.append(
@@ -204,7 +204,7 @@ def render_clients(clients_data: dict, p: dict[str, str]) -> str:
         bmax_w = 178
         y = 148
         for c in rows:
-            is_sq = c["client"] == "Sqlward"
+            is_sq = c["client"] == "Gridbolt"
             val = float(c[field])
             overflow = cap is not None and val > cap
             bw = bmax_w if overflow else max(5.0, (val / max_val) * bmax_w)
@@ -226,7 +226,7 @@ def render_clients(clients_data: dict, p: dict[str, str]) -> str:
 
     parts.append(
         f'<text x="32" y="384" fill="{p["muted"]}" font-family="{FONT_MONO}" font-size="10">'
-        f'Sqlward v0.8.18 is unsigned arm64-only; TablePlus v27.3.2 is Universal signed (native AppKit leads idle RAM at 169 MB).'
+        f'Gridbolt v0.8.18 is unsigned arm64-only; TablePlus v27.3.2 is Universal signed (native AppKit leads idle RAM at 169 MB).'
         f'</text>'
     )
     parts.append(
@@ -270,9 +270,9 @@ def render_performance(local: dict, p: dict[str, str]) -> str:
 
     w, h = 960, 392
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Sqlward per-engine keyset vs OFFSET Arrow IPC benchmark">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Gridbolt per-engine keyset vs OFFSET Arrow IPC benchmark">',
         f'<rect width="{w}" height="{h}" rx="12" fill="{p["bg"]}" stroke="{p["border"]}" stroke-width="1"/>',
-        f'<text x="32" y="38" fill="{p["ink"]}" font-family="{FONT_SANS}" font-size="18" font-weight="600">Sqlward Keyset Seek vs OFFSET Scan → Arrow IPC</text>',
+        f'<text x="32" y="38" fill="{p["ink"]}" font-family="{FONT_SANS}" font-size="18" font-weight="600">Gridbolt Keyset Seek vs OFFSET Scan → Arrow IPC</text>',
         f'<text x="32" y="59" fill="{p["muted"]}" font-family="{FONT_MONO}" font-size="11">Each engine normalized to its own OFFSET bar · Real Rust SqlDriver + StreamWriter · 300-row page (lower is better)</text>',
     ]
 
@@ -312,9 +312,9 @@ def render_mcp_guard(sc: dict, p: dict[str, str]) -> str:
     w, h = 960, 290
     ov = sc["overall"]
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Sqlward mcp-guard-bench self-test coverage and latency">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Gridbolt mcp-guard-bench self-test coverage and latency">',
         f'<rect width="{w}" height="{h}" rx="12" fill="{p["bg"]}" stroke="{p["border"]}" stroke-width="1"/>',
-        f'<text x="32" y="38" fill="{p["ink"]}" font-family="{FONT_SANS}" font-size="18" font-weight="600">mcp-guard-bench — Sqlward Rust Guard Coverage &amp; Overhead</text>',
+        f'<text x="32" y="38" fill="{p["ink"]}" font-family="{FONT_SANS}" font-size="18" font-weight="600">mcp-guard-bench — Gridbolt Rust Guard Coverage &amp; Overhead</text>',
         f'<text x="32" y="59" fill="{p["muted"]}" font-family="{FONT_MONO}" font-size="11">{ov["unique_attack_payloads"]} unique payloads · {ov["control_checks_total"]} benign control checks · {ov["false_negatives"]} FN · {ov["false_positives"]} FP · {ov["latency"]["median_us"]:.2f} µs median · commit {esc(sc["git_commit"])}</text>',
     ]
 
@@ -338,7 +338,7 @@ def render_mcp_guard(sc: dict, p: dict[str, str]) -> str:
     parts.append(
         f'<text x="32" y="266" fill="{p["muted"]}" font-family="{FONT_MONO}" font-size="10.5">'
         f'In-process regression suite extracted from src-tauri/tests/ (excludes DB round-trip). '
-        f'payloads/{{sql,mongo,redis}}.json · scorecard-sqlward.json'
+        f'payloads/{{sql,mongo,redis}}.json · scorecard-gridbolt.json'
         f'</text>'
     )
     parts.append("</svg>\n")
@@ -348,7 +348,7 @@ def render_mcp_guard(sc: dict, p: dict[str, str]) -> str:
 def main() -> int:
     local = json.loads((HERE / "results-local.json").read_text(encoding="utf-8"))
     clients = json.loads((HERE / "results-clients.json").read_text(encoding="utf-8"))
-    scorecard = json.loads((HERE / "mcp-guard-bench" / "scorecard-sqlward.json").read_text(encoding="utf-8"))
+    scorecard = json.loads((HERE / "mcp-guard-bench" / "scorecard-gridbolt.json").read_text(encoding="utf-8"))
     cmp_path = HERE / "mcp-guard-bench" / "results-live-compare.json"
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

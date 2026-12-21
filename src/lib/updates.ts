@@ -1,7 +1,7 @@
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
-export const RELEASES_URL = "https://github.com/sqlward/sqlward/releases";
+export const RELEASES_URL = "https://github.com/gridbolt/gridbolt/releases";
 const AUTO_KEY = "tiq:updates:auto";
 export interface AvailableUpdate { version: string; releaseUrl: string }
 
@@ -57,7 +57,7 @@ export function scheduleStartupUpdateCheck(): void {
 
 export async function openReleasePage(url = RELEASES_URL): Promise<void> {
   // Limit navigation even if native data is unexpectedly malformed.
-  if (url !== RELEASES_URL && !/^https:\/\/github\.com\/sqlward\/sqlward\/releases\/tag\/[A-Za-z0-9.+-]+$/.test(url)) {
+  if (url !== RELEASES_URL && !/^https:\/\/github\.com\/gridbolt\/gridbolt\/releases\/tag\/[A-Za-z0-9.+-]+$/.test(url)) {
     throw new Error("Invalid release link");
   }
   const { openUrl } = await import("@tauri-apps/plugin-opener");

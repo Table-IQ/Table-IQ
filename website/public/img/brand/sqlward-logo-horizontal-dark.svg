@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 40" width="184" height="40" fill="none">
-  <g transform="translate(2 4) scale(2)">
-    <path d="M2 2H14V4H4V7H6V9H2Z" fill="#E6EEF8"/>
-    <path d="M10 7H14V14H2V12H12V9H10Z" fill="#E6EEF8"/>
-    <rect x="7" y="7" width="2" height="2" fill="#3DBFB0"/>
-  </g>
-  <text x="44" y="29" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="27" font-weight="600" letter-spacing="-0.81" fill="#E6EEF8">Sqlward</text>
-</svg>

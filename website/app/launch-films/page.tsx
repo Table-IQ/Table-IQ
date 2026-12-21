@@ -3,10 +3,10 @@ import { Film } from "@/components/sections/demo";
 import { pageMeta } from "@/lib/meta";
 import { APP_ID, GITHUB, SITE, graph } from "@/lib/site";
 
-const DESCRIPTION = "Watch the two Sqlward walkthrough recordings: the everyday database client flow and the local MCP agent investigation.";
-export const metadata = pageMeta("/launch-films", "Sqlward demo films", DESCRIPTION);
+const DESCRIPTION = "Watch the two Gridbolt walkthrough recordings: the everyday database client flow and the local MCP agent investigation.";
+export const metadata = pageMeta("/launch-films", "Gridbolt demo films", DESCRIPTION);
 const schema = graph({
-  "@type": "WebPage", name: "Sqlward demo films", url: `${SITE}/launch-films`,
+  "@type": "WebPage", name: "Gridbolt demo films", url: `${SITE}/launch-films`,
   description: DESCRIPTION, about: { "@id": APP_ID },
 });
 
@@ -38,8 +38,8 @@ export default function LaunchFilmsPage() {
     <div className="mx-auto max-w-site px-gutter pt-14 pb-24 md:pt-24">
       <JsonLd data={schema} />
       <div className="max-w-3xl">
-        <a href="/" className="text-sm text-muted underline underline-offset-4">Sqlward home</a>
-        <h1 className="mt-6 text-section font-medium text-balance">Sqlward in motion.</h1>
+        <a href="/" className="text-sm text-muted underline underline-offset-4">Gridbolt home</a>
+        <h1 className="mt-6 text-section font-medium text-balance">Gridbolt in motion.</h1>
         <p className="mt-6 text-lead text-ink-2">Recorded from preview builds (TableIQ v0.8.15–0.8.17) on synthetic data. Updated v0.9.0 demos ship with the cross-platform release.</p>
         <nav aria-label="Choose a launch film" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           <a href="#walkthrough" className="underline underline-offset-4">Guided walkthrough</a>

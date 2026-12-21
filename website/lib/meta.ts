@@ -17,6 +17,6 @@ export function guideSchema(route: string, headline: string, description: string
   const url = SITE + route;
   return graph(
     { "@type": "TechArticle", headline, url, description, about: { "@id": APP_ID }, author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] } },
-    breadcrumbs([["Sqlward", `${SITE}/`], ["Guides", `${SITE}/#guides`], [headline, url]]),
+    breadcrumbs([["Gridbolt", `${SITE}/`], ["Guides", `${SITE}/#guides`], [headline, url]]),
   );
 }

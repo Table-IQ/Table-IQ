@@ -592,7 +592,7 @@ export function DocCollection({ connId, collection, visible, readOnly = false, e
         }
         right={
           readOnly ? (
-            <span className="inline-flex items-center gap-1 text-muted" title="This connection is read-only: its data can't be edited in Sqlward">
+            <span className="inline-flex items-center gap-1 text-muted" title="This connection is read-only: its data can't be edited in Gridbolt">
               <StatusDot tone="muted" />
               <span>read-only</span>
             </span>

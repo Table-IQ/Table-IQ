@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Sqlward",
+  "productName": "Gridbolt",
   "version": "0.8.18",
-  "identifier": "dev.sqlward.app",
+  "identifier": "dev.gridbolt.app",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Sqlward",
+        "title": "Gridbolt",
         "width": 1320,
         "height": 820,
         "minWidth": 960,
@@ -44,7 +44,7 @@
     "active": true,
     "category": "DeveloperTool",
     "shortDescription": "Fast, MIT open-source Rust + Arrow database workbench & AI-agent firewall",
-    "longDescription": "Sqlward is a fast, MIT open-source desktop database workbench for browsing tables, running SQL, reviewing staged edits, and safely exposing databases to AI coding agents over MCP across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, and more.",
+    "longDescription": "Gridbolt is a fast, MIT open-source desktop database workbench for browsing tables, running SQL, reviewing staged edits, and safely exposing databases to AI coding agents over MCP across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, and more.",
     "license": "MIT",
     "licenseFile": "../LICENSE",
     "copyright": "Copyright (c) 2026 Rudresh Narwal",
@@ -102,7 +102,7 @@
           "sql"
         ],
         "name": "SQL script",
-        "description": "SQL script opened in the Sqlward editor",
+        "description": "SQL script opened in the Gridbolt editor",
         "mimeType": "application/sql",
         "role": "Editor",
         "rank": "Alternate"

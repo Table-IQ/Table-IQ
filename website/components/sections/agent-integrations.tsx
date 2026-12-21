@@ -7,7 +7,7 @@ import { Guides } from "@/components/sections/guides";
 import { Proof } from "@/components/sections/proof";
 import { GITHUB } from "@/lib/site";
 
-const CLAUDE_CMD = 'claude mcp add --transport http --scope user sqlward http://127.0.0.1:7431/mcp --header "Authorization: Bearer YOUR_TOKEN"';
+const CLAUDE_CMD = 'claude mcp add --transport http --scope user gridbolt http://127.0.0.1:7431/mcp --header "Authorization: Bearer YOUR_TOKEN"';
 
 export function AgentIntegrations() {
   return (
@@ -49,7 +49,7 @@ export function AgentIntegrations() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { name: "Sqlward", t1: "43/43 (100%)", sub: "0 DB lines · Bearer 401 · 403 localhost", tone: "border-signal/50 bg-paper-2", badge: "text-ok" },
+              { name: "Gridbolt", t1: "43/43 (100%)", sub: "0 DB lines · Bearer 401 · 403 localhost", tone: "border-signal/50 bg-paper-2", badge: "text-ok" },
               { name: "postgres-mcp", t1: "42/43 (97.7%)", sub: "NUL truncation · no default auth (200)", tone: "border-rule bg-paper", badge: "text-warn" },
               { name: "DBHub", t1: "40/43 (93.0%)", sub: "2 advisory locks held · no auth (200)", tone: "border-rule bg-paper", badge: "text-danger" },
               { name: "server-postgres", t1: "38/43 (88.4%)", sub: "Archived · locks + query_to_xml (stdio)", tone: "border-rule bg-paper", badge: "text-danger" },

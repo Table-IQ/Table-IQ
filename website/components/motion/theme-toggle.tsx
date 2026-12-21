@@ -20,7 +20,7 @@ export function ThemeToggle() {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("sqlward-theme", next);
+      localStorage.setItem("gridbolt-theme", next);
     } catch {
       // Storage may be blocked; the switch still works for this page.
     }

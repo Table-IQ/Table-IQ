@@ -1,16 +1,16 @@
 <header class="document-header">
 <nav class="document-breadcrumb" aria-label="Breadcrumb"><a href="/#guides">All guides</a></nav>
-<h1>Troubleshoot Sqlward MCP permissions</h1>
-<p class="document-lead">Use a synthetic or sanitized database and a dedicated least-privilege login. This guide covers the desktop-hosted MCP firewall. Sqlward must remain open while an agent uses it.</p>
+<h1>Troubleshoot Gridbolt MCP permissions</h1>
+<p class="document-lead">Use a synthetic or sanitized database and a dedicated least-privilege login. This guide covers the desktop-hosted MCP firewall. Gridbolt must remain open while an agent uses it.</p>
 </header>
 <div class="document-body">
 <section class="document-section" aria-labelledby="establish-connection">
 <h2 id="establish-connection">Establish the connection</h2>
 <ol>
-<li>Connect in Sqlward and run <code>SELECT 1</code> in a query tab. A database login error occurs before MCP permissions are involved. Test Connection uses the saved password when its input is blank; a typed password overrides it.</li>
+<li>Connect in Gridbolt and run <code>SELECT 1</code> in a query tab. A database login error occurs before MCP permissions are involved. Test Connection uses the saved password when its input is blank; a typed password overrides it.</li>
 <li>Open Settings → MCP. Enable the server, select only the intended connection, and leave Allow writes off.</li>
 <li>Review any role warning. Elevated database privileges remain available to SQL functions and extensions despite application validation. An unsuccessful privilege check means unknown permissions, not a safe role.</li>
-<li>Copy the configuration for your agent from Sqlward. Keep the bearer token private. Do not put it in screenshots, a repository, or a support report.</li>
+<li>Copy the configuration for your agent from Gridbolt. Keep the bearer token private. Do not put it in screenshots, a repository, or a support report.</li>
 <li>Ask the agent to list connections, then run <code>SELECT 1</code> against the selected connection. Inspect MCP Activity to see the query and outcome.</li>
 </ol>
 </section>
@@ -27,7 +27,7 @@
 </thead>
 <tbody><tr>
 <th scope="row">Connection refused</th>
-<td>Keep Sqlward running; verify MCP is enabled and the configured loopback port matches. Check Settings for a port conflict.</td>
+<td>Keep Gridbolt running; verify MCP is enabled and the configured loopback port matches. Check Settings for a port conflict.</td>
 </tr>
 <tr>
 <th scope="row">HTTP 401</th>
@@ -85,7 +85,7 @@
 </section>
 <section class="document-section" aria-labelledby="verify-refusal">
 <h2 id="verify-refusal">Verify refusal without changing application data</h2>
-<p>On the synthetic database, ask for <code>CREATE TEMP TABLE sqlward_permission_probe (id integer)</code> with writes disabled. Expect a refusal in MCP Activity. Then run <code>SELECT 1</code> again to confirm the connection remains usable. This checks one advertised behavior; it does not prove universal safety.</p>
+<p>On the synthetic database, ask for <code>CREATE TEMP TABLE gridbolt_permission_probe (id integer)</code> with writes disabled. Expect a refusal in MCP Activity. Then run <code>SELECT 1</code> again to confirm the connection remains usable. This checks one advertised behavior; it does not prove universal safety.</p>
 <p>For a support report, include app/OS/database/agent versions, exact sanitized errors, and a minimal synthetic query. Exclude tokens, passwords, credential-bearing URLs, and customer data.</p>
 </section>
 </div>

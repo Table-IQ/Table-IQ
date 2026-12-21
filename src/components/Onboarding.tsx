@@ -30,7 +30,7 @@ const COACH_MARKS: CoachMarkSpec[] = [
 
 /**
  * First-launch onboarding — wraps nothing, mounts at app root. Detects first run
- * via a Tauri-side marker (~/<config>/dev.sqlward.app/onboarded.json). Re-run anytime via
+ * via a Tauri-side marker (~/<config>/dev.gridbolt.app/onboarded.json). Re-run anytime via
  * the `tiq:show-tour` window event (dispatched by the Help menu).
  */
 export function Onboarding() {

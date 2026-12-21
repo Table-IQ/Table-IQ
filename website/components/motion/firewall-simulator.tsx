@@ -68,7 +68,7 @@ export function FirewallSimulator() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="inline-block size-2 rounded-full bg-signal" aria-hidden="true" />
-          <span className="font-mono text-xs text-ink">sqlward-mcp-guard · 127.0.0.1:7431</span>
+          <span className="font-mono text-xs text-ink">gridbolt-mcp-guard · 127.0.0.1:7431</span>
         </div>
         <div role="tablist" aria-label="Firewall scenarios" className="flex flex-wrap gap-1.5">
           {SCENARIOS.map((s, idx) => (

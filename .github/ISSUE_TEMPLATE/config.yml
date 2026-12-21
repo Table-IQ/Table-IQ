@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability privately
-    url: https://github.com/sqlward/sqlward/security/advisories/new
+    url: https://github.com/gridbolt/gridbolt/security/advisories/new
     about: Do not disclose vulnerabilities or credentials in a public issue.
   - name: Ask a question or share a workflow
-    url: https://github.com/sqlward/sqlward/discussions
+    url: https://github.com/gridbolt/gridbolt/discussions
     about: General questions, tips, MCP recipes, and ideas.

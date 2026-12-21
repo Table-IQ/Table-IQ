@@ -17,8 +17,8 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
-use sqlward_lib::drivers::{doc_qdrant::QdrantDriver, DocumentDriver, DriverError, FindOpts};
-use sqlward_lib::sql_log::{SqlLog, CURRENT};
+use gridbolt_lib::drivers::{doc_qdrant::QdrantDriver, DocumentDriver, DriverError, FindOpts};
+use gridbolt_lib::sql_log::{SqlLog, CURRENT};
 
 fn opts(filter: &str, sort: &str, skip: u64, limit: i64) -> FindOpts {
     FindOpts { filter: filter.into(), sort: sort.into(), skip, limit, ..Default::default() }

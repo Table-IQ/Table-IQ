@@ -1,7 +1,7 @@
 //! ChromaDB `DocumentDriver` over the REST API v2 (reqwest, rustls; no extra dependency).
 //! **Read-only**: collections are the collections, records (id, document, metadata, embedding) are the
 //! documents, and every change or index edit is refused (`read_only()` tells the shell to offer none).
-//! No similarity search (that needs an embedding model, which Sqlward does not have), no sort (Chroma
+//! No similarity search (that needs an embedding model, which Gridbolt does not have), no sort (Chroma
 //! has none: records come back in the order they were added) and no aggregation.
 //!
 //! **Auth.** The Chroma 1.x server has no authentication of its own: it sits behind a proxy that checks
@@ -103,7 +103,7 @@ fn http_error(status: u16, body: &[u8], host: &str, sent: bool) -> DriverError {
     DriverError::Db(match (status, reason) {
         (401 | 403, _) if !sent => format!("this Chroma server needs a token (HTTP {status}): enter it in the Token field"),
         (401 | 403, _) => format!("Chroma rejected the token (HTTP {status}): it is wrong or expired, or it lacks permission to read"),
-        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the final address"),
+        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Gridbolt does not follow redirects: connect to the final address"),
         (_, Some(r)) => r,
         (s, None) => format!("Chroma answered HTTP {s}"),
     })

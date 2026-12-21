@@ -1,11 +1,11 @@
-//! Reproducible local benchmark harness for Sqlward's Rust drivers + Apache Arrow IPC.
+//! Reproducible local benchmark harness for Gridbolt's Rust drivers + Apache Arrow IPC.
 //!
 //! Run:
-//!   cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example sqlward_bench -- --trials 20
+//!   cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example gridbolt_bench -- --trials 20
 //!
 //! Optional 20M-row PostgreSQL benchmark (against `docker/postgres/big.sql`):
 //!   TIQ_PG_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres \
-//!     cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example sqlward_bench -- --trials 20
+//!     cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example gridbolt_bench -- --trials 20
 
 use std::fs;
 use std::path::PathBuf;
@@ -15,13 +15,13 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use arrow::array::StringArray;
 use serde::Serialize;
-use sqlward_lib::bench::process_rss;
-use sqlward_lib::drivers::duckdb::DuckDriver;
-use sqlward_lib::drivers::postgres::PgDriver;
-use sqlward_lib::drivers::sqlite::SqliteDriver;
-use sqlward_lib::drivers::SqlDriver;
-use sqlward_lib::query::synth::synth_batch;
-use sqlward_lib::query::window::{encode_ipc, WindowSource};
+use gridbolt_lib::bench::process_rss;
+use gridbolt_lib::drivers::duckdb::DuckDriver;
+use gridbolt_lib::drivers::postgres::PgDriver;
+use gridbolt_lib::drivers::sqlite::SqliteDriver;
+use gridbolt_lib::drivers::SqlDriver;
+use gridbolt_lib::query::synth::synth_batch;
+use gridbolt_lib::query::window::{encode_ipc, WindowSource};
 use sqlx::sqlite::SqlitePoolOptions;
 
 #[derive(Serialize)]
@@ -564,7 +564,7 @@ async fn main() {
     let postgres_20m = bench_postgres_optional(trials).await;
 
     let results = Results {
-        benchmark: "sqlward-local-bench",
+        benchmark: "gridbolt-local-bench",
         version: "1.0",
         host: HostMeta {
             os: std::env::consts::OS.to_string(),

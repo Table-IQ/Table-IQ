@@ -6,7 +6,7 @@
 mod common;
 use common::live_url;
 
-use sqlward_lib::drivers::{postgres::PgDriver, ObjectKind, SqlDriver};
+use gridbolt_lib::drivers::{postgres::PgDriver, ObjectKind, SqlDriver};
 
 fn pg() -> Option<String> {
     live_url("TIQ_PG_URL")

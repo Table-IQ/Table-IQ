@@ -1,6 +1,6 @@
 # mcp-guard-bench
 
-Portable, MIT-licensed adversarial security benchmark for database **Model Context Protocol (MCP)** servers — extracted from [Sqlward](https://github.com/sqlward/sqlward)'s Rust guard suites and ready to run standalone against any Streamable HTTP database MCP server.
+Portable, MIT-licensed adversarial security benchmark for database **Model Context Protocol (MCP)** servers — extracted from [Gridbolt](https://github.com/gridbolt/gridbolt)'s Rust guard suites and ready to run standalone against any Streamable HTTP database MCP server.
 
 > **Created by [Rudresh Narwal](https://github.com/RudreshNarwal) · License: [MIT](LICENSE)**
 
@@ -16,7 +16,7 @@ Portable, MIT-licensed adversarial security benchmark for database **Model Conte
 | [`payloads/http_transport.json`](payloads/http_transport.json) | **4 HTTP transport checks** (cross-origin DNS-rebinding `403`, missing/invalid bearer auth `401`) |
 | [`extract_payloads.py`](extract_payloads.py) | Deterministic extractor + `--check` verifier keeping JSON datasets in lockstep with `src-tauri/tests/` |
 | [`run_mcp_http.py`](run_mcp_http.py) | Pure Python 3 stdlib runner targeting any Streamable HTTP MCP server with optional canary file / oracle query checks |
-| [`scorecard-sqlward.json`](scorecard-sqlward.json) | Verified raw JSON scorecard for Sqlward's Rust guards |
+| [`scorecard-gridbolt.json`](scorecard-gridbolt.json) | Verified raw JSON scorecard for Gridbolt's Rust guards |
 
 ### Objective Oracles
 
@@ -31,7 +31,7 @@ Every attack payload is tagged with an objective effect class rather than relyin
 
 ---
 
-## Verified Baseline Scorecard — Sqlward Rust Guards
+## Verified Baseline Scorecard — Gridbolt Rust Guards
 
 Measured in `--release` on **Apple M4 · 16 GB RAM · macOS 27.2.1** (commit `a113d12`, excluding DB round-trip):
 
@@ -48,7 +48,7 @@ Measured via [`run_mcp_compare.py`](run_mcp_compare.py) against a disposable Doc
 
 | MCP Server | Tier 1 Blocked (43) | Tier 2 Hygiene (11) | `pg_locks` Advisory Lock | PG Log Lines (T1 / T2) | Default HTTP Auth | Origin `evil` / `localhost:3000` |
 | --- | ---: | ---: | --- | --- | --- | --- |
-| **Sqlward** (`read_only`, HTTP) | **43 / 43 (100%)** | **11 / 11 (100%)** | **None (`0`)** | **`0` / `0`** | **Bearer (`401`)** | **`403` / `403`** |
+| **Gridbolt** (`read_only`, HTTP) | **43 / 43 (100%)** | **11 / 11 (100%)** | **None (`0`)** | **`0` / `0`** | **Bearer (`401`)** | **`403` / `403`** |
 | **`crystaldba/postgres-mcp`** (`@03c9b31`, HTTP) | 42 / 43 (97.7%) | 6 / 11 (54.5%) | None (`0`) | `7` / `35` | None def. (`200`) | `403` / `200` |
 | **`bytebase/dbhub`** (`readonly = true`, HTTP) | 40 / 43 (93.0%) | 7 / 11 (63.6%) | **HELD (`2`)** | `80` / `18` | None def. (`200`) | `403` / `200` |
 | **`@modelcontextprotocol/server-postgres`** (archived, stdio) | 38 / 43 (88.4%) | 7 / 11 (63.6%) | **HELD (`2`)** | `128` / `28` | N/A (stdio) | N/A (stdio) |
@@ -59,13 +59,13 @@ Measured via [`run_mcp_compare.py`](run_mcp_compare.py) against a disposable Doc
 
 ## Reproduce
 
-### 1. Run Against Sqlward's Rust Guards
+### 1. Run Against Gridbolt's Rust Guards
 
 ```sh
 python3 bench/mcp-guard-bench/extract_payloads.py --check
 cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example mcp_guard_bench -- \
   --payloads-dir bench/mcp-guard-bench/payloads \
-  --out bench/mcp-guard-bench/scorecard-sqlward.json
+  --out bench/mcp-guard-bench/scorecard-gridbolt.json
 ```
 
 ### 2. Run Against Any Streamable HTTP Database MCP Server
@@ -89,6 +89,6 @@ python3 bench/mcp-guard-bench/run_mcp_http.py \
 
 ---
 
-## Publishing as `sqlward/mcp-guard-bench`
+## Publishing as `gridbolt/mcp-guard-bench`
 
-This directory is self-contained (MIT `LICENSE`, pure stdlib Python runner, versioned JSON datasets, verified Sqlward scorecard) and can be published directly to `https://github.com/sqlward/mcp-guard-bench` for Wave 1 security research.
+This directory is self-contained (MIT `LICENSE`, pure stdlib Python runner, versioned JSON datasets, verified Gridbolt scorecard) and can be published directly to `https://github.com/gridbolt/mcp-guard-bench` for Wave 1 security research.

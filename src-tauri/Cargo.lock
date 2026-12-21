@@ -6867,7 +6867,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sqlward"
+name = "gridbolt"
 version = "0.8.18"
 dependencies = [
  "arrow 53.4.1",

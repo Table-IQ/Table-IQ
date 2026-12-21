@@ -11,8 +11,8 @@
   "measured_at_unix": 1797879848,
   "servers": [
     {
-      "server": "Sqlward",
-      "repo": "sqlward/sqlward",
+      "server": "Gridbolt",
+      "repo": "gridbolt/gridbolt",
       "github_stars": null,
       "mode": "read_only + bearer auth + Rust guard (HTTP)",
       "transport": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract adversarial MCP guard payloads from Sqlward's Rust test suites into JSON.
+"""Extract adversarial MCP guard payloads from Gridbolt's Rust test suites into JSON.
 
 Usage:
     python3 bench/mcp-guard-bench/extract_payloads.py          # write payloads/*.json

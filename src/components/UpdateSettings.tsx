@@ -11,7 +11,7 @@ export function UpdateSettings() {
   return <div className="space-y-4 p-4 text-sm text-text">
     <p>Installed version: <strong>{version}</strong></p>
     <label className="flex items-center justify-between gap-4">
-      <span>Check for updates when Sqlward starts</span>
+      <span>Check for updates when Gridbolt starts</span>
       <input type="checkbox" checked={automatic} onChange={(e) => setAutomatic(e.target.checked)} />
     </label>
     <p className="text-xs leading-relaxed text-muted">Checks GitHub for public releases, including developer previews. GitHub receives normal network information such as your IP address. No installation ID, email, SQL, or connection details are sent.</p>
@@ -21,7 +21,7 @@ export function UpdateSettings() {
     </div>
     <p role="status" aria-live="polite" className="text-xs text-muted">{busy ? "Checking GitHub…" : error ? error : available ? `Version ${available.version} is available.` : checked ? "You have the latest downloadable version." : ""}</p>
     {linkError && <p role="alert" className="text-xs text-danger">{linkError}</p>}
-    <p className="text-xs leading-relaxed text-muted">This preview uses manual installation. Review the release notes and download the correct build for your operating system. Sqlward never installs an update or restarts itself.</p>
+    <p className="text-xs leading-relaxed text-muted">This preview uses manual installation. Review the release notes and download the correct build for your operating system. Gridbolt never installs an update or restarts itself.</p>
   </div>;
 }
 
@@ -33,9 +33,9 @@ export function UpdateNotice() {
   if (!visible || !available) return null;
   // A nonmodal startup notification: do not steal focus, capture Escape, or
   // interfere with a connection sheet/query that the user has already opened.
-  return <aside aria-label="A Sqlward update is available" aria-live="polite" className="tiq-glass-panel fixed bottom-5 right-5 z-40 w-96 max-w-[calc(100vw-2.5rem)] rounded-xl border border-border shadow-[var(--shadow-pop)]">
+  return <aside aria-label="A Gridbolt update is available" aria-live="polite" className="tiq-glass-panel fixed bottom-5 right-5 z-40 w-96 max-w-[calc(100vw-2.5rem)] rounded-xl border border-border shadow-[var(--shadow-pop)]">
     <div className="space-y-4 p-4 text-sm text-text">
-      <p className="font-semibold">A Sqlward update is available</p>
+      <p className="font-semibold">A Gridbolt update is available</p>
       <p>Version <strong>{available.version}</strong> is available. You’re using {version}.</p>
       <p className="text-xs text-muted">Open the release notes to download and install it. Your current session will stay open.</p>
       <div className="flex justify-end gap-2">

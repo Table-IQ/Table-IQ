@@ -63,7 +63,7 @@ const MAX_BODY: usize = 128 << 20;
 const BODY_ADVICE: &str = "the result is larger than 128 MB: add a LIMIT or select fewer columns";
 const TSV: &str = "TabSeparatedWithNamesAndTypes";
 const READ_ONLY: &str =
-    "ClickHouse tables are read-only in Sqlward's grid: run an ALTER TABLE or INSERT in a query tab instead";
+    "ClickHouse tables are read-only in Gridbolt's grid: run an ALTER TABLE or INSERT in a query tab instead";
 
 pub struct ClickHouseDriver {
     http: reqwest::Client,
@@ -94,7 +94,7 @@ struct Reply {
 }
 
 /// The `query_id` of a token's requests: its label (unique in this process) plus a random
-/// suffix of this process, so another Sqlward, or this one after a restart, never shares an id
+/// suffix of this process, so another Gridbolt, or this one after a restart, never shares an id
 /// (a second query with a running id fails with code 216, and `KILL QUERY` would hit both).
 /// Hex and colons only, so it is safe inside the quotes of `KILL QUERY`.
 fn query_id(label: &str) -> String {
@@ -534,8 +534,8 @@ const VIEW_ENGINES: &str = "'View', 'MaterializedView', 'LiveView', 'WindowView'
 #[async_trait]
 impl SqlDriver for ClickHouseDriver {
     fn agent_access(&self) -> Result<(), String> {
-        Err("ClickHouse cannot be shared over MCP yet: Sqlward's agent guard has not been reviewed for it. \
-             Ask the user to run this in a Sqlward query tab."
+        Err("ClickHouse cannot be shared over MCP yet: Gridbolt's agent guard has not been reviewed for it. \
+             Ask the user to run this in a Gridbolt query tab."
             .into())
     }
 

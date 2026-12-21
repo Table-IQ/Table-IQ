@@ -137,7 +137,7 @@ pub fn save_config(cfg: &McpConfig) -> Result<(), String> {
 /// Cached so auth never touches the keychain per request; regenerate replaces it.
 static TOKEN: Mutex<Option<String>> = Mutex::new(None);
 
-/// Keychain account for the bearer token. A QA/test config dir (`SQLWARD_CONFIG_DIR` or
+/// Keychain account for the bearer token. A QA/test config dir (`GRIDBOLT_CONFIG_DIR` or
 /// legacy `TIQ_CONFIG_DIR`) gets an account of its own, so the bridge never reads or replaces
 /// the installed app's token.
 fn token_account(config_dir: Option<&std::ffi::OsStr>) -> String {
@@ -564,7 +564,7 @@ pub fn mcp_test_guard(engine: Option<String>) -> Vec<GuardProbeResult> {
     record(Activity {
         seq: 0,
         ts_ms: 0,
-        client: "Sqlward Test Guard".into(),
+        client: "Gridbolt Test Guard".into(),
         tool: "test_guard".into(),
         conn_id: None,
         sql: Some(format!(

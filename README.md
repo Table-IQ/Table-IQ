@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src/assets/brand/icon-1024.png" width="84" height="84" alt="Sqlward Keyed Ward app icon">
+  <img src="src/assets/brand/icon-1024.png" width="84" height="84" alt="Gridbolt app icon">
 </p>
 
-<h1 align="center">Sqlward</h1>
+<h1 align="center">Gridbolt</h1>
 
 <p align="center">
   <strong>Fast Rust + Arrow multi-database workbench with a fail-closed AI-agent firewall.</strong><br>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DBFB0.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-006E8C.svg" alt="License: MIT"></a>
   <a href="#install"><img src="https://img.shields.io/badge/macOS-Apple_Silicon_(27.4_MB_DMG)-0F1115.svg" alt="macOS Apple Silicon 27.4 MB DMG"></a>
   <a href="docs/PACKAGING.md"><img src="https://img.shields.io/badge/Linux_%26_Windows-Docker_packaging_ready-2A303A.svg" alt="Linux and Windows packaging ready"></a>
   <a href="docs/MCP-FIREWALL.md"><img src="https://img.shields.io/badge/MCP_Guard-17_of_43_engines-047857.svg" alt="MCP Guard: 17 of 43 engines"></a>
@@ -28,10 +28,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/brand/og-sqlward.png" alt="Sqlward — Fast Rust + Arrow Database Workbench & AI-Agent Firewall across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, ClickHouse and 35 more" width="100%">
+  <img src="docs/brand/og-gridbolt.png" alt="Gridbolt — Fast Rust + Arrow Database Workbench & AI-Agent Firewall across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, ClickHouse and 35 more" width="100%">
 </p>
 
-**Sqlward** *(formerly TableIQ)* is a native, MIT-licensed desktop database workbench built with **Rust, Tauri v2, Apache Arrow IPC, and a canvas-rendered data grid**. No Electron, no JVM, no tab limits, no account, and zero telemetry.
+**Gridbolt** *(formerly TableIQ)* is a native, MIT-licensed desktop database workbench built with **Rust, Tauri v2, Apache Arrow IPC, and a canvas-rendered data grid**. No Electron, no JVM, no tab limits, no account, and zero telemetry.
 
 - **One window for your whole stack:** 7 native engines, 26 Postgres/MySQL-compatible products & clouds, and 10 read-only HTTP search/analytics/vector engines (**43 total**).
 - **Safe MCP access for coding agents:** Connect **Claude Code, Cursor, Codex, OpenCode, or Claude Desktop** over loopback HTTP (`127.0.0.1:7431/mcp`) with constant-time bearer auth, DNS-rebinding rejection, explicit per-connection allowlists, and fail-closed Rust guards (**17 of 43 engines MCP-guarded today**).
@@ -42,13 +42,13 @@
 Browse a table, run a query, then watch a coding agent's read-only MCP calls land in the live **MCP Activity** tab — real app footage, synthetic data.
 
 <p align="center">
-  <img src="docs/brand/sqlward-demo.gif" alt="Sqlward demo: browsing an orders table, running a SQL query that returns two rows, and the MCP Activity tab listing an agent's list_connections, list_tables, describe_table and run_query calls" width="100%">
+  <img src="docs/brand/gridbolt-demo.gif" alt="Gridbolt demo: browsing an orders table, running a SQL query that returns two rows, and the MCP Activity tab listing an agent's list_connections, list_tables, describe_table and run_query calls" width="100%">
 </p>
 
 Staged edits commit as one atomic transaction you review first:
 
 <p align="center">
-  <img src="website/public/img/staged-dark-1200.jpg" alt="Sqlward staged edits reviewing an atomic BEGIN/UPDATE/COMMIT transaction in dark mode" width="100%">
+  <img src="website/public/img/staged-dark-1200.jpg" alt="Gridbolt staged edits reviewing an atomic BEGIN/UPDATE/COMMIT transaction in dark mode" width="100%">
 </p>
 
 ---
@@ -67,7 +67,7 @@ Staged edits commit as one atomic transaction you review first:
 
 ## AI-Agent Firewall
 
-Most database MCP wrappers trust a regex check. Sqlward runs a **fail-closed multi-layer Rust firewall** right inside the desktop app:
+Most database MCP wrappers trust a regex check. Gridbolt runs a **fail-closed multi-layer Rust firewall** right inside the desktop app:
 
 1. **Loopback + constant-time bearer auth + `Origin` block** (`403` on browser DNS-rebinding requests).
 2. **Explicit connection allowlist** — unshared databases return the same refusal whether or not they exist.
@@ -80,7 +80,7 @@ Most database MCP wrappers trust a regex check. Sqlward runs a **fail-closed mul
 Enable **Settings → MCP**, check only the connections you want to share (leave **Allow writes** unchecked), copy your token, and run:
 
 ```sh
-claude mcp add --transport http --scope user sqlward \
+claude mcp add --transport http --scope user gridbolt \
   http://127.0.0.1:7431/mcp \
   --header "Authorization: Bearer YOUR_TOKEN"
 ```
@@ -88,13 +88,13 @@ claude mcp add --transport http --scope user sqlward \
 OpenCode:
 
 ```sh
-opencode mcp add sqlward --url http://127.0.0.1:7431/mcp \
+opencode mcp add gridbolt --url http://127.0.0.1:7431/mcp \
   --header "Authorization=Bearer YOUR_TOKEN"
 ```
 
 Cursor, Codex, Windsurf, Zed, and Claude Desktop configs: [docs/MCP-FIREWALL.md](docs/MCP-FIREWALL.md).
 
-*(Note: Sqlward uses MCP server key `sqlward` and automatically migrates saved connections, plugins, and OS keychain credentials from prior `TableIQ` preview builds with non-destructive fallback reads.)*
+*(Note: Gridbolt uses MCP server key `gridbolt` and automatically migrates saved connections, plugins, and OS keychain credentials from prior `TableIQ` preview builds with non-destructive fallback reads.)*
 
 ---
 
@@ -105,26 +105,26 @@ Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bench-mcp-compare.svg">
-    <img src="docs/brand/bench-mcp-compare-light.svg" alt="Live PostgreSQL 16 MCP server security matrix comparing Sqlward, DBHub, postgres-mcp, and server-postgres" width="100%">
+    <img src="docs/brand/bench-mcp-compare-light.svg" alt="Live PostgreSQL 16 MCP server security matrix comparing Gridbolt, DBHub, postgres-mcp, and server-postgres" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bench-clients.svg">
-    <img src="docs/brand/bench-clients-light.svg" alt="Desktop database workbench comparison of window-open time, summed process-tree RSS, and installed app size across Sqlward, Tabularis, TablePlus, DbGate, Beekeeper Studio, and DBeaver" width="100%">
+    <img src="docs/brand/bench-clients-light.svg" alt="Desktop database workbench comparison of window-open time, summed process-tree RSS, and installed app size across Gridbolt, Tabularis, TablePlus, DbGate, Beekeeper Studio, and DBeaver" width="100%">
   </picture>
 </p>
 
-- **Live PostgreSQL 16 MCP security (`log_statement=all` + `pg_locks`):** Sqlward blocked **43/43 Tier 1** dangerous payloads and **11/11 Tier 2** single-statement hygiene probes with **0 SQL statements reaching Postgres** and **`401` bearer auth / `403` Origin** (incl. `localhost:3000`). `bytebase/dbhub` and archived `server-postgres` left **2 advisory locks held in `pg_locks`**; `crystaldba/postgres-mcp` (`@03c9b31`) truncated a `\u0000` `DELETE` payload to `SELECT 1` without refusing it.
-- **Workbenches (`n=5` warm-cache runs):** `Sqlward.app v0.8.18` (unsigned `arm64`) measured **311 ms** to first window / **73.4 MB** `.app` / **248 MB** summed RSS (incl. `134 MB` WKWebView XPC). Native Universal `TablePlus` leads idle RAM (**169 MB**).
+- **Live PostgreSQL 16 MCP security (`log_statement=all` + `pg_locks`):** Gridbolt blocked **43/43 Tier 1** dangerous payloads and **11/11 Tier 2** single-statement hygiene probes with **0 SQL statements reaching Postgres** and **`401` bearer auth / `403` Origin** (incl. `localhost:3000`). `bytebase/dbhub` and archived `server-postgres` left **2 advisory locks held in `pg_locks`**; `crystaldba/postgres-mcp` (`@03c9b31`) truncated a `\u0000` `DELETE` payload to `SELECT 1` without refusing it.
+- **Workbenches (`n=5` warm-cache runs):** `Gridbolt.app v0.8.18` (unsigned `arm64`) measured **311 ms** to first window / **73.4 MB** `.app` / **248 MB** summed RSS (incl. `134 MB` WKWebView XPC). Native Universal `TablePlus` leads idle RAM (**169 MB**).
 - **Large-scale Arrow IPC &amp; guard overhead:** [docs/BENCHMARKS.md](docs/BENCHMARKS.md) covers **20M-row Postgres keyset vs OFFSET (`0.70 ms` vs `40.63 ms`)**, 1M SQLite &amp; DuckDB, and the **601-payload MIT guard suite (`1.21 µs` median)**.
 
 ---
 
 ## Install
 
-- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Sqlward.app v0.8.18` is `73.4 MB` on disk)* from the [latest release](https://github.com/sqlward/sqlward/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
+- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Gridbolt.app v0.8.18` is `73.4 MB` on disk)* from the [latest release](https://github.com/gridbolt/gridbolt/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
 - **Linux (`.deb`, `.rpm`, `.AppImage`) & Windows (`.exe` NSIS):** Docker packaging is complete and under test — see [docs/PACKAGING.md](docs/PACKAGING.md) and the commands below.
 
 ---
@@ -169,7 +169,7 @@ Live integration suites (`tests/*_live.rs`, `tests/profile_live.rs`) self-skip u
 | [docs/PACKAGING.md](docs/PACKAGING.md) | Docker Linux & Windows installer build/verify guide |
 | [docs/GTM.md](docs/GTM.md) | Live 14-step master status table & 3-wave launch plan |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases 1A–6 engineering roadmap |
-| [docs/brand/README.md](docs/brand/README.md) | **The Keyed Ward** brand ideology, icons & palette |
+| [docs/brand/README.md](docs/brand/README.md) | **Gridbolt** brand ideology, icons & palette |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting & security boundaries |
 
 ---

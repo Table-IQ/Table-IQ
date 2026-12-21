@@ -34,10 +34,10 @@ mkdir -p "$OUT/linux" "$OUT/windows"
 build_and_test_linux() {
   local plat_suffix="${platform_flag:-native}"
   plat_suffix="${plat_suffix//\//-}"
-  local build_img="sqlward-linux-build:${plat_suffix}"
-  local deb_ubuntu_img="sqlward-test-ubuntu22:${plat_suffix}"
-  local deb_debian_img="sqlward-test-debian12:${plat_suffix}"
-  local rpm_fedora_img="sqlward-test-fedora40:${plat_suffix}"
+  local build_img="gridbolt-linux-build:${plat_suffix}"
+  local deb_ubuntu_img="gridbolt-test-ubuntu22:${plat_suffix}"
+  local deb_debian_img="gridbolt-test-debian12:${plat_suffix}"
+  local rpm_fedora_img="gridbolt-test-fedora40:${plat_suffix}"
 
   echo "==> Building Docker image: $build_img"
   docker build ${platform_args[@]+"${platform_args[@]}"} -f "$ROOT/docker/packaging/Dockerfile.linux-build" -t "$build_img" "$ROOT"
@@ -46,11 +46,11 @@ build_and_test_linux() {
   docker run --rm ${platform_args[@]+"${platform_args[@]}"} \
     -v "$ROOT:/src:ro" \
     -v "$OUT:/out" \
-    -v "sqlward-linux-target-${plat_suffix}:/work/src-tauri/target" \
-    -v "sqlward-linux-cargo-reg:/home/builder/.cargo/registry" \
-    -v "sqlward-linux-cargo-git:/home/builder/.cargo/git" \
-    -v "sqlward-linux-pnpm-store:/home/builder/.local/share/pnpm/store" \
-    -v "sqlward-linux-tauri-cache:/home/builder/.cache/tauri" \
+    -v "gridbolt-linux-target-${plat_suffix}:/work/src-tauri/target" \
+    -v "gridbolt-linux-cargo-reg:/home/builder/.cargo/registry" \
+    -v "gridbolt-linux-cargo-git:/home/builder/.cargo/git" \
+    -v "gridbolt-linux-pnpm-store:/home/builder/.local/share/pnpm/store" \
+    -v "gridbolt-linux-tauri-cache:/home/builder/.cache/tauri" \
     "$build_img"
 
   local deb rpm appimage
@@ -84,7 +84,7 @@ build_and_test_linux() {
 }
 
 build_and_test_windows() {
-  local build_img="sqlward-windows-cross:latest"
+  local build_img="gridbolt-windows-cross:latest"
 
   echo "==> Building Docker image: $build_img"
   docker build -f "$ROOT/docker/packaging/Dockerfile.windows-cross" -t "$build_img" "$ROOT"
@@ -93,11 +93,11 @@ build_and_test_windows() {
   docker run --rm \
     -v "$ROOT:/src:ro" \
     -v "$OUT:/out" \
-    -v "sqlward-win-target:/work/src-tauri/target" \
-    -v "sqlward-win-cargo-reg:/usr/local/cargo/registry" \
-    -v "sqlward-win-cargo-git:/usr/local/cargo/git" \
-    -v "sqlward-win-xwin-cache:/cache/xwin" \
-    -v "sqlward-win-pnpm-store:/pnpm-store" \
+    -v "gridbolt-win-target:/work/src-tauri/target" \
+    -v "gridbolt-win-cargo-reg:/usr/local/cargo/registry" \
+    -v "gridbolt-win-cargo-git:/usr/local/cargo/git" \
+    -v "gridbolt-win-xwin-cache:/cache/xwin" \
+    -v "gridbolt-win-pnpm-store:/pnpm-store" \
     "$build_img"
 }
 

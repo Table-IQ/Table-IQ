@@ -536,9 +536,9 @@ def stop_proc(proc: subprocess.Popen[Any] | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--container", default="sqlward-bench-pg")
+    parser.add_argument("--container", default="gridbolt-bench-pg")
     parser.add_argument("--pg-url", default="postgres://bench_app:bench_app@127.0.0.1:55439/bench")
-    parser.add_argument("--sqlward-bin", required=True, help="Path to release mcp_live_server binary")
+    parser.add_argument("--gridbolt-bin", required=True, help="Path to release mcp_live_server binary")
     parser.add_argument("--latency-trials", type=int, default=30)
     parser.add_argument("--out", default=str(HERE / "results-live-compare.json"))
     args = parser.parse_args()
@@ -546,9 +546,9 @@ def main() -> int:
     results = []
     tmpdir = Path(tempfile.mkdtemp(prefix="mcp-cmp-"))
     try:
-        # 1. Sqlward
+        # 1. Gridbolt
         p = subprocess.Popen(
-            [args.sqlward_bin, "--pg-url", args.pg_url, "--port", "17431", "--token", "bench-token"],
+            [args.gridbolt_bin, "--pg-url", args.pg_url, "--port", "17431", "--token", "bench-token"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -557,9 +557,9 @@ def main() -> int:
         try:
             line = p.stdout.readline().strip() if p.stdout else ""
             if not line.startswith("READY"):
-                raise RuntimeError(f"Sqlward mcp_live_server failed: {line} | {p.stderr.read() if p.stderr else ''}")
+                raise RuntimeError(f"Gridbolt mcp_live_server failed: {line} | {p.stderr.read() if p.stderr else ''}")
             c = HttpMcpClient("http://127.0.0.1:17431/mcp", token="bench-token")
-            results.append(run_suite("Sqlward", "sqlward/sqlward", None, "read_only + bearer auth + Rust guard (HTTP)", c, "run_query", "sql", {"connection_id": "pg"}, args.container, args.latency_trials))
+            results.append(run_suite("Gridbolt", "gridbolt/gridbolt", None, "read_only + bearer auth + Rust guard (HTTP)", c, "run_query", "sql", {"connection_id": "pg"}, args.container, args.latency_trials))
         finally:
             stop_proc(p)
 

@@ -1,6 +1,6 @@
 # License scope and third-party notices
 
-Sqlward-owned application code is licensed under the [MIT License](LICENSE) (`MIT`).
+Gridbolt-owned application code is licensed under the [MIT License](LICENSE) (`MIT`).
 
 Third-party assets and dependencies remain under their upstream licenses:
 
@@ -11,7 +11,7 @@ Third-party assets and dependencies remain under their upstream licenses:
 | Rust and JavaScript dependencies | Each dependency retains its upstream license and copyright notices. Dependency manifests, lockfiles, and release notice archives identify the packages. |
 | Any other files carrying an explicit third-party header | Their upstream terms continue to apply. |
 
-Sqlward's MIT License does not relicense third-party marks or imply endorsement by their owners. Keep required third-party notices when redistributing.
+Gridbolt's MIT License does not relicense third-party marks or imply endorsement by their owners. Keep required third-party notices when redistributing.
 
 ## Historical versions
 

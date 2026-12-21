@@ -1331,7 +1331,7 @@ const MOCK_MCP_STATUS: McpStatus = {
   running: false,
   port: null,
   url: null,
-  error: "Browser preview: the MCP server runs only in the Sqlward app.",
+  error: "Browser preview: the MCP server runs only in the Gridbolt app.",
 };
 
 export async function mcpGetConfig(): Promise<McpConfig> {
@@ -1375,7 +1375,7 @@ export async function mcpPendingProposals(): Promise<StagedProposal[]> {
 
 export async function mcpApproveProposal(id: string): Promise<ApprovedProposalResult> {
   if (!inTauri()) {
-    throw new Error("Browser preview: agent proposals run only in the Sqlward app.");
+    throw new Error("Browser preview: agent proposals run only in the Gridbolt app.");
   }
   return invoke<ApprovedProposalResult>("mcp_approve_proposal", { id });
 }
@@ -1910,7 +1910,7 @@ export async function writeOnboardingState(state: OnboardingState): Promise<void
 }
 
 /**
- * Record a front-end error in the app log (`app_dir()/logs/sqlward.log`). Fire-and-forget:
+ * Record a front-end error in the app log (`app_dir()/logs/gridbolt.log`). Fire-and-forget:
  * a logging failure must never mask the error being logged, and outside Tauri there is no
  * backend to write to.
  */

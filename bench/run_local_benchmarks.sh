@@ -9,13 +9,13 @@ TRIALS="${TRIALS:-20}"
 echo "==> 1/4 Verifying mcp-guard-bench payloads match Rust test suites..."
 python3 bench/mcp-guard-bench/extract_payloads.py --check
 
-echo "==> 2/4 Running mcp-guard-bench against Sqlward Rust guards..."
+echo "==> 2/4 Running mcp-guard-bench against Gridbolt Rust guards..."
 cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example mcp_guard_bench -- \
   --payloads-dir bench/mcp-guard-bench/payloads \
-  --out bench/mcp-guard-bench/scorecard-sqlward.json
+  --out bench/mcp-guard-bench/scorecard-gridbolt.json
 
-echo "==> 3/4 Running Sqlward local Rust + Arrow IPC benchmarks (trials=$TRIALS)..."
-cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example sqlward_bench -- \
+echo "==> 3/4 Running Gridbolt local Rust + Arrow IPC benchmarks (trials=$TRIALS)..."
+cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example gridbolt_bench -- \
   --trials "$TRIALS" \
   --out bench/results-local.json
 

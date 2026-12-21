@@ -1,7 +1,7 @@
 //! Human-in-the-loop staged write approval queue for MCP agents.
 //!
 //! When a shared SQL connection is in `WriteMode::StagedApproval`, valid writes
-//! pause here until a human clicks Approve (`⌘S`) or Reject inside Sqlward (or
+//! pause here until a human clicks Approve (`⌘S`) or Reject inside Gridbolt (or
 //! until the approval timeout expires). `ProposalGuard` guarantees a timed-out
 //! or cancelled agent call never leaves a stale executable entry behind.
 
@@ -101,7 +101,7 @@ impl ProposalQueue {
         if q.len() >= MAX_PENDING_PROPOSALS {
             return Err(format!(
                 "Too many pending agent write proposals ({MAX_PENDING_PROPOSALS} max). \
-                 Approve or reject existing proposals in Sqlward first."
+                 Approve or reject existing proposals in Gridbolt first."
             ));
         }
         let id = proposal.id.clone();

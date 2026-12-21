@@ -16,11 +16,11 @@ use std::time::{Duration, Instant};
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     influxdb::InfluxDriver, logged::Logged, CancelToken, ColumnFilter, DriverError, EditSpec, FilterOp, ObjectKind,
     SortKey, SqlDriver,
 };
-use sqlward_lib::sql_log::{init_tracing, SqlLog};
+use gridbolt_lib::sql_log::{init_tracing, SqlLog};
 
 const CPU: usize = 20_002;
 

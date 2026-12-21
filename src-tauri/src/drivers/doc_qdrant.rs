@@ -1,7 +1,7 @@
 //! Qdrant `DocumentDriver` over the REST API (reqwest, rustls; no extra dependency).
 //! **Read-only**: collections are the collections, points are the documents, and every change or
 //! index edit is refused (`read_only()` tells the shell to offer none). No similarity search:
-//! that needs an embedding model, which Sqlward does not have.
+//! that needs an embedding model, which Gridbolt does not have.
 //!
 //! **Auth.** An API key goes in the password field with a blank user and travels as the
 //! `api-key` header, marked sensitive. A server started without `service.api_key` needs none. No
@@ -94,7 +94,7 @@ fn http_error(status: u16, body: &[u8], host: &str) -> DriverError {
     DriverError::Db(match (status, reason) {
         (401, _) if missing => "this Qdrant server needs an API key (HTTP 401): enter it in the API key field".into(),
         (401 | 403, _) => format!("Qdrant rejected the API key (HTTP {status}): it is wrong or expired, or it lacks permission to read"),
-        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the final address"),
+        (301..=308, _) => format!("{host} redirected the request (HTTP {status}); Gridbolt does not follow redirects: connect to the final address"),
         (_, Some(r)) => r,
         (s, None) => format!("Qdrant answered HTTP {s}"),
     })

@@ -1,5 +1,5 @@
 {
-  "benchmark": "sqlward-local-bench",
+  "benchmark": "gridbolt-local-bench",
   "version": "1.0",
   "host": {
     "os": "macos",

@@ -1,23 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
   <defs>
-    <linearGradient id="kw-top" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
-      <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.02"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <linearGradient id="gb-tile-bg" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B212C"/>
+      <stop offset="55%" stop-color="#11151C"/>
+      <stop offset="100%" stop-color="#0B0E13"/>
     </linearGradient>
+    <linearGradient id="gb-rim" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="gb-metal" x1="246" y1="246" x2="778" y2="778" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6FAFF"/>
+      <stop offset="55%" stop-color="#E4EDF8"/>
+      <stop offset="100%" stop-color="#C5D3E4"/>
+    </linearGradient>
+    <linearGradient id="gb-bolt" x1="436" y1="474" x2="778" y2="778" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CEEFF"/>
+      <stop offset="45%" stop-color="#2FD4F5"/>
+      <stop offset="100%" stop-color="#0DA7CE"/>
+    </linearGradient>
+    <clipPath id="gb-squircle-clip">
+      <rect x="100" y="100" width="824" height="824" rx="185"/>
+    </clipPath>
+    <filter id="gb-tile-shadow" x="60" y="68" width="904" height="908" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="gb-mark-shadow" x="210" y="220" width="604" height="604" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#04060A" flood-opacity="0.62"/>
+    </filter>
   </defs>
-  <!-- Flat #0F1115 Apple HIG continuous squircle (no glow, no grid, no navy fog) -->
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0F1115"/>
-  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="url(#kw-top)" stroke-width="2"/>
-  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#2A303A" stroke-opacity="0.65" stroke-width="1.5"/>
-
-  <!-- Keyed Ward: 12×12 integer grid, 1u = 46px, inset = 236px (12u = 552px) -->
-  <g transform="translate(236 236) scale(46)">
-    <!-- Upper/Left Ward -->
-    <path d="M0 0H12V2H2V5H4V7H0Z" fill="#E6EEF8"/>
-    <!-- Lower/Right Ward (180-deg symmetric twin) -->
-    <path d="M8 5H12V12H0V10H10V7H8Z" fill="#E6EEF8"/>
-    <!-- Sharp square Ward Teal center bolt (rx <= 8px at 1024 -> 0.13u) -->
-    <rect x="5" y="5" width="2" height="2" rx="0.13" fill="#3DBFB0"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gb-tile-bg)" filter="url(#gb-tile-shadow)"/>
+  <g clip-path="url(#gb-squircle-clip)" stroke="#E6EEF8" stroke-opacity="0.04" stroke-width="1.5">
+    <line x1="246" y1="100" x2="246" y2="924"/>
+    <line x1="360" y1="100" x2="360" y2="924"/>
+    <line x1="512" y1="100" x2="512" y2="924"/>
+    <line x1="664" y1="100" x2="664" y2="924"/>
+    <line x1="778" y1="100" x2="778" y2="924"/>
+    <line x1="100" y1="246" x2="924" y2="246"/>
+    <line x1="100" y1="360" x2="924" y2="360"/>
+    <line x1="100" y1="512" x2="924" y2="512"/>
+    <line x1="100" y1="664" x2="924" y2="664"/>
+    <line x1="100" y1="778" x2="924" y2="778"/>
   </g>
+  <rect x="101" y="101" width="822" height="822" rx="184" stroke="url(#gb-rim)" stroke-width="2"/>
+  <g filter="url(#gb-mark-shadow)">
+    <g fill="url(#gb-metal)">
+      <path d="M 322 246 H 626 V 360 H 246 V 322 A 76 76 0 0 1 322 246 Z"/>
+      <path d="M 664 246 H 702 A 76 76 0 0 1 778 322 V 360 H 664 Z"/>
+      <rect x="246" y="398" width="114" height="228"/>
+      <path d="M 246 664 H 626 V 778 H 322 A 76 76 0 0 1 246 702 Z"/>
+    </g>
+    <path fill="url(#gb-bolt)" d="M 512 474 H 778 V 702 A 76 76 0 0 1 702 778 H 664 V 588 H 436 Z"/>
+  </g>
+  <path d="M 322 247 H 625" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M 665 247 H 702" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M 512 475 H 777" stroke="#C4F6FF" stroke-opacity="0.7" stroke-width="2"/>
 </svg>

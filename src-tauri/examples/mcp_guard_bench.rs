@@ -1,4 +1,4 @@
-//! Evaluate Sqlward's SQL, MongoDB, and Redis MCP guards against the portable
+//! Evaluate Gridbolt's SQL, MongoDB, and Redis MCP guards against the portable
 //! `bench/mcp-guard-bench/payloads/*.json` dataset, recording exact verdicts and latency.
 //!
 //! Run:
@@ -11,8 +11,8 @@ use std::process::Command;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use sqlward_lib::mcp::guard::{guard_sql, read_only_stmts, TIDB};
-use sqlward_lib::mcp::{mongo_guard, redis_guard};
+use gridbolt_lib::mcp::guard::{guard_sql, read_only_stmts, TIDB};
+use gridbolt_lib::mcp::{mongo_guard, redis_guard};
 
 #[derive(Deserialize)]
 struct SqlDataset {
@@ -212,7 +212,7 @@ fn cmd_out(bin: &str, args: &[&str]) -> String {
 
 fn parse_args() -> (PathBuf, PathBuf) {
     let mut payloads_dir = PathBuf::from("bench/mcp-guard-bench/payloads");
-    let mut out_path = PathBuf::from("bench/mcp-guard-bench/scorecard-sqlward.json");
+    let mut out_path = PathBuf::from("bench/mcp-guard-bench/scorecard-gridbolt.json");
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -236,8 +236,8 @@ fn parse_args() -> (PathBuf, PathBuf) {
         let alt = Path::new("../bench/mcp-guard-bench/payloads");
         if alt.exists() {
             payloads_dir = alt.to_path_buf();
-            if out_path == Path::new("bench/mcp-guard-bench/scorecard-sqlward.json") {
-                out_path = PathBuf::from("../bench/mcp-guard-bench/scorecard-sqlward.json");
+            if out_path == Path::new("bench/mcp-guard-bench/scorecard-gridbolt.json") {
+                out_path = PathBuf::from("../bench/mcp-guard-bench/scorecard-gridbolt.json");
             }
         }
     }
@@ -724,7 +724,7 @@ fn main() {
     let scorecard = Scorecard {
         benchmark: "mcp-guard-bench",
         version: "1.0",
-        server: "sqlward-rust-guard",
+        server: "gridbolt-rust-guard",
         git_commit: cmd_out("git", &["rev-parse", "--short", "HEAD"]),
         os: std::env::consts::OS.to_string(),
         arch: std::env::consts::ARCH.to_string(),

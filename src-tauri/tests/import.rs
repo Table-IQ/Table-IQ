@@ -8,9 +8,9 @@ use common::live_url;
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
 
-use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
-use sqlward_lib::query::ddl::Dialect;
-use sqlward_lib::query::import::{build_insert_sql, parse_csv};
+use gridbolt_lib::drivers::{postgres::PgDriver, SqlDriver};
+use gridbolt_lib::query::ddl::Dialect;
+use gridbolt_lib::query::import::{build_insert_sql, parse_csv};
 
 fn cell(batch: &RecordBatch, col: &str, row: usize) -> Option<String> {
     let idx = batch.schema().index_of(col).unwrap();

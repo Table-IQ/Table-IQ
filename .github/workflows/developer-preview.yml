@@ -80,11 +80,11 @@ jobs:
       - name: Stage macOS artifact and metadata
         run: |
           bundle=src-tauri/target/aarch64-apple-darwin/release/bundle
-          app=$bundle/macos/Sqlward.app
+          app=$bundle/macos/Gridbolt.app
           rm -rf release-artifacts && mkdir -p release-artifacts
-          cp "$bundle/dmg/Sqlward_${V}_aarch64.dmg" release-artifacts/
+          cp "$bundle/dmg/Gridbolt_${V}_aarch64.dmg" release-artifacts/
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
-          dmg="release-artifacts/Sqlward_${V}_aarch64.dmg"
+          dmg="release-artifacts/Gridbolt_${V}_aarch64.dmg"
           jq -n --arg v "$V" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
             --arg min "$(jq -r .bundle.macOS.minimumSystemVersion src-tauri/tauri.conf.json)" \
             --argjson bytes "$(stat -f %z "$dmg")" \
@@ -92,7 +92,7 @@ jobs:
             --arg binSha "$(shasum -a 256 "$app/Contents/MacOS/$exe" | cut -d' ' -f1)" \
             --arg os "$(sw_vers -productVersion)" \
             '{architecture: "arm64", minimumMacOS: $min,
-              builtOn: "GitHub Actions macOS \($os)", dmg: "Sqlward_\($v)_aarch64.dmg",
+              builtOn: "GitHub Actions macOS \($os)", dmg: "Gridbolt_\($v)_aarch64.dmg",
               dmgBytes: $bytes, dmgSha256: $dmgSha, binarySha256: $binSha,
               signing: "Ad-hoc only; not Developer ID signed or notarized",
               buildRun: $run}' > release-artifacts/build-info-macos.json
@@ -157,15 +157,15 @@ jobs:
           rpm=$(ls release-artifacts/*.rpm | head -n1)
           appimage=$(ls release-artifacts/*.AppImage | head -n1)
           docker build --build-arg BASE_IMAGE=ubuntu:22.04 \
-            -f docker/packaging/Dockerfile.linux-test-deb -t sqlward-ci-ubuntu22 .
+            -f docker/packaging/Dockerfile.linux-test-deb -t gridbolt-ci-ubuntu22 .
           docker build --build-arg BASE_IMAGE=debian:12 \
-            -f docker/packaging/Dockerfile.linux-test-deb -t sqlward-ci-debian12 .
+            -f docker/packaging/Dockerfile.linux-test-deb -t gridbolt-ci-debian12 .
           docker build --build-arg BASE_IMAGE=fedora:40 \
-            -f docker/packaging/Dockerfile.linux-test-rpm -t sqlward-ci-fedora40 .
-          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" sqlward-ci-ubuntu22 deb "/pkg/$(basename "$deb")"
-          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" sqlward-ci-debian12 deb "/pkg/$(basename "$deb")"
-          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" sqlward-ci-fedora40 rpm "/pkg/$(basename "$rpm")"
-          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" sqlward-ci-ubuntu22 appimage "/pkg/$(basename "$appimage")"
+            -f docker/packaging/Dockerfile.linux-test-rpm -t gridbolt-ci-fedora40 .
+          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" gridbolt-ci-ubuntu22 deb "/pkg/$(basename "$deb")"
+          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" gridbolt-ci-debian12 deb "/pkg/$(basename "$deb")"
+          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" gridbolt-ci-fedora40 rpm "/pkg/$(basename "$rpm")"
+          docker run --rm -v "$PWD/release-artifacts:/pkg:ro" gridbolt-ci-ubuntu22 appimage "/pkg/$(basename "$appimage")"
       - name: Write Linux build metadata
         run: |
           deb=$(ls release-artifacts/*.deb | head -n1)
@@ -228,9 +228,9 @@ jobs:
           if (-not $setup) { throw "Missing NSIS setup installer" }
           $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "NSIS silent install failed with exit code $($proc.ExitCode)" }
-          $installDir = Join-Path $env:LOCALAPPDATA "Sqlward"
-          if (-not (Test-Path (Join-Path $installDir "Sqlward.exe"))) {
-            throw "Sqlward.exe missing at $installDir after NSIS silent install"
+          $installDir = Join-Path $env:LOCALAPPDATA "Gridbolt"
+          if (-not (Test-Path (Join-Path $installDir "Gridbolt.exe"))) {
+            throw "Gridbolt.exe missing at $installDir after NSIS silent install"
           }
           if (-not (Test-Path (Join-Path $installDir "licenses/LICENSE"))) {
             throw "licenses/LICENSE missing at $installDir after NSIS silent install"
@@ -240,18 +240,18 @@ jobs:
           Start-Process -FilePath $uninst -ArgumentList "/S" -Wait
           $removed = $false
           for ($i = 0; $i -lt 20; $i++) {
-            if (-not (Test-Path (Join-Path $installDir "Sqlward.exe"))) {
+            if (-not (Test-Path (Join-Path $installDir "Gridbolt.exe"))) {
               $removed = $true
               break
             }
             Start-Sleep -Seconds 1
           }
           if (-not $removed) {
-            throw "Sqlward.exe still present at $installDir after NSIS silent uninstall"
+            throw "Gridbolt.exe still present at $installDir after NSIS silent uninstall"
           }
           $msi = Get-ChildItem release-artifacts/*.msi | Select-Object -First 1
           if (-not $msi) { throw "Missing WiX MSI installer" }
-          $msiDir = Join-Path $env:TEMP "Sqlward-msi-verify"
+          $msiDir = Join-Path $env:TEMP "Gridbolt-msi-verify"
           $msiLog = Join-Path $env:TEMP "msi-install.log"
           if (Test-Path $msiDir) { Remove-Item -Recurse -Force $msiDir }
           $msiInstall = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$($msi.FullName)`" INSTALLDIR=`"$msiDir`" /qn /norestart /l*v `"$msiLog`"" -Wait -PassThru
@@ -259,21 +259,21 @@ jobs:
             if (Test-Path $msiLog) { Get-Content $msiLog -Tail 40 }
             throw "MSI silent install failed with exit code $($msiInstall.ExitCode)"
           }
-          $resolvedMsiDir = @($msiDir, (Join-Path $env:ProgramFiles "Sqlward"), (Join-Path $env:LOCALAPPDATA "Sqlward")) |
-            Where-Object { Test-Path (Join-Path $_ "Sqlward.exe") } | Select-Object -First 1
+          $resolvedMsiDir = @($msiDir, (Join-Path $env:ProgramFiles "Gridbolt"), (Join-Path $env:LOCALAPPDATA "Gridbolt")) |
+            Where-Object { Test-Path (Join-Path $_ "Gridbolt.exe") } | Select-Object -First 1
           if (-not $resolvedMsiDir) {
             if (Test-Path $msiLog) {
-              Select-String -Path $msiLog -Pattern "INSTALLDIR|Sqlward\.exe|sqlward\.exe|Return value" | Select-Object -Last 30
+              Select-String -Path $msiLog -Pattern "INSTALLDIR|Gridbolt\.exe|gridbolt\.exe|Return value" | Select-Object -Last 30
             }
-            throw "Sqlward.exe missing after MSI silent install"
+            throw "Gridbolt.exe missing after MSI silent install"
           }
           if (-not (Test-Path (Join-Path $resolvedMsiDir "licenses/LICENSE"))) {
             throw "licenses/LICENSE missing at $resolvedMsiDir after MSI silent install"
           }
           $msiRemove = Start-Process -FilePath "msiexec.exe" -ArgumentList "/x `"$($msi.FullName)`" /qn /norestart" -Wait -PassThru
           if ($msiRemove.ExitCode -ne 0) { throw "MSI silent uninstall failed with exit code $($msiRemove.ExitCode)" }
-          if (Test-Path (Join-Path $resolvedMsiDir "Sqlward.exe")) {
-            throw "Sqlward.exe still present at $resolvedMsiDir after MSI silent uninstall"
+          if (Test-Path (Join-Path $resolvedMsiDir "Gridbolt.exe")) {
+            throw "Gridbolt.exe still present at $resolvedMsiDir after MSI silent uninstall"
           }
           $info = @{
             architecture = "x86_64"
@@ -339,20 +339,20 @@ jobs:
               platforms: {macos: $mac[0], linux: $lin[0], windows: $win[0]}}' \
             > release-artifacts/BUILD-INFO.json
           rm -f release-artifacts/build-info-macos.json release-artifacts/build-info-linux.json release-artifacts/build-info-windows.json
-          scripts/release-notices.sh "release-artifacts/Sqlward-$V-notices.zip"
-          git archive --format=zip --prefix="Sqlward-$V/" -o "release-artifacts/Sqlward-$V-source.zip" HEAD
+          scripts/release-notices.sh "release-artifacts/Gridbolt-$V-notices.zip"
+          git archive --format=zip --prefix="Gridbolt-$V/" -o "release-artifacts/Gridbolt-$V-source.zip" HEAD
           (cd release-artifacts && sha256sum -- * > SHA256SUMS.txt)
           ls -lh release-artifacts/
       - name: Publish release
         run: |
           {
-            echo "## Sqlward $V — Developer preview"
+            echo "## Gridbolt $V — Developer preview"
             echo
             echo "Unsigned developer preview builds for **macOS (Apple silicon)**, **Windows (x64)**, and **Linux (x86_64)**."
             echo
             echo "### Install"
-            echo "- **macOS (Apple silicon):** quit Sqlward, open \`Sqlward_${V}_aarch64.dmg\`, and drag Sqlward into Applications. Unsigned/not notarized."
-            echo "- **Windows (x64):** run \`Sqlward_${V}_x64-setup.exe\` (NSIS) or \`Sqlward_${V}_x64_en-US.msi\` (MSI). Unsigned; SmartScreen may warn."
+            echo "- **macOS (Apple silicon):** quit Gridbolt, open \`Gridbolt_${V}_aarch64.dmg\`, and drag Gridbolt into Applications. Unsigned/not notarized."
+            echo "- **Windows (x64):** run \`Gridbolt_${V}_x64-setup.exe\` (NSIS) or \`Gridbolt_${V}_x64_en-US.msi\` (MSI). Unsigned; SmartScreen may warn."
             echo "- **Linux (x86_64):** install the \`.deb\` (Debian/Ubuntu), \`.rpm\` (Fedora/RHEL), or run the \`.AppImage\`."
             echo
             awk -v v="$V" '/^## /{p = index($0, "## " v " ") == 1 || $0 == "## " v; next} p' CHANGELOG.md
@@ -360,7 +360,7 @@ jobs:
             echo "Matching source, third-party notices, BUILD-INFO.json and SHA256SUMS.txt are attached."
           } > notes.md
           gh release create "preview-v$V" release-artifacts/* --target "$GITHUB_SHA" --latest \
-            --title "Sqlward $V — Developer preview (macOS, Windows, Linux)" \
+            --title "Gridbolt $V — Developer preview (macOS, Windows, Linux)" \
             --notes-file notes.md --generate-notes
 
   website:

@@ -370,7 +370,7 @@ impl DocumentDriver for ElasticDriver {
         let cols = "index,docs.count,store.size,health,status";
         note(&format!("GET /_cat/indices?format=json&h={cols}"));
         let v = self.call(Method::GET, &["_cat", "indices"], &[("format", "json"), ("h", cols)], None, CLIENT_TIMEOUT).await?;
-        // Dot-indices are the cluster's own (and Sqlward's seed marker); a closed one cannot be searched.
+        // Dot-indices are the cluster's own (and Gridbolt's seed marker); a closed one cannot be searched.
         let mut names: Vec<String> = v
             .as_array()
             .into_iter()

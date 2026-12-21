@@ -1,4 +1,4 @@
-//! Driver layer for Sqlward.
+//! Driver layer for Gridbolt.
 //!
 //! Split by data model (plan spec #1): SQL engines (Postgres, MySQL/MariaDB, SQLite,
 //! SQL Server, DuckDB) stream Arrow via [`SqlDriver`], the document store (MongoDB) returns

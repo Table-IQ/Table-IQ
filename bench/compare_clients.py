@@ -30,13 +30,13 @@ SWIFT_HELPER = HERE / "measure_window.swift"
 
 CANDIDATES = [
     {
-        "client": "Sqlward",
-        "repo": "sqlward/sqlward",
+        "client": "Gridbolt",
+        "repo": "gridbolt/gridbolt",
         "stack": "Rust / Tauri v2",
         "stars": None,
         "paths": [
-            str(REPO_ROOT / "src-tauri" / "target" / "release" / "bundle" / "macos" / "Sqlward.app"),
-            "/Applications/Sqlward.app",
+            str(REPO_ROOT / "src-tauri" / "target" / "release" / "bundle" / "macos" / "Gridbolt.app"),
+            "/Applications/Gridbolt.app",
             "/Applications/TableIQ.app",
         ],
     },
@@ -286,7 +286,7 @@ def main() -> int:
     ram_bytes = int(cmd_out(["sysctl", "-n", "hw.memsize"])) if platform.system() == "Darwin" else 0
 
     clients: list[dict[str, Any]] = []
-    tmpdir = Path(tempfile.mkdtemp(prefix="sqlward-bench-")) if do_launch else None
+    tmpdir = Path(tempfile.mkdtemp(prefix="gridbolt-bench-")) if do_launch else None
     try:
         helper = compile_window_helper(tmpdir) if do_launch and tmpdir else None
         for spec in CANDIDATES:
@@ -381,7 +381,7 @@ def main() -> int:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
     payload = {
-        "benchmark": "sqlward-client-comparison",
+        "benchmark": "gridbolt-client-comparison",
         "mode": "footprint+launch" if do_launch else "footprint-only",
         "trials_per_app": args.trials if do_launch else 0,
         "settle_seconds": args.settle if do_launch else 0,

@@ -19,14 +19,14 @@ const ALLOWED_ORIGINS: [&str; 2] = ["http://localhost:1420", "http://127.0.0.1:1
 type Reply = (&'static str, &'static str, Vec<u8>);
 
 fn main() {
-    sqlward_lib::applog::init();
+    gridbolt_lib::applog::init();
     let mut ctx = mock_context(noop_assets());
     // Onboarding uses app_config_dir() = config_dir().join(identifier). An absolute identifier
     // replaces that path, so onboarding also lands in app_dir() and honours TIQ_CONFIG_DIR.
-    ctx.config_mut().identifier = sqlward_lib::appdir::app_dir().to_string_lossy().into_owned();
+    ctx.config_mut().identifier = gridbolt_lib::appdir::app_dir().to_string_lossy().into_owned();
     let app = mock_builder()
-        .manage(sqlward_lib::ipc::connect::ConnState::new())
-        .invoke_handler(sqlward_lib::invoke_handler())
+        .manage(gridbolt_lib::ipc::connect::ConnState::new())
+        .invoke_handler(gridbolt_lib::invoke_handler())
         .build(ctx)
         .expect("build mock app");
     let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())

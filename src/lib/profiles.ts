@@ -80,7 +80,7 @@ export function catalogUnavailable(feature: string, engine: string, profile?: st
 
 /** Why a closed product is not shared. Mirrored in `profiles.rs` (`AGENT_NOTE`). */
 export const AGENT_NOTE =
-  "Sqlward's agent guard has been reviewed for PostgreSQL, MySQL, MariaDB, CockroachDB and TiDB only.";
+  "Gridbolt's agent guard has been reviewed for PostgreSQL, MySQL, MariaDB, CockroachDB and TiDB only.";
 
 /** The generation that opened MongoDB to agents (`MONGODB_AGENT_SINCE` in `profiles.rs`). MongoDB has no
  *  profile to carry an `agentSince`; an entry older than this is not served for a `mongodb` connection. */
@@ -94,7 +94,7 @@ export const REDIS_AGENT_SINCE = 3;
  *  (`agent_rev` in `profiles.rs`). */
 export const AGENT_REV = Math.max(MONGODB_AGENT_SINCE, REDIS_AGENT_SINCE, ...Object.values(PROFILES).map((p) => p.agentSince ?? 0));
 
-/** The engines Sqlward only reads (no write path at all): nothing that creates, imports, alters or edits is offered for them. */
+/** The engines Gridbolt only reads (no write path at all): nothing that creates, imports, alters or edits is offered for them. */
 const READ_ONLY_ENGINES = new Set(["clickhouse", "libsql", "elasticsearch", "rqlite", "meilisearch", "qdrant", "chroma", "weaviate", "influxdb"]);
 export const isReadOnlyEngine = (engine: string): boolean => READ_ONLY_ENGINES.has(engine);
 

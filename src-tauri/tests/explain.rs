@@ -3,7 +3,7 @@
 mod common;
 use common::live_url;
 
-use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
+use gridbolt_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 #[tokio::test]
 async fn explain_returns_a_plan_tree() {

@@ -223,13 +223,13 @@ for path in [home, *sorted((dist / "guides").glob("*.html")), dist / "license.ht
     headers.extend(["/" + target.relative_to(dist).as_posix(), "  Content-Type: text/markdown; charset=utf-8", "  X-Robots-Tag: noindex, follow", f'  Link: <{url}>; rel="canonical"', ""])
 
 availability = text(re.search(r'id="download".*?<p[^>]*>(.*?)</p>', home.read_text(), re.S)[1])
-llms = f"# Sqlward\n\n> {faq[0]['acceptedAnswer']['text']}\n\n## Availability\n\n{availability}\n\n## Documentation\n\n"
+llms = f"# Gridbolt\n\n> {faq[0]['acceptedAnswer']['text']}\n\n## Availability\n\n{availability}\n\n## Documentation\n\n"
 llms += "".join(f"- [{title}]({SITE}/{path.relative_to(dist).as_posix()}): Markdown of the public page\n" for title, path, _ in exports)
 llms += f"- [Complete reference]({SITE}/llms-full.txt): all public page content in one file\n"
 llms += f"- [Engine support]({SITE}/#engine-list): supported engines and Beta labels\n"
 llms += "\n## Permissions and privacy\n\n" + next(item["acceptedAnswer"]["text"] for item in faq if item["name"] == "Does my data leave my machine?") + "\n"
 save(dist / "llms.txt", llms)
-save(dist / "llms-full.txt", "# Sqlward public reference\n\n" + "\n\n---\n\n".join(markdown for _, _, markdown in exports))
+save(dist / "llms-full.txt", "# Gridbolt public reference\n\n" + "\n\n---\n\n".join(markdown for _, _, markdown in exports))
 for name in ("llms.txt", "llms-full.txt", "indexnow-key.txt"):
     headers.extend(["/" + name, "  Content-Type: text/plain; charset=utf-8", "  X-Robots-Tag: noindex, follow", ""])
 save(dist / "_headers", "\n".join(headers))

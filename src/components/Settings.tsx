@@ -374,8 +374,8 @@ function BackupSection() {
         Postgres and MySQL backups run <span className="font-mono">pg_dump</span> /{" "}
         <span className="font-mono">mysqldump</span>.{" "}
         {mac
-          ? "Sqlward looks in this folder first, then PATH, Homebrew and Postgres.app."
-          : "Sqlward looks in this folder first, then PATH and standard PostgreSQL/MySQL install folders."}
+          ? "Gridbolt looks in this folder first, then PATH, Homebrew and Postgres.app."
+          : "Gridbolt looks in this folder first, then PATH and standard PostgreSQL/MySQL install folders."}
       </p>
       <Field label="Tools folder">
         <input

@@ -2,7 +2,7 @@
 //! No external infra — uses the committed `plugins/markdown-export.wasm`.
 
 use std::path::Path;
-use sqlward_lib::plugins;
+use gridbolt_lib::plugins;
 
 fn sample_path() -> std::path::PathBuf {
     // tests run with CWD = src-tauri; the wasm lives one level up.

@@ -1,7 +1,7 @@
 {
   "benchmark": "mcp-guard-bench",
   "version": "1.0",
-  "server": "sqlward-rust-guard",
+  "server": "gridbolt-rust-guard",
   "git_commit": "a113d12",
   "os": "macos",
   "arch": "aarch64",

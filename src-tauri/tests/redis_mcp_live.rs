@@ -28,11 +28,11 @@ use std::sync::{Arc, OnceLock};
 
 use redis::aio::MultiplexedConnection;
 use serde_json::{json, Value};
-use sqlward_lib::connections::{ConnConfig, ConnStore};
-use sqlward_lib::drivers::kv_redis::RedisDriver;
-use sqlward_lib::drivers::KvDriver;
-use sqlward_lib::ipc::connect::ConnState;
-use sqlward_lib::mcp::{activity_since, serve, Host, McpConfig, McpConn};
+use gridbolt_lib::connections::{ConnConfig, ConnStore};
+use gridbolt_lib::drivers::kv_redis::RedisDriver;
+use gridbolt_lib::drivers::KvDriver;
+use gridbolt_lib::ipc::connect::ConnState;
+use gridbolt_lib::mcp::{activity_since, serve, Host, McpConfig, McpConn};
 use tokio_util::sync::CancellationToken;
 
 const TOKEN: &str = "live-redis-token";
@@ -275,7 +275,7 @@ async fn the_redis_tools_list_scan_get_and_dbsize() {
     let _one = serial().await;
     let sc = Scratch::new(&url, "f");
     sc.fixture(true).await;
-    let s = start(&url, None, sqlward_lib::profiles::agent_rev(), false, 500).await;
+    let s = start(&url, None, gridbolt_lib::profiles::agent_rev(), false, 500).await;
 
     let v: Value = rpc(&s.url, json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).await.json().await.unwrap();
     let tools = v["result"]["tools"].as_array().unwrap();
@@ -379,7 +379,7 @@ async fn the_redis_tools_list_scan_get_and_dbsize() {
     assert!(n["dbsize"].as_u64().unwrap() >= 9, "{n}");
 
     // The user's row cap wins over a larger ask.
-    let small = start(&url, None, sqlward_lib::profiles::agent_rev(), false, 3).await;
+    let small = start(&url, None, gridbolt_lib::profiles::agent_rev(), false, 3).await;
     let g = ok_json(&call(&small, "redis_get", json!({"connection_id": "redis", "key": sc.k("list"), "count": 1000})).await);
     assert_eq!((g["items"].as_array().unwrap().len(), g["next"].clone()), (3, json!("3")));
     let r = ok_json(&call(&small, "redis_scan", json!({"connection_id": "redis", "pattern": pat})).await);
@@ -440,8 +440,8 @@ async fn allowing_writes_on_a_redis_connection_enables_nothing() {
     let sc = Scratch::new(&url, "w");
     sc.fixture(false).await;
     let (off, on) = (
-        start(&url, None, sqlward_lib::profiles::agent_rev(), false, 500).await,
-        start(&url, None, sqlward_lib::profiles::agent_rev(), true, 500).await,
+        start(&url, None, gridbolt_lib::profiles::agent_rev(), false, 500).await,
+        start(&url, None, gridbolt_lib::profiles::agent_rev(), true, 500).await,
     );
     let mut c = sc.con().await;
     let before = snapshot_prefix(&mut c, &sc.prefix).await;
@@ -486,7 +486,7 @@ async fn result_caps_rows_and_bytes() {
     let _: () = redis::cmd("RPUSH").arg(sc.k("biglist")).arg(vec![blob.as_str(); 10]).query_async(&mut c).await.unwrap();
     // A megabyte of NUL bytes is valid text, and JSON writes each as six characters.
     let _: () = redis::cmd("SET").arg(sc.k("nul")).arg(vec![0u8; 1 << 20]).query_async(&mut c).await.unwrap();
-    let s = start(&url, None, sqlward_lib::profiles::agent_rev(), false, 100).await;
+    let s = start(&url, None, gridbolt_lib::profiles::agent_rev(), false, 100).await;
 
     let r = call(&s, "redis_get", json!({"connection_id": "redis", "key": sc.k("big")})).await;
     let g = ok_json(&r);
@@ -516,7 +516,7 @@ async fn result_caps_rows_and_bytes() {
 async fn a_stale_redis_entry_is_not_served() {
     let Some(url) = live_url("TIQ_REDIS_URL") else { return };
     let _one = serial().await;
-    for rev in [0, sqlward_lib::profiles::MONGODB_AGENT_SINCE] {
+    for rev in [0, gridbolt_lib::profiles::MONGODB_AGENT_SINCE] {
         let s = start(&url, None, rev, false, 500).await;
         for (tool, args) in [
             ("redis_scan", json!({"connection_id": "redis"})),
@@ -525,12 +525,12 @@ async fn a_stale_redis_entry_is_not_served() {
         ] {
             let r = call(&s, tool, args).await;
             assert_eq!(r["isError"], true, "{tool} rev {rev}");
-            assert!(text(&r).contains("shared before Sqlward supported Redis over MCP"), "{r}");
+            assert!(text(&r).contains("shared before Gridbolt supported Redis over MCP"), "{r}");
         }
         let conns = ok_json(&call(&s, "list_connections", json!({})).await);
         assert!(conns.as_array().unwrap().iter().all(|c| c["engine"] != "redis"), "{conns}");
     }
-    let s = start(&url, None, sqlward_lib::profiles::REDIS_AGENT_SINCE, false, 500).await;
+    let s = start(&url, None, gridbolt_lib::profiles::REDIS_AGENT_SINCE, false, 500).await;
     assert!(ok_json(&call(&s, "redis_dbsize", json!({"connection_id": "redis"})).await)["dbsize"].is_u64());
 }
 
@@ -539,7 +539,7 @@ async fn a_stale_redis_entry_is_not_served() {
 async fn a_failed_connect_does_not_leak_where_it_tried() {
     let Some(url) = live_url("TIQ_REDIS_URL") else { return };
     let _one = serial().await;
-    let s = start(&url, None, sqlward_lib::profiles::agent_rev(), false, 500).await;
+    let s = start(&url, None, gridbolt_lib::profiles::agent_rev(), false, 500).await;
     for (tool, args) in [
         ("redis_dbsize", json!({"connection_id": "redis-down"})),
         ("redis_scan", json!({"connection_id": "redis-down"})),
@@ -572,7 +572,7 @@ async fn a_share_through_an_acl_user_sees_only_its_keys_and_noperm_is_clean() {
     let before_secret = snapshot_prefix(&mut adm, &secret.prefix).await;
     let before_mine = snapshot_prefix(&mut adm, &mine.prefix).await;
 
-    let s = start(&url, Some(&acl), sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&url, Some(&acl), gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let id = "redis-acl";
     let pat = format!("{}*", mine.prefix);
     let r = ok_json(&call(&s, "redis_scan", json!({"connection_id": id, "pattern": pat})).await);
@@ -624,7 +624,7 @@ async fn the_attack_tables_are_refused_and_the_server_is_unchanged() {
     let sc = Scratch::new(&url, "atk");
     sc.fixture(false).await;
     let mut c = raw(&url).await; // every connection is open before the counters are read
-    let s = start(&url, None, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&url, None, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let (list, stream, string) = (sc.k("list"), sc.k("stream"), sc.k("str"));
     // A canary no tool may reach.
     let canary = format!("tiq_canary_{}", nanos());
@@ -852,7 +852,7 @@ async fn positive_control_the_oracle_sees_a_write_and_an_injection_runs_when_not
 
     // The guard stops the same text before it gets anywhere.
     let pwned2 = format!("tiq_pwned_ctl2_{}", nanos());
-    let s = start(&url, None, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&url, None, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let before = stats(&mut c).await;
     let r = call(&s, "redis_get", json!({"connection_id": "redis", "key": format!("x\r\nSET {pwned2} 1\r\n")})).await;
     guard_says(&r, "injection through the tool", "key");
@@ -861,7 +861,7 @@ async fn positive_control_the_oracle_sees_a_write_and_an_injection_runs_when_not
     // And the driver — no guard in front — sends keys and globs as bulk strings: data, never a command.
     let pwned3 = format!("tiq_pwned_ctl3_{}", nanos());
     let evil = format!("x\r\nSET {pwned3} 1\r\n");
-    let r = sqlward_lib::drivers::KvDriver::read(&drv, &evil, &Default::default()).await.unwrap();
+    let r = gridbolt_lib::drivers::KvDriver::read(&drv, &evil, &Default::default()).await.unwrap();
     assert_eq!((r.kind.as_str(), r.ttl), ("none", -2));
     drv.scan_page(&evil, "0", 10).await.unwrap();
     drv.dbsize().await.unwrap();

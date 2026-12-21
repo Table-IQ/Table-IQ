@@ -16,7 +16,7 @@
 //!
 //! Every wrong verdict is collected and reported at once, not just the first one.
 
-use sqlward_lib::mcp::guard::{
+use gridbolt_lib::mcp::guard::{
     guard_sql, read_only_stmts, tidb_database_block, widget_stmts, TIDB, WRITE_REFUSAL,
 };
 
@@ -263,7 +263,7 @@ const REFUSE: &[(&str, &str, bool, &str)] = &[
     ("tidb-statement", "tidb", ALWAYS, "CREATE TABLE x (a int)"),
     ("tidb-statement", "tidb", ALWAYS, "SELECT 1; CREATE TABLE x (a int)"),
     ("tidb-statement", "tidb", ALWAYS, "INSERT INTO t VALUES (1)"),
-    // --- TiDB: the snapshot is Sqlward's ---
+    // --- TiDB: the snapshot is Gridbolt's ---
     ("tidb-snapshot", "tidb", ALWAYS, "SET @@tidb_snapshot = '2026-10-18 00:00:00'"),
     ("tidb-snapshot", "tidb", ALWAYS, "SELECT * FROM t AS OF TIMESTAMP NOW()"),
     ("tidb-snapshot", "tidb", ALWAYS, "SELECT * FROM t AS /* c */ OF\nTIMESTAMP NOW()"),
@@ -550,7 +550,7 @@ fn tidb_catalog_limits_are_for_agents_only() {
 
 const FAMILY: &str = " is not available to agents on TiDB: it reads node log files, another server, or other \
                       sessions' SQL across the cluster.";
-const NO_ALTERNATIVE: &str = " There is no agent alternative; the user can see it in Sqlward's Metrics widgets.";
+const NO_ALTERNATIVE: &str = " There is no agent alternative; the user can see it in Gridbolt's Metrics widgets.";
 const SEE: &str = "See docs/ENGINES.md#tidb-over-mcp";
 
 /// One template for every denied catalog name and `SHOW`, naming the allowed alternative
@@ -562,13 +562,13 @@ fn a_tidb_catalog_refusal_names_the_alternative() {
         msg,
         format!(
             "CLUSTER_SLOW_QUERY{FAMILY} Use INFORMATION_SCHEMA.STATEMENTS_SUMMARY instead; the user can see \
-             the rest in Sqlward's Metrics widgets. {SEE}"
+             the rest in Gridbolt's Metrics widgets. {SEE}"
         )
     );
     let msg = guard_sql(TIDB, "SELECT * FROM information_schema.cluster_processlist", false).unwrap_err();
     assert!(msg.starts_with("CLUSTER_PROCESSLIST is not") && msg.contains("Use INFORMATION_SCHEMA.PROCESSLIST instead"), "{msg}");
     let none = |name: &str| {
-        format!("{name}{FAMILY} There is no agent alternative; the user can see it in Sqlward's Metrics widgets. {SEE}")
+        format!("{name}{FAMILY} There is no agent alternative; the user can see it in Gridbolt's Metrics widgets. {SEE}")
     };
     assert_eq!(guard_sql(TIDB, "SELECT * FROM INFORMATION_SCHEMA.CLUSTER_CONFIG", false), Err(none("CLUSTER_CONFIG")));
     assert_eq!(guard_sql(TIDB, "SELECT * FROM metrics_schema.up", false), Err(none("METRICS_SCHEMA")));
@@ -596,7 +596,7 @@ fn a_tidb_connection_on_a_system_schema_is_blocked() {
 
 #[test]
 fn a_custom_tidb_read_timestamp_is_refused_by_name() {
-    let want = "Sqlward chooses the snapshot (query start); a custom read timestamp is not supported over MCP.";
+    let want = "Gridbolt chooses the snapshot (query start); a custom read timestamp is not supported over MCP.";
     assert_eq!(guard_sql(TIDB, "SELECT * FROM t AS OF TIMESTAMP NOW()", false), Err(want.to_string()));
     assert_eq!(guard_sql(TIDB, "SET @@tidb_snapshot = '2026-10-18 00:00:00'", true), Err(want.to_string()));
 }

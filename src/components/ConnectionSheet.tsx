@@ -415,7 +415,7 @@ export function ConnectionSheet(p: ConnectionSheetProps) {
             )}
             {mode === "edit" && (
               <div id={`${uid}detect`} className="mt-1 text-[11px] text-muted">
-                Sqlward checks the server on connect and fills this in if the server identifies itself.
+                Gridbolt checks the server on connect and fills this in if the server identifies itself.
               </div>
             )}
           </>

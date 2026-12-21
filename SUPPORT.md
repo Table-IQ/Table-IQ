@@ -1,11 +1,11 @@
 # Support and sustainability
 
-Sqlward is free and open source under the **MIT License**, created and maintained by [Rudresh Narwal](https://github.com/RudreshNarwal). Every database engine, the local MCP firewall, adversarial guard, BYOK/Ollama AI, staged edits, SSH tunnels, and unlimited tabs/connections are free forever.
+Gridbolt is free and open source under the **MIT License**, created and maintained by [Rudresh Narwal](https://github.com/RudreshNarwal). Every database engine, the local MCP firewall, adversarial guard, BYOK/Ollama AI, staged edits, SSH tunnels, and unlimited tabs/connections are free forever.
 
 ## Get help
 
-- **Bug reports & feature requests**: [GitHub Issues](https://github.com/sqlward/sqlward/issues) (include versions and a synthetic reproduction).
-- **Q&A, workflows & ideas**: [GitHub Discussions](https://github.com/sqlward/sqlward/discussions)
+- **Bug reports & feature requests**: [GitHub Issues](https://github.com/gridbolt/gridbolt/issues) (include versions and a synthetic reproduction).
+- **Q&A, workflows & ideas**: [GitHub Discussions](https://github.com/gridbolt/gridbolt/discussions)
 - **Security vulnerabilities**: [SECURITY.md](SECURITY.md)
 
 ## Sponsorship & future team tier

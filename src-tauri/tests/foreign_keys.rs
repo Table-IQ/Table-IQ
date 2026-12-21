@@ -4,7 +4,7 @@ mod common;
 use common::live_url;
 
 use sqlx::postgres::PgPoolOptions;
-use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
+use gridbolt_lib::drivers::{postgres::PgDriver, SqlDriver};
 
 #[tokio::test]
 async fn foreign_keys_are_discovered() {
@@ -125,7 +125,7 @@ async fn mysql_composite_foreign_key_is_ordered() {
     .await
     .unwrap();
 
-    let drv = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
+    let drv = gridbolt_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
     let fks = drv.foreign_keys().await.unwrap();
     let rows: Vec<_> = fks.iter().filter(|f| f.from_table == "fk_comp_child").collect();
     assert_eq!(rows.len(), 2, "{rows:#?}");
@@ -179,7 +179,7 @@ async fn sqlite_implicit_reference_resolves_to_the_parent_pk() {
         .unwrap();
 
     let drv =
-        sqlward_lib::drivers::sqlite::SqliteDriver::connect(path.to_str().unwrap()).await.unwrap();
+        gridbolt_lib::drivers::sqlite::SqliteDriver::connect(path.to_str().unwrap()).await.unwrap();
     let fks = drv.foreign_keys().await.unwrap();
 
     let implicit = fks

@@ -5,10 +5,10 @@
 <rect x="28" y="78" width="292" height="282" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
 <text x="44" y="105" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Time to First Window (ms)</text>
 <text x="44" y="122" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10">Warm cache, &gt;=700x450 (cap 2,000 ms)</text>
-<text x="44" y="148" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<text x="44" y="148" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Gridbolt</text>
 <rect x="44" y="153" width="178" height="12" rx="3" fill="#0F1115"/>
-<rect x="44" y="153" width="27.7" height="12" rx="3" fill="#3DBFB0"/>
-<text x="230" y="163" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">311 ms</text>
+<rect x="44" y="153" width="27.7" height="12" rx="3" fill="#2FD4F5"/>
+<text x="230" y="163" fill="#2FD4F5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">311 ms</text>
 <text x="44" y="183" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
 <rect x="44" y="188" width="178" height="12" rx="3" fill="#0F1115"/>
 <rect x="44" y="188" width="29.9" height="12" rx="3" fill="#4E5869"/>
@@ -37,10 +37,10 @@
 <rect x="350" y="153" width="178" height="12" rx="3" fill="#0F1115"/>
 <rect x="350" y="153" width="25.4" height="12" rx="3" fill="#4E5869"/>
 <text x="536" y="163" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">169 MB</text>
-<text x="350" y="183" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<text x="350" y="183" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Gridbolt</text>
 <rect x="350" y="188" width="178" height="12" rx="3" fill="#0F1115"/>
-<rect x="350" y="188" width="37.3" height="12" rx="3" fill="#3DBFB0"/>
-<text x="536" y="198" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">248 MB</text>
+<rect x="350" y="188" width="37.3" height="12" rx="3" fill="#2FD4F5"/>
+<text x="536" y="198" fill="#2FD4F5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">248 MB</text>
 <text x="350" y="218" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
 <rect x="350" y="223" width="178" height="12" rx="3" fill="#0F1115"/>
 <rect x="350" y="223" width="41.0" height="12" rx="3" fill="#4E5869"/>
@@ -60,10 +60,10 @@
 <rect x="640" y="78" width="292" height="282" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
 <text x="656" y="105" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Installed .app Size (MB)</text>
 <text x="656" y="122" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10">du -sk on app bundle</text>
-<text x="656" y="148" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Sqlward</text>
+<text x="656" y="148" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Gridbolt</text>
 <rect x="656" y="153" width="178" height="12" rx="3" fill="#0F1115"/>
-<rect x="656" y="153" width="10.5" height="12" rx="3" fill="#3DBFB0"/>
-<text x="842" y="163" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">73.4 MB</text>
+<rect x="656" y="153" width="10.5" height="12" rx="3" fill="#2FD4F5"/>
+<text x="842" y="163" fill="#2FD4F5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">73.4 MB</text>
 <text x="656" y="183" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400">Tabularis</text>
 <rect x="656" y="188" width="178" height="12" rx="3" fill="#0F1115"/>
 <rect x="656" y="188" width="10.6" height="12" rx="3" fill="#4E5869"/>
@@ -84,6 +84,6 @@
 <rect x="656" y="328" width="178" height="12" rx="3" fill="#0F1115"/>
 <rect x="656" y="328" width="178.0" height="12" rx="3" fill="#4E5869"/>
 <text x="842" y="338" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">1,242.1 MB</text>
-<text x="32" y="384" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10">Sqlward v0.8.18 is unsigned arm64-only; TablePlus v27.3.2 is Universal signed (native AppKit leads idle RAM at 169 MB).</text>
+<text x="32" y="384" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10">Gridbolt v0.8.18 is unsigned arm64-only; TablePlus v27.3.2 is Universal signed (native AppKit leads idle RAM at 169 MB).</text>
 <text x="32" y="401" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10">*DBeaver: 2/5 runs &gt;=700x450 (3 timed out at 45s); DbGate: 4/5 runs (1 timeout at 30s). Tauri times NSWindow shell, not JS TTI. results-clients.json</text>
 </svg>
