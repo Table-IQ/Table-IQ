@@ -19,8 +19,12 @@ cargo run --release --locked --manifest-path src-tauri/Cargo.toml --example sqlw
   --trials "$TRIALS" \
   --out bench/results-local.json
 
-echo "==> 4/4 Measuring installed macOS app footprints and rendering SVG charts..."
-python3 bench/compare_clients.py --footprint-only --out bench/results-clients.json
+echo "==> 4/4 Rendering SVG charts (keeping existing launch benchmarks unless REFRESH_CLIENTS=1)..."
+if [ ! -f bench/results-clients.json ] || [ "${REFRESH_CLIENTS:-0}" = "1" ]; then
+  python3 bench/compare_clients.py --footprint-only --out bench/results-clients.json
+else
+  echo "    Keeping existing bench/results-clients.json (set REFRESH_CLIENTS=1 to overwrite with footprint-only)"
+fi
 python3 bench/render_charts.py
 
 echo "Done."

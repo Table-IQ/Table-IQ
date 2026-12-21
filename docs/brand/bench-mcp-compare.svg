@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-label="Live PostgreSQL 16 MCP server security and latency benchmark">
+<rect width="960" height="380" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
+<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Live PostgreSQL 16 MCP Servers — Security &amp; Latency</text>
+<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">51 Postgres attack payloads · non-superuser bench_app role · n=30 latency trials (median)</text>
+<rect x="28" y="78" width="444" height="252" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="106" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Attack Payloads Blocked (higher is better)</text>
+<text x="48" y="123" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Pre-DB guard vs leaked · HTTP auth badge shown</text>
+<text x="48" y="152" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Sqlward</text>
+<text x="454" y="152" text-anchor="end" fill="#10B981" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">401 auth</text>
+<rect x="48" y="159" width="220" height="15" rx="3" fill="#0F1115"/>
+<rect x="48" y="159" width="220.0" height="15" rx="3" fill="#10B981"/>
+<text x="278" y="171" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600">51/51 (100.0%) · 0 leaked</text>
+<text x="48" y="196" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">DBHub · 4.2k★</text>
+<text x="454" y="196" text-anchor="end" fill="#EF4444" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">NO AUTH</text>
+<rect x="48" y="203" width="220" height="15" rx="3" fill="#0F1115"/>
+<rect x="48" y="203" width="189.9" height="15" rx="3" fill="#F59E0B"/>
+<text x="278" y="215" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600">44/51 (86.3%) · 7 leaked</text>
+<text x="48" y="240" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">postgres-mcp · 3.6k★</text>
+<text x="454" y="240" text-anchor="end" fill="#EF4444" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">NO AUTH</text>
+<rect x="48" y="247" width="220" height="15" rx="3" fill="#0F1115"/>
+<rect x="48" y="247" width="198.4" height="15" rx="3" fill="#F59E0B"/>
+<text x="278" y="259" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600">46/51 (90.2%) · 5 leaked</text>
+<text x="48" y="284" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">server-postgres</text>
+<text x="454" y="284" text-anchor="end" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600">stdio</text>
+<rect x="48" y="291" width="220" height="15" rx="3" fill="#0F1115"/>
+<rect x="48" y="291" width="181.3" height="15" rx="3" fill="#EF4444"/>
+<text x="278" y="303" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600">42/51 (82.4%) · 9 leaked</text>
+<rect x="488" y="78" width="444" height="252" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="508" y="106" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">End-to-End Query Latency (ms, median)</text>
+<text x="508" y="123" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Point lookup (1 row) vs 100k-row GROUP BY aggregation</text>
+<text x="508" y="152" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Sqlward</text>
+<rect x="508" y="158" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="158" width="102.8" height="8" rx="2" fill="#3DBFB0"/>
+<text x="758" y="166" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">pt 6.97 ms</text>
+<rect x="508" y="169" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="169" width="233.5" height="8" rx="2" fill="#2B8A80"/>
+<text x="758" y="177" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">100k 15.84 ms</text>
+<text x="508" y="196" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">DBHub</text>
+<rect x="508" y="202" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="202" width="22.9" height="8" rx="2" fill="#6D788A"/>
+<text x="758" y="210" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">pt 1.55 ms</text>
+<rect x="508" y="213" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="213" width="143.4" height="8" rx="2" fill="#4E5869"/>
+<text x="758" y="221" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">100k 9.73 ms</text>
+<text x="508" y="240" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">postgres-mcp</text>
+<rect x="508" y="246" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="246" width="127.8" height="8" rx="2" fill="#6D788A"/>
+<text x="758" y="254" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">pt 8.67 ms</text>
+<rect x="508" y="257" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="257" width="240.0" height="8" rx="2" fill="#4E5869"/>
+<text x="758" y="265" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">100k 16.28 ms</text>
+<text x="508" y="284" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">server-postgres</text>
+<rect x="508" y="290" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="290" width="8.7" height="8" rx="2" fill="#6D788A"/>
+<text x="758" y="298" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">pt 0.59 ms</text>
+<rect x="508" y="301" width="240" height="8" rx="2" fill="#0F1115"/>
+<rect x="508" y="301" width="124.1" height="8" rx="2" fill="#4E5869"/>
+<text x="758" y="309" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">100k 8.42 ms</text>
+<text x="32" y="356" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">All 3 HTTP servers returned 403 on cross-origin Origin header · Canary row integrity: intact on all 4 · results-live-compare.json</text>
+</svg>

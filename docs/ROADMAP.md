@@ -53,11 +53,11 @@ Sqlward is evolving from the `TableIQ v0.8.17` preview codebase into the fastest
 
 ---
 
-## Phase 4 — Proof Artifacts & Benchmarks _(LOCAL HARNESS & SUITE DONE)_
+## Phase 4 — Proof Artifacts & Benchmarks _(DONE — PUBLISH `mcp-guard-bench` AFTER ORG RENAME)_
 
-- [x] Build reproducible local harness (`bench/`, `src-tauri/examples/sqlward_bench.rs`, `bench/compare_clients.py`, `bench/render_charts.py`, `bench/run_local_benchmarks.sh`) measuring 1M-row SQLite & DuckDB keyset vs `OFFSET` → Arrow IPC, 100-col Arrow IPC slicing, and installed macOS `.app` footprints (`TableIQ.app` 73.4 MB vs DBeaver 210.8 MB vs TablePlus 466.5 MB); embed real SVG charts in `docs/BENCHMARKS.md` and `README.md`.
-- [x] Extract 601 SQL/Mongo/Redis adversarial payloads (+ 4 HTTP transport checks) into standalone MIT package [`bench/mcp-guard-bench/`](../bench/mcp-guard-bench/README.md) with Rust evaluator (`mcp_guard_bench`), pure-stdlib Streamable HTTP runner (`run_mcp_http.py`), and verified scorecard (`1,210/1,210` blocked, `0` FN, `0` FP, `1.54 µs` median).
-- [ ] Publish `bench/mcp-guard-bench/` as `sqlward/mcp-guard-bench` and run Wave 1 comparative HTTP scorecards + Wave 2 `--launch-bench` / 20M-row Postgres (`TIQ_PG_URL`) runs against Beekeeper Studio & Tabularis.
+- [x] Head-to-head desktop workbench benchmarks (`bench/compare_clients.py`, `bench/measure_window.swift`, `n=5` cold starts + WebKit XPC RAM delta + `.app` size) across **Sqlward (`v0.8.18`)**, **Tabularis (`v0.37.0`)**, **TablePlus (`v27.3.2`)**, **DbGate (`v7.4.0`)**, **DBeaver (`v26.2.2`)**, and **Beekeeper Studio (`v6.3.5`)**, plus **20M-row Postgres (`big.sql`)**, 1M SQLite, and 1M DuckDB Arrow IPC paging (`sqlward_bench.rs`), with real SVG charts in `docs/BENCHMARKS.md` and `README.md`.
+- [x] Standalone MIT package [`bench/mcp-guard-bench/`](../bench/mcp-guard-bench/README.md) (601 SQL/Mongo/Redis payloads + 4 HTTP checks, `1,210/1,210` blocked, `0` FN/FP, `1.54 µs` median) **plus live 4-server Docker Postgres 16 comparison** (`run_mcp_compare.py`): **Sqlward 51/51 (100%, HTTP `401`)** vs `crystaldba/postgres-mcp` (`46/51`), `bytebase/dbhub` (`44/51`), and archived `server-postgres` (`42/51`).
+- [ ] Push `bench/mcp-guard-bench/` to standalone repo `sqlward/mcp-guard-bench` after GitHub org rename (`Table-IQ` → `sqlward`).
 
 ---
 

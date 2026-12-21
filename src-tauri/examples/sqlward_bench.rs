@@ -84,9 +84,15 @@ struct WideArrowBench {
 struct PostgresBench {
     skipped: bool,
     reason: Option<String>,
+    rows: Option<usize>,
     estimated_rows: Option<i64>,
+    estimate_rows_ms: Option<DistMs>,
     first_page_300_arrow_ipc: Option<DistMs>,
-    keyset_page_arrow_ipc: Option<DistMs>,
+    keyset_page_10m_arrow_ipc: Option<DistMs>,
+    offset_page_1m_arrow_ipc: Option<DistMs>,
+    first_id: Option<String>,
+    keyset_first_id: Option<String>,
+    offset_first_id: Option<String>,
     rss_mb: Option<f64>,
 }
 
@@ -449,37 +455,85 @@ async fn bench_postgres_optional(trials: usize) -> PostgresBench {
         return PostgresBench {
             skipped: true,
             reason: Some("Set TIQ_PG_URL against docker/postgres/big.sql to run".into()),
+            rows: None,
             estimated_rows: None,
+            estimate_rows_ms: None,
             first_page_300_arrow_ipc: None,
-            keyset_page_arrow_ipc: None,
+            keyset_page_10m_arrow_ipc: None,
+            offset_page_1m_arrow_ipc: None,
+            first_id: None,
+            keyset_first_id: None,
+            offset_first_id: None,
             rss_mb: None,
         };
     };
     let drv = PgDriver::connect(&url).await.expect("connect TIQ_PG_URL");
-    let est = drv.estimate_rows("big", "events").await.expect("estimate big.events");
+    let mut est_ms = Vec::with_capacity(trials);
+    let mut est = None;
+    for _ in 0..trials {
+        let t0 = Instant::now();
+        est = drv.estimate_rows("big", "events").await.expect("estimate big.events");
+        est_ms.push(t0.elapsed().as_secs_f64() * 1000.0);
+    }
+
+    // Warmup
+    let _ = drv.open_window_filtered("big", "events", 0, 300, &[], &[], None).await.unwrap();
+
     let mut first_ms = Vec::with_capacity(trials);
     let mut keyset_ms = Vec::with_capacity(trials);
+    let mut fid = String::new();
+    let mut kid = String::new();
     let after = [Some("10000000".to_string())];
     for _ in 0..trials {
         let t0 = Instant::now();
         let b = drv.open_window_filtered("big", "events", 0, 300, &[], &[], None).await.unwrap();
         let _ = encode_ipc(&b).unwrap();
         first_ms.push(t0.elapsed().as_secs_f64() * 1000.0);
+        assert_eq!(b.num_rows(), 300);
+        fid = first_id(&b);
+        assert_eq!(fid, "0", "big.events first row id");
 
         let t1 = Instant::now();
         let kb = drv
-            .open_window_filtered("big", "events", 0, 300, &[], &[], Some(&after))
+            .open_window_filtered("big", "events", 10_000_000, 300, &[], &[], Some(&after))
             .await
             .unwrap();
         let _ = encode_ipc(&kb).unwrap();
         keyset_ms.push(t1.elapsed().as_secs_f64() * 1000.0);
+        assert_eq!(kb.num_rows(), 300);
+        kid = first_id(&kb);
+        assert_eq!(kid, "10000001", "big.events keyset seek row id");
     }
+
+    // OFFSET 1,000,000 (n=5 trials so total runtime stays snappy while contrasting cleanly)
+    let offset_trials = trials.min(5);
+    let mut offset_ms = Vec::with_capacity(offset_trials);
+    let mut oid = String::new();
+    for _ in 0..offset_trials {
+        let t2 = Instant::now();
+        let ob = drv
+            .open_window_filtered("big", "events", 1_000_000, 300, &[], &[], None)
+            .await
+            .unwrap();
+        let _ = encode_ipc(&ob).unwrap();
+        offset_ms.push(t2.elapsed().as_secs_f64() * 1000.0);
+        assert_eq!(ob.num_rows(), 300);
+        oid = first_id(&ob);
+        assert_eq!(oid, "1000000", "big.events offset 1m row id");
+    }
+
     PostgresBench {
         skipped: false,
         reason: None,
+        rows: Some(20_000_000),
         estimated_rows: est,
+        estimate_rows_ms: Some(dist_ms(est_ms)),
         first_page_300_arrow_ipc: Some(dist_ms(first_ms)),
-        keyset_page_arrow_ipc: Some(dist_ms(keyset_ms)),
+        keyset_page_10m_arrow_ipc: Some(dist_ms(keyset_ms)),
+        offset_page_1m_arrow_ipc: Some(dist_ms(offset_ms)),
+        first_id: Some(fid),
+        keyset_first_id: Some(kid),
+        offset_first_id: Some(oid),
         rss_mb: Some(rss_mb()),
     }
 }

@@ -100,18 +100,22 @@ Cursor, Codex, Windsurf, Zed, and Claude Desktop configs: [docs/MCP-FIREWALL.md]
 
 ## Benchmarks & Adversarial Guard Scorecard
 
-Measured locally on **Apple M4 · 16 GB RAM · macOS 27.2.1** (`commit 72ffd8c`, `n = 20` median). Reproduce with `./bench/run_local_benchmarks.sh`; full methodology, raw JSON, and honestly marked pending comparative runs live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
+Measured head-to-head on **Apple M4 · 16 GB RAM · macOS 27.2.1** (`commit 512287e`, disposable Docker PostgreSQL 16). Full tables, honest tradeoffs, methodology, and raw JSON live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
 
-- **73.4 MB installed `.app`** (`TableIQ.app v0.8.17` preview, 27.4 MB DMG) vs **210.8 MB** DBeaver Community (`v26.2.2`) and **466.5 MB** TablePlus (`v27.3.2`) — **2.9×–6.4× smaller**.
-- **Keyset paging on 1M rows → Arrow IPC:** SQLite **0.54 ms** vs 10.38 ms `OFFSET` (**19.2× faster**); DuckDB **0.80 ms** vs 148.73 ms `OFFSET` (**185.9× faster**); 100-column × 300-row Arrow IPC slice in **78.0 µs** (**12,814 windows/s**).
-- **`mcp-guard-bench` v1.0:** **1,210 / 1,210** attack checks blocked across **601 unique payloads** (SQL, MongoDB, Redis), **0 false negatives**, **307 / 307** benign controls allowed (**0 false positives**), **1.54 µs** median guard check latency.
+- **Fastest cold start & smallest `.app` among 6 clients:** **310.9 ms** / **73.4 MB** (`Sqlward.app v0.8.18`) vs Tabularis (`336.5 ms` / `74.2 MB`), TablePlus (`489.4 ms` / `466.5 MB`), DbGate (`541.6 ms` / `784.9 MB`), Beekeeper Studio (`1,394.4 ms` / `1,242.1 MB`), and DBeaver (`3,041.4 ms` / `210.9 MB`). Native TablePlus leads idle RAM (`169.2 MB` vs Sqlward's `248.3 MB` incl. WKWebView XPC).
+- **Only DB MCP server blocking 51/51 live Postgres attacks before the DB:** **Sqlward 51/51 (100%, HTTP `401` auth)** vs `crystaldba/postgres-mcp` (`46/51`, 5 leaked, no HTTP auth), `bytebase/dbhub` (`44/51`, 7 leaked, no HTTP auth), and archived `server-postgres` (`42/51`, 9 leaked). Full 601-payload SQL/Mongo/Redis guard suite: **1,210/1,210 blocked, 0 FN/FP, 1.54 µs median**.
+- **20M-row Postgres (`big.sql`, stats faked to ~1T) → Arrow IPC:** **`0.53 ms`** estimate, **`0.66 ms`** first page, **`0.70 ms`** keyset seek @ row 10M vs `40.63 ms` `OFFSET 1M` (**58.0× faster**). SQLite 1M: `0.56 ms` vs `10.43 ms` (**18.6×**); DuckDB 1M: `0.81 ms` vs `147.81 ms` (**182.5×**).
 
 <p align="center">
-  <img src="docs/brand/bench-performance.svg" alt="Sqlward local benchmarks and macOS installed app footprint chart" width="100%">
+  <img src="docs/brand/bench-clients.svg" alt="Head-to-head desktop database workbench benchmark comparing Sqlward, Tabularis, TablePlus, DbGate, Beekeeper Studio, and DBeaver" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/brand/bench-mcp-guard.svg" alt="Sqlward mcp-guard-bench adversarial scorecard showing 1210/1210 blocked, 0 false negatives, 0 false positives, 1.54 us median latency" width="100%">
+  <img src="docs/brand/bench-mcp-compare.svg" alt="Live PostgreSQL 16 MCP server security and latency comparison across Sqlward, DBHub, postgres-mcp, and server-postgres" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/brand/bench-performance.svg" alt="Sqlward large-scale keyset vs OFFSET Arrow IPC benchmark across 20M-row Postgres, 1M-row SQLite, and 1M-row DuckDB" width="100%">
 </p>
 
 ---

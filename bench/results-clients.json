@@ -1,61 +1,429 @@
 {
   "benchmark": "sqlward-client-comparison",
-  "mode": "footprint-only",
+  "mode": "footprint+launch",
+  "trials_per_app": 5,
+  "settle_seconds": 5.0,
   "host": {
     "os": "macOS 27.2.1",
     "arch": "arm64",
     "cpu": "Apple M4",
     "ram_gb": 16.0,
-    "measured_at_unix": 1797851355
+    "measured_at_unix": 1797878560
   },
   "clients": [
     {
       "client": "Sqlward",
+      "repo": "sqlward/sqlward",
+      "stack": "Rust / Tauri v2",
+      "github_stars": null,
       "installed": true,
-      "bundle_path": "/Applications/TableIQ.app",
-      "bundle_name": "TableIQ.app",
-      "version": "0.8.17",
+      "bundle_path": "/Users/rudy/orca/Table-IQ/src-tauri/target/release/bundle/macos/Sqlward.app",
+      "bundle_name": "Sqlward.app",
+      "version": "0.8.18",
       "size_mb": 73.4,
       "size_mib": 70.0,
-      "note": "Pre-rename TableIQ preview bundle installed on host; same Rust/Tauri v2 codebase"
+      "launch_trials": [
+        {
+          "launched": true,
+          "cold_start_ms": 356.0,
+          "window_w": 1294,
+          "window_h": 804,
+          "app_tree_rss_mb": 114.6,
+          "webkit_delta_rss_mb": 132.7,
+          "total_idle_rss_mb": 247.4,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 334.7,
+          "window_w": 1298,
+          "window_h": 806,
+          "app_tree_rss_mb": 115.0,
+          "webkit_delta_rss_mb": 135.1,
+          "total_idle_rss_mb": 250.1,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 300.9,
+          "window_w": 1296,
+          "window_h": 806,
+          "app_tree_rss_mb": 114.4,
+          "webkit_delta_rss_mb": 133.9,
+          "total_idle_rss_mb": 248.3,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 310.9,
+          "window_w": 1298,
+          "window_h": 806,
+          "app_tree_rss_mb": 114.7,
+          "webkit_delta_rss_mb": 133.3,
+          "total_idle_rss_mb": 247.9,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 307.9,
+          "window_w": 1296,
+          "window_h": 806,
+          "app_tree_rss_mb": 114.5,
+          "webkit_delta_rss_mb": 134.2,
+          "total_idle_rss_mb": 248.6,
+          "process_count": 1
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 5,
+      "median_cold_start_ms": 310.9,
+      "p95_cold_start_ms": 356.0,
+      "median_app_tree_rss_mb": 114.6,
+      "median_webkit_delta_rss_mb": 133.9,
+      "median_total_idle_rss_mb": 248.3,
+      "p95_total_idle_rss_mb": 250.1,
+      "median_idle_tree_rss_mb": 248.3
     },
     {
       "client": "TablePlus",
+      "repo": null,
+      "stack": "Native macOS",
+      "github_stars": null,
       "installed": true,
       "bundle_path": "/Applications/TablePlus.app",
       "bundle_name": "TablePlus.app",
       "version": "27.3.2",
       "size_mb": 466.5,
-      "size_mib": 444.9
+      "size_mib": 444.9,
+      "launch_trials": [
+        {
+          "launched": true,
+          "cold_start_ms": 482.3,
+          "window_w": 1215,
+          "window_h": 877,
+          "app_tree_rss_mb": 152.7,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 152.7,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 470.9,
+          "window_w": 1215,
+          "window_h": 877,
+          "app_tree_rss_mb": 171.7,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 171.7,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 740.0,
+          "window_w": 1215,
+          "window_h": 877,
+          "app_tree_rss_mb": 169.2,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 169.2,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 489.4,
+          "window_w": 1215,
+          "window_h": 877,
+          "app_tree_rss_mb": 169.3,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 169.3,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 521.8,
+          "window_w": 1215,
+          "window_h": 877,
+          "app_tree_rss_mb": 146.8,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 146.8,
+          "process_count": 1
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 5,
+      "median_cold_start_ms": 489.4,
+      "p95_cold_start_ms": 740.0,
+      "median_app_tree_rss_mb": 169.2,
+      "median_webkit_delta_rss_mb": 0.0,
+      "median_total_idle_rss_mb": 169.2,
+      "p95_total_idle_rss_mb": 171.7,
+      "median_idle_tree_rss_mb": 169.2
+    },
+    {
+      "client": "Tabularis",
+      "repo": "TabularisDB/tabularis",
+      "stack": "Rust / Tauri v2",
+      "github_stars": 5819,
+      "installed": true,
+      "bundle_path": "/Applications/Tabularis.app",
+      "bundle_name": "Tabularis.app",
+      "version": "0.37.0",
+      "size_mb": 74.2,
+      "size_mib": 70.7,
+      "launch_trials": [
+        {
+          "launched": true,
+          "cold_start_ms": 309.2,
+          "window_w": 1256,
+          "window_h": 786,
+          "app_tree_rss_mb": 129.3,
+          "webkit_delta_rss_mb": 144.6,
+          "total_idle_rss_mb": 273.9,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 338.9,
+          "window_w": 1256,
+          "window_h": 786,
+          "app_tree_rss_mb": 128.4,
+          "webkit_delta_rss_mb": 145.2,
+          "total_idle_rss_mb": 273.6,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 336.5,
+          "window_w": 1258,
+          "window_h": 786,
+          "app_tree_rss_mb": 127.9,
+          "webkit_delta_rss_mb": 143.2,
+          "total_idle_rss_mb": 271.1,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 323.1,
+          "window_w": 1256,
+          "window_h": 784,
+          "app_tree_rss_mb": 128.7,
+          "webkit_delta_rss_mb": 144.5,
+          "total_idle_rss_mb": 273.2,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 347.3,
+          "window_w": 1258,
+          "window_h": 786,
+          "app_tree_rss_mb": 129.2,
+          "webkit_delta_rss_mb": 142.0,
+          "total_idle_rss_mb": 271.3,
+          "process_count": 1
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 5,
+      "median_cold_start_ms": 336.5,
+      "p95_cold_start_ms": 347.3,
+      "median_app_tree_rss_mb": 128.7,
+      "median_webkit_delta_rss_mb": 144.5,
+      "median_total_idle_rss_mb": 273.2,
+      "p95_total_idle_rss_mb": 273.9,
+      "median_idle_tree_rss_mb": 273.2
     },
     {
       "client": "DBeaver Community",
+      "repo": "dbeaver/dbeaver",
+      "stack": "Java / Eclipse RCP",
+      "github_stars": 52776,
       "installed": true,
       "bundle_path": "/Applications/DBeaver.app",
       "bundle_name": "DBeaver.app",
       "version": "26.2.2",
-      "size_mb": 210.8,
-      "size_mib": 201.1
+      "size_mb": 210.9,
+      "size_mib": 201.1,
+      "launch_trials": [
+        {
+          "launched": false,
+          "reason": "timed out after 45s waiting for onscreen window >=700x450"
+        },
+        {
+          "launched": false,
+          "reason": "timed out after 45s waiting for onscreen window >=700x450"
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 3041.4,
+          "window_w": 1264,
+          "window_h": 818,
+          "app_tree_rss_mb": 465.6,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 465.6,
+          "process_count": 1
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 9191.4,
+          "window_w": 702,
+          "window_h": 563,
+          "app_tree_rss_mb": 465.5,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 465.5,
+          "process_count": 1
+        },
+        {
+          "launched": false,
+          "reason": "timed out after 45s waiting for onscreen window >=700x450"
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 2,
+      "median_cold_start_ms": 3041.4,
+      "p95_cold_start_ms": 9191.4,
+      "median_app_tree_rss_mb": 465.5,
+      "median_webkit_delta_rss_mb": 0.0,
+      "median_total_idle_rss_mb": 465.5,
+      "p95_total_idle_rss_mb": 465.6,
+      "median_idle_tree_rss_mb": 465.5
     },
     {
       "client": "Beekeeper Studio",
-      "installed": false,
-      "bundle_path": null,
-      "bundle_name": null,
-      "version": null,
-      "size_mb": null,
-      "size_mib": null,
-      "note": "Not installed on test host \u2014 run bench/compare_clients.py"
+      "repo": "beekeeper-studio/beekeeper-studio",
+      "stack": "Electron / Vue",
+      "github_stars": 23994,
+      "installed": true,
+      "bundle_path": "/Applications/Beekeeper Studio.app",
+      "bundle_name": "Beekeeper Studio.app",
+      "version": "6.3.5",
+      "size_mb": 1242.1,
+      "size_mib": 1184.6,
+      "launch_trials": [
+        {
+          "launched": true,
+          "cold_start_ms": 1372.2,
+          "window_w": 1178,
+          "window_h": 786,
+          "app_tree_rss_mb": 1090.1,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 1090.1,
+          "process_count": 5
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 1394.4,
+          "window_w": 1182,
+          "window_h": 788,
+          "app_tree_rss_mb": 1188.8,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 1188.8,
+          "process_count": 5
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 1396.5,
+          "window_w": 1182,
+          "window_h": 788,
+          "app_tree_rss_mb": 1191.5,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 1191.5,
+          "process_count": 5
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 1397.3,
+          "window_w": 1178,
+          "window_h": 786,
+          "app_tree_rss_mb": 1185.4,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 1185.4,
+          "process_count": 5
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 1389.7,
+          "window_w": 1178,
+          "window_h": 786,
+          "app_tree_rss_mb": 1138.5,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 1138.5,
+          "process_count": 5
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 5,
+      "median_cold_start_ms": 1394.4,
+      "p95_cold_start_ms": 1397.3,
+      "median_app_tree_rss_mb": 1185.4,
+      "median_webkit_delta_rss_mb": 0.0,
+      "median_total_idle_rss_mb": 1185.4,
+      "p95_total_idle_rss_mb": 1191.5,
+      "median_idle_tree_rss_mb": 1185.4
     },
     {
-      "client": "Tabularis",
-      "installed": false,
-      "bundle_path": null,
-      "bundle_name": null,
-      "version": null,
-      "size_mb": null,
-      "size_mib": null,
-      "note": "Not installed on test host \u2014 run bench/compare_clients.py"
+      "client": "DbGate",
+      "repo": "dbgate/dbgate",
+      "stack": "Electron / Svelte",
+      "github_stars": 7425,
+      "installed": true,
+      "bundle_path": "/Applications/DbGate.app",
+      "bundle_name": "DbGate.app",
+      "version": "7.4.0",
+      "size_mb": 784.9,
+      "size_mib": 748.5,
+      "launch_trials": [
+        {
+          "launched": true,
+          "cold_start_ms": 527.9,
+          "window_w": 1200,
+          "window_h": 800,
+          "app_tree_rss_mb": 568.5,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 568.5,
+          "process_count": 4
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 541.6,
+          "window_w": 1200,
+          "window_h": 800,
+          "app_tree_rss_mb": 563.6,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 563.6,
+          "process_count": 4
+        },
+        {
+          "launched": false,
+          "reason": "timed out after 30s waiting for onscreen window >=200x150"
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 546.9,
+          "window_w": 1200,
+          "window_h": 800,
+          "app_tree_rss_mb": 573.1,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 573.1,
+          "process_count": 4
+        },
+        {
+          "launched": true,
+          "cold_start_ms": 524.9,
+          "window_w": 1200,
+          "window_h": 800,
+          "app_tree_rss_mb": 561.7,
+          "webkit_delta_rss_mb": 0.0,
+          "total_idle_rss_mb": 561.7,
+          "process_count": 4
+        }
+      ],
+      "launch_failed": false,
+      "trials_succeeded": 4,
+      "median_cold_start_ms": 541.6,
+      "p95_cold_start_ms": 546.9,
+      "median_app_tree_rss_mb": 568.5,
+      "median_webkit_delta_rss_mb": 0.0,
+      "median_total_idle_rss_mb": 568.5,
+      "p95_total_idle_rss_mb": 573.1,
+      "median_idle_tree_rss_mb": 568.5
     }
   ]
 }

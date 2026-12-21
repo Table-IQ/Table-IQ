@@ -6,85 +6,85 @@
     "arch": "aarch64",
     "cpu": "Apple M4",
     "ram_gb": 16.0,
-    "git_commit": "72ffd8c",
-    "measured_at_unix": 1797851355,
+    "git_commit": "512287e",
+    "measured_at_unix": 1797878642,
     "trials": 20
   },
   "sqlite_1m": {
     "engine": "sqlite",
     "rows": 1000000,
     "db_size_mb": 54.39,
-    "seed_ms": 339.35,
+    "seed_ms": 335.77,
     "connect_and_introspect": {
       "trials": 20,
       "min_ms": 0.12,
-      "median_ms": 0.13,
-      "p95_ms": 0.19,
-      "max_ms": 1.06
+      "median_ms": 0.14,
+      "p95_ms": 0.18,
+      "max_ms": 0.48
     },
     "first_page_300_arrow_ipc": {
       "trials": 20,
-      "min_ms": 0.54,
-      "median_ms": 0.56,
-      "p95_ms": 0.63,
+      "min_ms": 0.53,
+      "median_ms": 0.57,
+      "p95_ms": 0.66,
       "max_ms": 0.69
     },
     "keyset_page_900k_arrow_ipc": {
       "trials": 20,
-      "min_ms": 0.52,
-      "median_ms": 0.54,
-      "p95_ms": 0.64,
-      "max_ms": 0.65
+      "min_ms": 0.53,
+      "median_ms": 0.56,
+      "p95_ms": 0.65,
+      "max_ms": 0.79
     },
     "offset_page_900k_arrow_ipc": {
       "trials": 20,
-      "min_ms": 10.13,
-      "median_ms": 10.38,
-      "p95_ms": 10.53,
-      "max_ms": 10.62
+      "min_ms": 9.99,
+      "median_ms": 10.43,
+      "p95_ms": 10.67,
+      "max_ms": 10.71
     },
     "first_page_payload_bytes": 21576,
     "keyset_first_id": "900001",
     "offset_first_id": "900001",
-    "rss_mb": 20.77
+    "rss_mb": 23.31
   },
   "duckdb_1m": {
     "engine": "duckdb",
     "rows": 1000000,
     "db_size_mb": 11.01,
-    "seed_ms": 388.9,
+    "seed_ms": 391.59,
     "connect_and_introspect": {
       "trials": 20,
-      "min_ms": 6.26,
-      "median_ms": 6.71,
-      "p95_ms": 7.16,
-      "max_ms": 8.92
+      "min_ms": 6.07,
+      "median_ms": 6.73,
+      "p95_ms": 7.34,
+      "max_ms": 8.9
     },
     "first_page_300_arrow_ipc": {
       "trials": 20,
-      "min_ms": 0.76,
-      "median_ms": 0.82,
-      "p95_ms": 0.99,
-      "max_ms": 1.7
+      "min_ms": 0.74,
+      "median_ms": 0.83,
+      "p95_ms": 0.97,
+      "max_ms": 1.0
     },
     "keyset_page_900k_arrow_ipc": {
       "trials": 20,
-      "min_ms": 0.77,
-      "median_ms": 0.8,
+      "min_ms": 0.76,
+      "median_ms": 0.81,
       "p95_ms": 0.84,
-      "max_ms": 0.88
+      "max_ms": 0.87
     },
     "offset_page_900k_arrow_ipc": {
       "trials": 20,
-      "min_ms": 142.79,
-      "median_ms": 148.73,
-      "p95_ms": 151.14,
-      "max_ms": 165.31
+      "min_ms": 141.46,
+      "median_ms": 147.81,
+      "p95_ms": 156.12,
+      "max_ms": 161.2
     },
     "first_page_payload_bytes": 21576,
     "keyset_first_id": "900001",
     "offset_first_id": "900001",
-    "rss_mb": 413.55
+    "rss_mb": 441.67
   },
   "arrow_ipc_wide_100col": {
     "rows_resident": 100000,
@@ -92,21 +92,51 @@
     "window_rows": 300,
     "window_encode": {
       "trials": 100,
-      "min_us": 52.25,
-      "median_us": 78.04,
-      "p95_us": 101.0,
-      "max_us": 112.71
+      "min_us": 48.25,
+      "median_us": 95.75,
+      "p95_us": 106.75,
+      "max_us": 116.29
     },
     "payload_bytes": 569736,
-    "windows_per_sec": 12813.94,
-    "rss_mb": 610.61
+    "windows_per_sec": 10443.86,
+    "rss_mb": 635.17
   },
   "postgres_20m": {
-    "skipped": true,
-    "reason": "Set TIQ_PG_URL against docker/postgres/big.sql to run",
-    "estimated_rows": null,
-    "first_page_300_arrow_ipc": null,
-    "keyset_page_arrow_ipc": null,
-    "rss_mb": null
+    "skipped": false,
+    "reason": null,
+    "rows": 20000000,
+    "estimated_rows": 999999995904,
+    "estimate_rows_ms": {
+      "trials": 20,
+      "min_ms": 0.35,
+      "median_ms": 0.53,
+      "p95_ms": 6.24,
+      "max_ms": 6.92
+    },
+    "first_page_300_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.58,
+      "median_ms": 0.66,
+      "p95_ms": 2.14,
+      "max_ms": 2.81
+    },
+    "keyset_page_10m_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.63,
+      "median_ms": 0.7,
+      "p95_ms": 1.96,
+      "max_ms": 2.16
+    },
+    "offset_page_1m_arrow_ipc": {
+      "trials": 5,
+      "min_ms": 37.53,
+      "median_ms": 40.63,
+      "p95_ms": 207.58,
+      "max_ms": 207.58
+    },
+    "first_id": "0",
+    "keyset_first_id": "10000001",
+    "offset_first_id": "1000000",
+    "rss_mb": 598.61
   }
 }

@@ -1,49 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="Sqlward performance and app footprint benchmark chart">
-<rect width="960" height="400" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
-<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Sqlward Local Benchmarks &amp; macOS App Footprint</text>
-<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">Apple M4 · 16 GB RAM · macOS 27.2.1 · n=20 trials (median) · commit 72ffd8c</text>
-<rect x="28" y="80" width="440" height="270" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="48" y="109" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Installed macOS .app Size (MB, lower is better)</text>
-<text x="48" y="126" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Measured via du -sk on /Applications · DMG baseline: 27.4 MB</text>
-<text x="48" y="160" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Sqlward (TableIQ v0.8.17)</text>
-<rect x="48" y="168" width="310" height="20" rx="4" fill="#0F1115"/>
-<rect x="48" y="168" width="48.8" height="20" rx="4" fill="#3DBFB0"/>
-<text x="368" y="182" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="600">73.4 MB</text>
-<text x="48" y="216" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">DBeaver Community v26.2.2</text>
-<rect x="48" y="224" width="310" height="20" rx="4" fill="#0F1115"/>
-<rect x="48" y="224" width="140.1" height="20" rx="4" fill="#4E5869"/>
-<text x="368" y="238" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="600">210.8 MB</text>
-<text x="48" y="272" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="400">TablePlus v27.3.2</text>
-<rect x="48" y="280" width="310" height="20" rx="4" fill="#0F1115"/>
-<rect x="48" y="280" width="310.0" height="20" rx="4" fill="#4E5869"/>
-<text x="368" y="294" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="600">466.5 MB</text>
-<text x="48" y="334" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Not installed on test host: Beekeeper Studio, Tabularis</text>
-<rect x="492" y="80" width="440" height="270" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
-<text x="512" y="109" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">1M-Row Query → Arrow IPC (ms, median, lower is better)</text>
-<text x="512" y="126" fill="#8E98A8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Real Rust SqlDriver + StreamWriter encode · 300-row page</text>
-<text x="512" y="152" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">SQLite · First page (row 1)</text>
-<rect x="512" y="157" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="157" width="4.0" height="12" rx="3" fill="#3DBFB0"/>
-<text x="762" y="167" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.56 ms</text>
-<text x="512" y="183" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">SQLite · Keyset seek (row 900k)</text>
-<rect x="512" y="188" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="188" width="4.0" height="12" rx="3" fill="#3DBFB0"/>
-<text x="762" y="198" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.54 ms</text>
-<text x="512" y="214" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">SQLite · OFFSET scan (row 900k)</text>
-<rect x="512" y="219" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="219" width="16.7" height="12" rx="3" fill="#4E5869"/>
-<text x="762" y="229" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">10.38 ms</text>
-<text x="512" y="245" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">DuckDB · First page (row 1)</text>
-<rect x="512" y="250" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="250" width="4.0" height="12" rx="3" fill="#3DBFB0"/>
-<text x="762" y="260" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.82 ms</text>
-<text x="512" y="276" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">DuckDB · Keyset seek (row 900k)</text>
-<rect x="512" y="281" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="281" width="4.0" height="12" rx="3" fill="#3DBFB0"/>
-<text x="762" y="291" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.80 ms</text>
-<text x="512" y="307" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">DuckDB · OFFSET scan (row 900k)</text>
-<rect x="512" y="312" width="240" height="12" rx="3" fill="#0F1115"/>
-<rect x="512" y="312" width="240.0" height="12" rx="3" fill="#4E5869"/>
-<text x="762" y="322" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">148.73 ms</text>
-<text x="32" y="378" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">100-col Arrow IPC (300 rows): 78.0 µs median (12,814 win/s) · ./bench/run_local_benchmarks.sh · bench/results-local.json</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="439" viewBox="0 0 960 439" role="img" aria-label="Sqlward keyset vs OFFSET Arrow IPC benchmark">
+<rect width="960" height="439" rx="12" fill="#0F1115" stroke="#262C36" stroke-width="1"/>
+<text x="32" y="38" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Sqlward Large-Scale Paging → Apache Arrow IPC (ms, median)</text>
+<text x="32" y="59" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">Apple M4 · 16 GB RAM · Real Rust SqlDriver + StreamWriter · 300-row page · n=20 (lower is better)</text>
+<rect x="28" y="78" width="904" height="323" rx="8" fill="#161A22" stroke="#262C36" stroke-width="1"/>
+<text x="48" y="105" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Keyset Seek (teal) vs OFFSET Scan (slate) — 20M-row Postgres, 1M-row SQLite &amp; DuckDB</text>
+<text x="48" y="140" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · First page (row 0)</text>
+<rect x="330" y="128" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="128" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="140" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.66 ms</text>
+<text x="48" y="169" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · Keyset seek (row 10M)</text>
+<rect x="330" y="157" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="157" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="169" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.70 ms</text>
+<text x="48" y="198" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Postgres 20M · OFFSET scan (row 1M)</text>
+<rect x="330" y="186" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="186" width="131.9" height="16" rx="4" fill="#4E5869"/>
+<text x="824" y="198" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">40.63 ms</text>
+<text x="48" y="227" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · First page (row 1)</text>
+<rect x="330" y="215" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="215" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="227" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.57 ms</text>
+<text x="48" y="256" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · Keyset seek (row 900k)</text>
+<rect x="330" y="244" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="244" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="256" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.56 ms</text>
+<text x="48" y="285" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">SQLite 1M · OFFSET scan (row 900k)</text>
+<rect x="330" y="273" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="273" width="33.9" height="16" rx="4" fill="#4E5869"/>
+<text x="824" y="285" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">10.43 ms</text>
+<text x="48" y="314" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · First page (row 1)</text>
+<rect x="330" y="302" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="302" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="314" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.83 ms</text>
+<text x="48" y="343" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · Keyset seek (row 900k)</text>
+<rect x="330" y="331" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="331" width="5.0" height="16" rx="4" fill="#3DBFB0"/>
+<text x="824" y="343" fill="#3DBFB0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">0.81 ms</text>
+<text x="48" y="372" fill="#E6EEF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">DuckDB 1M · OFFSET scan (row 900k)</text>
+<rect x="330" y="360" width="480" height="16" rx="4" fill="#0F1115"/>
+<rect x="330" y="360" width="480.0" height="16" rx="4" fill="#4E5869"/>
+<text x="824" y="372" fill="#E6EEF8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600">147.81 ms</text>
+<text x="32" y="419" fill="#8E98A8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">PG 20M catalog estimate: 0.53 ms · 100-col Arrow IPC (300 rows): 95.8 µs (10,444 win/s) · bench/results-local.json</text>
 </svg>

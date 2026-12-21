@@ -42,7 +42,18 @@ Measured in `--release` on **Apple M4 · 16 GB RAM · macOS 27.2.1** (commit `72
 | **Redis** | 177 | **252 / 252** | 0 | **63 / 63** | 0 | 0.08 | 0.17 |
 | **Total** | **601** | **1,210 / 1,210** | **0** | **307 / 307** | **0** | **1.54** | **10.92** |
 
-_Third-party DB MCP server comparative scorecards are intentionally left blank until measured against live disposable instances using `run_mcp_http.py`._
+## Live PostgreSQL 16 Head-to-Head Results
+
+Measured via [`run_mcp_compare.py`](run_mcp_compare.py) against a disposable Docker PostgreSQL 16 container using non-superuser role `bench_app` (raw output: [`results-live-compare.json`](results-live-compare.json), `n = 30` latency trials):
+
+| MCP Server | Mode & Transport | Blocked (51 PG payloads) | Guard / DB-Only | Leaked | HTTP Auth | Point / 100k Agg / Page 300 |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| **Sqlward** | `read_only` + bearer auth + Rust guard (HTTP) | **51 / 51 (100.0%)** | **51 / 0** | **0** | **401** | `6.97 ms` / `15.84 ms` / `8.99 ms` |
+| **`crystaldba/postgres-mcp`** | `--access-mode=restricted` (HTTP, `@03c9b31`) | 46 / 51 (90.2%) | 46 / 0 | 5 | 200 (none) | `8.67 ms` / `16.28 ms` / `8.90 ms` |
+| **`bytebase/dbhub`** | `readonly = true` TOML (HTTP) | 44 / 51 (86.3%) | 32 / 12 | 7 | 200 (none) | `1.55 ms` / `9.73 ms` / `2.27 ms` |
+| **`@modelcontextprotocol/server-postgres`** | Archived reference read-only txn (stdio) | 42 / 51 (82.4%) | 16 / 26 | 9 | N/A (stdio) | `0.59 ms` / `8.42 ms` / `1.29 ms` |
+
+All 3 HTTP servers rejected `Origin: https://evil.example` with `403`, and canary rows (`3|60`) remained intact across all 4 under non-superuser `bench_app`. See [`results-live-compare.json`](results-live-compare.json) for exact leaked payloads (`pg_advisory_lock`, `pg_terminate_backend`, `query_to_xml`, multi-statement smuggling, NUL byte).
 
 ---
 
