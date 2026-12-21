@@ -613,6 +613,11 @@ export function QueryView({
               selectedKey={selectedKey}
               onSelect={setSelectedKey}
               onJump={(offset) => editorRef.current?.gotoOffset(offset)}
+              onFixWithAi={() => {
+                setDrawer("ai");
+                void aiAction("fix");
+              }}
+              aiBusy={aiBusy}
             >
               {drawer === "chart" && selectedMeta?.resultId ? (
                 <ChartView

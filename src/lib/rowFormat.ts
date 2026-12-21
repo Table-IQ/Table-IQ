@@ -1,7 +1,7 @@
 import type { Engine } from "./commands";
 import { quoteIdent, quoteLiteral } from "./tableScript";
 
-export type RowFormat = "plain" | "json" | "html" | "md" | "csv" | "csv-header" | "insert";
+export type RowFormat = "plain" | "json" | "html" | "md" | "csv" | "csv-header" | "insert" | "typescript";
 
 export interface RowFormatOpts {
   /** Qualified table name for the INSERT statement (e.g. `public.users`). */
@@ -61,6 +61,15 @@ export function buildRowAs(
       return `INSERT INTO ${table} (${cols}) VALUES (${vals});`;
     }
 
+    case "typescript": {
+      const iface = toInterfaceName(opts.table);
+      const lines = columns.map((col, i) => {
+        const key = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(col) ? col : JSON.stringify(col);
+        return `  ${key}: ${inferTsType(row[i] ?? null)};`;
+      });
+      return `export interface ${iface} {\n${lines.join("\n")}\n}`;
+    }
+
     case "md":
     default: {
       const head = `| ${columns.join(" | ")} |`;
@@ -80,4 +89,22 @@ function csvEscape(v: string): string {
 
 function htmlEscape(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function toInterfaceName(rawTable?: string): string {
+  if (!rawTable) return "Row";
+  const lastPart = rawTable.split(".").pop() ?? rawTable;
+  const cleaned = lastPart.replace(/["`\[\]]/g, "");
+  const parts = cleaned.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  if (parts.length === 0) return "Row";
+  const pascal = parts.map((p) => p[0].toUpperCase() + p.slice(1)).join("");
+  return /^[0-9]/.test(pascal) ? `Row${pascal}` : pascal;
+}
+
+function inferTsType(value: string | null): string {
+  if (value === null) return "null";
+  const trimmed = value.trim();
+  if (trimmed === "true" || trimmed === "false") return "boolean";
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(trimmed)) return "number";
+  return "string";
 }

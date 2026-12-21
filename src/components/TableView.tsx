@@ -55,6 +55,7 @@ import { Chip } from "./ui/Chip";
 import { Elapsed } from "./ui/Elapsed";
 import { ContextMenu, type ContextMenuItem } from "./ui/ContextMenu";
 import { buildRowAs } from "../lib/rowFormat";
+import { recordCommitSuccess } from "../lib/starToast";
 import { buildDeleteStatement, quoteIdent } from "../lib/tableScript";
 import { buildInsertValues, isDraftDirty } from "../lib/insertRow";
 import { readOnlyReason } from "../lib/gridEditable";
@@ -575,6 +576,7 @@ export function TableView({ connId, schema, object, view }: Props) {
       );
       setNotice(result.message);
       setUncertainCommit(commitState.current.uncertain);
+      if (result.ok) recordCommitSuccess();
       return result.ok;
     },
     [connId, schema, object.name, pk, firstRow],
@@ -1401,6 +1403,7 @@ export function TableView({ connId, schema, object, view }: Props) {
                 { id: "cra-csv", label: "CSV", onSelect: () => copyRowAs("csv") },
                 { id: "cra-csvh", label: "CSV with header", onSelect: () => copyRowAs("csv-header") },
                 { id: "cra-insert", label: "INSERT statement", onSelect: () => copyRowAs("insert") },
+                { id: "cra-ts", label: "TypeScript interface", onSelect: () => copyRowAs("typescript") },
               ],
             },
             "separator",

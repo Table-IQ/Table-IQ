@@ -18,6 +18,7 @@ import { ConnectionPicker } from "./ConnectionPicker";
 import { DatabasePicker } from "./DatabasePicker";
 import { ConnectionManager, isFileEngine } from "./ConnectionManager";
 import { Onboarding } from "./Onboarding";
+import { StarToast } from "./StarToast";
 import { WorkspaceOverview } from "./WorkspaceOverview";
 import { SqlLogPanel } from "./SqlLogPanel";
 import { Lobby } from "./Lobby";
@@ -1519,6 +1520,7 @@ export function MainShell() {
         })()}
       {showHelp && <HelpMenu onTour={() => { setShowHelp(false); /* tour re-trigger handled by Onboarding */ window.dispatchEvent(new CustomEvent("tiq:show-tour")); }} onClose={() => setShowHelp(false)} />}
       <Onboarding />
+      <StarToast />
     </div>
   );
 }

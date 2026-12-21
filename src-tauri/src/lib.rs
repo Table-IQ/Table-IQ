@@ -8,6 +8,7 @@ pub mod applog;
 pub mod backup;
 pub mod bench;
 pub mod connections;
+pub mod discover;
 pub mod drivers;
 pub mod ipc;
 pub mod library;
@@ -15,6 +16,7 @@ pub mod mcp;
 // The native menu is macOS-only; the pure item table and its tests build everywhere.
 #[cfg(any(target_os = "macos", test))]
 mod menu;
+pub mod playground;
 pub mod plugins;
 pub mod profiles;
 pub mod query;
@@ -146,6 +148,10 @@ pub fn invoke_handler<R: tauri::Runtime>(
         mcp::mcp_reject_proposal,
         mcp::mcp_test_guard,
         sql_files::take_opened_sql_files,
+        playground::open_playground_db,
+        playground::open_local_data_file,
+        discover::discover_local_connections,
+        discover::parse_dbeaver_connections,
         updates::check_for_updates,
     ]
 }

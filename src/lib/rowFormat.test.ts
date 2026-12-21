@@ -69,4 +69,25 @@ describe("buildRowAs", () => {
       `INSERT INTO t ("name") VALUES ('O''Brien');`,
     );
   });
+
+  it("formats a row as a TypeScript interface with inferred primitive types", () => {
+    expect(
+      buildRowAs(
+        "typescript",
+        ["42", "Ada", "true", null, "00123"],
+        ["id", "full_name", "active", "deleted_at", "zip-code"],
+        { table: '"public"."order_items"' },
+      ),
+    ).toBe(
+      [
+        "export interface OrderItems {",
+        "  id: number;",
+        "  full_name: string;",
+        "  active: boolean;",
+        "  deleted_at: null;",
+        '  "zip-code": string;',
+        "}",
+      ].join("\n"),
+    );
+  });
 });

@@ -32,6 +32,9 @@ interface Props {
   onSelect: (key: string) => void;
   /** Move the editor caret to a doc offset (inline-error click). */
   onJump: (offset: number) => void;
+  /** Open AI drawer and ask BYOK AI to fix the failing SQL. */
+  onFixWithAi?: () => void;
+  aiBusy?: boolean;
   /** Replaces the result body when set (the chart drawer). */
   children?: ReactNode;
 }
@@ -51,6 +54,8 @@ export function QueryResults({
   selectedKey,
   onSelect,
   onJump,
+  onFixWithAi,
+  aiBusy,
   children,
 }: Props) {
   const tabs = useMemo(() => resultTabs(metas), [metas]);
@@ -98,8 +103,17 @@ export function QueryResults({
     if (children) return children;
     if (runError) {
       return (
-        <div className="tiq-slide-in h-full overflow-auto p-4 font-mono text-[11.5px] text-danger">
-          {runError}
+        <div className="tiq-slide-in flex h-full flex-col items-start gap-2 overflow-auto p-4 font-mono text-[11.5px] text-danger">
+          <div>{runError}</div>
+          {onFixWithAi && (
+            <button
+              onClick={onFixWithAi}
+              disabled={aiBusy}
+              className="rounded-md border border-danger/40 bg-bg px-2.5 py-1 font-sans text-[11px] font-medium text-text hover:bg-surface disabled:opacity-50"
+            >
+              {aiBusy ? "Fixing…" : "Fix with AI"}
+            </button>
+          )}
         </div>
       );
     }
@@ -152,21 +166,32 @@ export function QueryResults({
       />
 
       {failed?.error && (
-        <button
-          onClick={() => jumpTo(failed.index)}
-          title="Jump to the error in the editor"
-          className="tiq-slide-in flex shrink-0 items-start gap-2 border-b border-danger/30 bg-danger/10 px-3 py-1.5 text-left text-[11.5px] text-danger transition-colors hover:bg-danger/15"
-        >
-          <span className="shrink-0 font-mono text-[10px] uppercase tracking-wide opacity-80">
-            Error
-          </span>
-          <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono">
-            {failed.error.message}
-          </span>
-          <span className="shrink-0 font-mono text-[10.5px] underline underline-offset-2">
-            Line {docLineFor(failed.index)}
-          </span>
-        </button>
+        <div className="tiq-slide-in flex shrink-0 items-start gap-2 border-b border-danger/30 bg-danger/10 px-3 py-1.5 text-left text-[11.5px] text-danger">
+          <button
+            onClick={() => jumpTo(failed.index)}
+            title="Jump to the error in the editor"
+            className="flex min-w-0 flex-1 items-start gap-2 text-left transition-colors hover:opacity-85"
+          >
+            <span className="shrink-0 font-mono text-[10px] uppercase tracking-wide opacity-80">
+              Error
+            </span>
+            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono">
+              {failed.error.message}
+            </span>
+            <span className="shrink-0 font-mono text-[10.5px] underline underline-offset-2">
+              Line {docLineFor(failed.index)}
+            </span>
+          </button>
+          {onFixWithAi && (
+            <button
+              onClick={onFixWithAi}
+              disabled={aiBusy}
+              className="shrink-0 rounded border border-danger/40 bg-bg px-2 py-0.5 font-sans text-[10.5px] font-medium text-text hover:bg-surface disabled:opacity-50"
+            >
+              {aiBusy ? "Fixing…" : "Fix with AI"}
+            </button>
+          )}
+        </div>
       )}
 
       {fetchError && (

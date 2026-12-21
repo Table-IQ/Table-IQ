@@ -30,16 +30,16 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 
 ---
 
-## Phase 2 — UX, DX & Vibe-Coder Polish
+## Phase 2 — UX, DX & Vibe-Coder Polish _(2A DONE · 2B PENDING)_
 
-- [ ] **1-Click Built-in Playground DB**: seeded local SQLite/DuckDB storefront DB launchable from the cold-start screen in 1 click (zero credentials).
-- [ ] **Auto-Detect & One-Click Import**: detect running local Docker DB containers and `.env` `DATABASE_URL`; import connection configs (non-secret metadata) from **TablePlus** (`Connections.plist`) and **DBeaver** (`data-sources.json`).
-- [ ] **Layout & Toolbar Declutter**: auto-collapse right Inspector on non-table tabs (or auto-focus contextual AI/Schema); trim default title bar to 6 crisp actions + live **MCP Shield status pill**; fix narrow-window connection pill truncation.
-- [ ] **Unified `⌘I` AI Drawer**: replace fragmented AI triggers with one crisp inline/drawer flow and clean auto-named query tabs; add 1-click **"Fix with AI"** directly on SQL errors.
-- [ ] **Instant Local File Inspector**: drag-and-drop or double-click `.parquet`, `.csv`, `.json`, `.sqlite`, and `.duckdb` files straight into the Arrow/DuckDB grid with full SQL querying.
-- [ ] **Persistent Per-Tab SQL Sessions**: pin a dedicated connection per query tab so `BEGIN`/`COMMIT`/`ROLLBACK`, `SET search_path`, and `CREATE TEMP TABLE` survive across runs, with an explicit transaction indicator.
-- [ ] **Rich Cell Drawer & Copy Formats**: formatted JSONB/Markdown/UUID viewer; copy selection as **JSON**, **SQL INSERT**, **CSV**, or **TypeScript interface**.
-- [ ] **1-Time Post-Wow GitHub Star Toast**: calm, non-blocking, zero-telemetry local prompt shown at most once after the user's 3rd committed `⌘S` transaction or first blocked MCP write (`[Star on GitHub]` · `[Dismiss]`, stored locally, never repeats; no mascot or in-app survey).
+- [x] **1-Click Built-in Playground DB**: seeded local SQLite storefront DB (`customers`, `products`, `orders`, `order_items`, `audit_events` with FKs, JSON, and synthetic PII) launchable in 1 click from Onboarding, Empty State, and Sidebar (`src-tauri/src/playground.rs`).
+- [x] **Auto-Detect & One-Click Import**: detect running local Docker DB containers, macOS **TablePlus** (`Connections.plist`), **DBeaver** (`data-sources.json`), and `.env` `DATABASE_URL` entries (separating passwords straight to the OS keychain) via `DiscoverModal` (`src-tauri/src/discover.rs`, `src/lib/envImport.ts`).
+- [ ] **Layout & Toolbar Declutter** *(2B)*: auto-collapse right Inspector on non-table tabs (or auto-focus contextual AI/Schema); trim default top bar to 6 crisp actions + live **MCP Shield status pill**; fix narrow-window connection pill truncation.
+- [x] **1-Click "Fix with AI" on SQL Errors**: inline **Fix with AI** action directly inside `QueryResults` error banners (`QueryView.tsx`). *(Unified `⌘I` AI drawer remains in 2B.)*
+- [x] **Instant Local File Inspector**: drag-and-drop, file-picker, or OS file-associate `.parquet`, `.csv`, `.tsv`, `.json`, `.jsonl`, `.sqlite`, and `.duckdb` files straight into Gridbolt via read-only DuckDB views (never mutates source files; `playground.rs`, `tauri.conf.json`).
+- [ ] **Persistent Per-Tab SQL Sessions** *(2B)*: pin a dedicated connection per query tab so `BEGIN`/`COMMIT`/`ROLLBACK`, `SET search_path`, and `CREATE TEMP TABLE` survive across runs, with an explicit transaction indicator.
+- [x] **Copy Row as TypeScript Interface** *(Rich JSONB/Markdown/UUID cell drawer remains in 2B)*: `buildRowAs("typescript", ...)` infers primitive types and formats valid `export interface` blocks in **TableView → Copy row as** (`src/lib/rowFormat.ts`).
+- [x] **1-Time Post-Wow GitHub Star Toast**: calm, non-blocking, zero-telemetry local prompt shown at most once after the user's 3rd committed `⌘S` transaction or first handled MCP proposal (`src/lib/starToast.ts`, `src/components/StarToast.tsx`).
 
 ---
 
