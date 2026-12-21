@@ -285,7 +285,7 @@ async fn the_redis_tools_list_scan_get_and_dbsize() {
         names_,
         [
             "describe_table", "list_connections", "list_databases", "list_tables", "mongo_aggregate", "mongo_count", "mongo_find",
-            "mongo_list_collections", "redis_dbsize", "redis_get", "redis_scan", "run_query"
+            "mongo_list_collections", "propose_write", "redis_dbsize", "redis_get", "redis_scan", "run_query"
         ],
         "no tool writes to Redis or takes a command"
     );
