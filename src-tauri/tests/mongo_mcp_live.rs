@@ -140,7 +140,7 @@ async fn start(fx: &Fixture, rev: u32, writes: bool, row_cap: usize) -> Server {
     let cfg = McpConfig {
         enabled: true,
         row_cap,
-        connections: ["mongo", "mongo-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev }).to_vec(),
+        connections: ["mongo", "mongo-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() }).to_vec(),
         ..McpConfig::default()
     };
     let host: Arc<dyn Host> = Arc::new(state);

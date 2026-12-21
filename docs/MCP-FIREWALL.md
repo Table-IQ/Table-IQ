@@ -39,7 +39,7 @@ cargo test --test guard_suite --test mongo_guard --test redis_guard
 
 | Engine | MCP Tools | Write Mode |
 | --- | --- | --- |
-| **PostgreSQL, MySQL/MariaDB, SQLite, DuckDB, SQL Server** | `list_connections`, `list_databases`, `list_tables`, `describe_table`, `run_query` | Read-only by default (optional guarded writes per connection) |
+| **PostgreSQL, MySQL/MariaDB, SQLite, DuckDB, SQL Server** | `list_connections`, `list_databases`, `list_tables`, `describe_table`, `run_query`, `propose_write` | Read-only by default, **Staged approval**, or guarded **Allow writes** per connection |
 | **CockroachDB** | Same SQL tools with CockroachDB-specific `crdb_internal`/storage/changefeed denials | Read-only by default |
 | **TiDB** | Same SQL tools with snapshot read-only wrapper + `TIDB_ONLY_TABLES` allowlist | Always read-only |
 | **MongoDB** | `mongo_list_collections`, `mongo_find`, `mongo_count`, `mongo_aggregate` | Always read-only |
@@ -60,7 +60,7 @@ claude mcp add --transport http --scope user sqlward \
   --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
-### Cursor / Claude Desktop (`mcp.json`)
+### Cursor (`~/.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
@@ -74,6 +74,23 @@ claude mcp add --transport http --scope user sqlward \
 }
 ```
 
+### Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "sqlward": {
+      "serverUrl": "http://127.0.0.1:7431/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Zed (`settings.json`) & Claude Desktop (`claude_desktop_config.json`)
+Generate exact `npx mcp-remote` snippets (with `AUTH_HEADER` env injection) directly in **Settings → MCP**.
+
 ### Codex (`~/.codex/config.toml`)
 ```toml
 [mcp_servers.sqlward]
@@ -81,15 +98,17 @@ url = "http://127.0.0.1:7431/mcp"
 http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 ```
 
-_(During Phase 1B before the bundle rename ships, existing `0.8.17` preview builds still use the server key `tableiq` in Settings → MCP — the URL and bearer format are identical.)_
+### OpenCode 2 (`~/.config/opencode/opencode.json`)
+Copy-ready `mcp.servers.sqlward` snippet (and legacy OpenCode 1 shape) is available directly in **Settings → MCP**.
 
 ---
 
-## Upcoming Firewall Upgrades (Phase 3)
+## Firewall Controls (Shipped in Phase 3)
 
-1. **Staged Write Approval Queue**: Share a connection in `Staged Approval` mode so agent `INSERT`/`UPDATE`/`DELETE` proposals dry-run and land inside Sqlward's visual **Staged Changes diff bar** (`BEGIN; ...; COMMIT;`) for human **`⌘S` Approve / Reject**.
-2. **Per-Connection PII Column Redaction**: Mask matching columns (`*password*`, `*secret*`, `*token*`, `*ssn*`, `email`, `phone`, plus custom globs/regex) directly inside Rust before MCP responses leave the process, displaying a `"N cols masked"` badge in MCP Activity.
-3. **1-Click "Test Guard" & `sqlward/mcp-guard-bench`**: Fire a harmless blocked attack payload directly from Settings → MCP to watch the firewall intercept it in real time, backed by our standalone open-source benchmark comparing DB MCP servers.
+1. **Staged Write Approval Queue (`write_mode: "staged_approval"`)**: Share any SQL connection (except TiDB, which stays read-only) in **Staged approval** mode. Agent calls to `propose_write` — and valid DML/DDL writes sent to `run_query` — are validated against the escape guard first, attach a non-executing `EXPLAIN` preview (Postgres/MySQL/SQLite DML), and pause outside `QUERY_SLOTS` inside Sqlward's **`Agent Proposal` review bar** (`StagedReview`, **`⌘S` Approve / Reject**) and **MCP Activity** tab. Attack/escape payloads are always blocked before queueing.
+2. **Per-Connection PII Column/Field Redaction (`redact_pii` + `pii_patterns`)**: Enabled by default on newly shared SQL and MongoDB connections. Uses an iterative case-insensitive glob matcher (`src-tauri/src/mcp/redact.rs`, defaults: `*password*`, `*passwd*`, `*secret*`, `*token*`, `*api_key*`, `*apikey*`, `*ssn*`, `*email*`, `*phone*`, `*mobile*`, `*credit_card*`, `*card_number*` + up to 64 custom globs) *before* byte-budgeting and JSON serialization, returning `masked_columns` / `masked_fields` and showing **`N cols masked`** badges in **MCP Activity**. SQL `NULL` / JSON `null` values stay `null`.
+3. **1-Click Agent Setup & Live "Test Guard"**: Copy-ready configs for all 8 clients (**Claude Code**, **Cursor**, **Codex**, **Windsurf**, **Zed**, **OpenCode 2 / 1**, **Claude Desktop**), **"Open in SQL Tab"** on Activity rows and proposals, and a live **"Test Guard"** button firing 3 real adversarial probes through the Rust guard (no database touched).
+4. **Catalog Volatile-Function Audits**: Live CI tests in `src-tauri/tests/guard_live.rs` enumerate high-risk `pg_catalog.pg_proc` (`provolatile = 'v'`) families and SQL Server `sys.all_objects` procedures against `guard_sql(..., true)`.
 
 ---
 

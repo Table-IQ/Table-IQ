@@ -141,6 +141,10 @@ pub fn invoke_handler<R: tauri::Runtime>(
         mcp::mcp_token,
         mcp::mcp_regenerate_token,
         mcp::mcp_activity,
+        mcp::mcp_pending_proposals,
+        mcp::mcp_approve_proposal,
+        mcp::mcp_reject_proposal,
+        mcp::mcp_test_guard,
         sql_files::take_opened_sql_files,
         updates::check_for_updates,
     ]

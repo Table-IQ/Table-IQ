@@ -4,6 +4,7 @@ import { isReadOnlyEngine } from "../lib/profiles";
 import { envTone, pillSegments, type PillSegments } from "../lib/connEnv";
 import { isMacPlatform } from "../lib/shortcut";
 import { useStaged } from "../state/stagedStore";
+import { useMcpProposals } from "../state/mcpProposalsStore";
 import { useSettingsUi } from "./Settings";
 import { StagedReview } from "./StagedReview";
 import { Capsule, CapsuleButton, CapsuleDivider } from "./ui/Capsule";
@@ -97,6 +98,12 @@ export function TitleBar(p: TitleBarProps) {
   const overflowRef = useRef<HTMLSpanElement>(null);
 
   const { count, committing, api } = useStaged();
+  const { proposals, busyId: proposalBusyId, approve: approveProposal, reject: rejectProposal } = useMcpProposals();
+  const [proposalOpen, setProposalOpen] = useState(false);
+  const topProposal = proposals[0] ?? null;
+  useEffect(() => {
+    if (!topProposal) setProposalOpen(false);
+  }, [topProposal]);
   const noStaged = count === 0 || committing || !api;
   // The popover closes once nothing is staged (commit landed, or discarded); a failed
   // commit leaves the count up, so it stays open while the grid reports the error.
@@ -193,6 +200,46 @@ export function TitleBar(p: TitleBarProps) {
           onClick={() => api?.commit()}
         />
       </Capsule>
+
+      {topProposal && (
+        <span className="tiq-no-drag relative inline-flex">
+          <button
+            type="button"
+            onClick={() => setProposalOpen((v) => !v)}
+            className="inline-flex h-[28px] items-center gap-1.5 rounded-full border border-warn/50 bg-warn/15 px-2.5 text-[11px] font-medium text-warn hover:bg-warn/20"
+            aria-expanded={proposalOpen}
+          >
+            <span>Agent Proposal</span>
+            <span className="inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-warn px-1 text-[10px] font-semibold leading-none text-bg">
+              {proposals.length}
+            </span>
+          </button>
+          {proposalOpen && (
+            <StagedReview
+              badge="Agent Proposal"
+              sql={topProposal.sql}
+              total={proposals.length}
+              summary={`${topProposal.engine} · ${topProposal.database}`}
+              meta={`${topProposal.conn_name} · ${topProposal.client}${topProposal.reason ? ` — ${topProposal.reason}` : ""}`}
+              explain={topProposal.explain ?? undefined}
+              footnote="Review this agent write carefully. Approving executes it now; rejecting leaves the database untouched."
+              commitLabel="Approve"
+              discardLabel="Reject"
+              enableCmdS
+              committing={proposalBusyId === topProposal.id}
+              onCommit={() => {
+                void approveProposal(topProposal.id).then((res) => {
+                  if (res && proposals.length <= 1) setProposalOpen(false);
+                });
+              }}
+              onDiscard={() => {
+                void rejectProposal(topProposal.id);
+              }}
+              onClose={() => setProposalOpen(false)}
+            />
+          )}
+        </span>
+      )}
 
       {/* G3 */}
       <Capsule>

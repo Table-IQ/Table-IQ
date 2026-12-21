@@ -153,4 +153,28 @@ describe("StagedReview", () => {
       renderToStaticMarkup(<StagedReview sql={sql} total={1} committing onCommit={noop} onDiscard={noop} onClose={noop} />),
     ).toContain("Review 1 change · one transaction");
   });
+
+  it("renders Agent Proposal badge, meta, EXPLAIN preview, and Approve/Reject labels", () => {
+    const html = renderToStaticMarkup(
+      <StagedReview
+        badge="Agent Proposal"
+        sql="UPDATE orders SET status = 'shipped' WHERE id = 42;"
+        total={2}
+        summary="postgres · orders"
+        meta="Orders DB · claude-code — ship order"
+        explain="Update on orders (cost=0.12..8.14)"
+        commitLabel="Approve"
+        discardLabel="Reject"
+        committing={false}
+        onCommit={noop}
+        onDiscard={noop}
+        onClose={noop}
+      />,
+    );
+    expect(html).toContain("Agent Proposal");
+    expect(html).toContain("Orders DB · claude-code — ship order");
+    expect(html).toContain("EXPLAIN preview");
+    expect(html).toContain("Approve");
+    expect(html).toContain("Reject");
+  });
 });

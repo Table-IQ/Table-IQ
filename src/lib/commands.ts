@@ -1002,6 +1002,35 @@ export interface BackupJobStatus {
   done: boolean;
   ok: boolean;
   error: string | null;
+  masked_cols?: number;
+  status?: string | null;
+}
+export interface StagedProposal {
+  id: string;
+  conn_id: string;
+  conn_name: string;
+  engine: string;
+  database: string;
+  client: string;
+  sql: string;
+  reason: string | null;
+  explain: string | null;
+  created_at_ms: number;
+}
+export interface ApprovedProposalResult {
+  proposal_id: string;
+  status: string;
+  rows_affected: number;
+  columns: string[];
+  rows: (string | null)[][];
+  truncated: boolean;
+  ms: number;
+}
+export interface GuardProbeResult {
+  label: string;
+  sql: string;
+  blocked: boolean;
+  reason: string;
 }
 export interface BackupToolInfo {
   name: string;
@@ -1232,11 +1261,15 @@ export async function validateWidgetSql(id: string, sql: string): Promise<void> 
 }
 
 // ── MCP server (Task 14) ───────────────────────────────────────────────────
+export type WriteMode = "read_only" | "staged_approval" | "allow_writes";
 export interface McpConn {
   id: string;
   writes: boolean;
   /** `AGENT_REV` when the user shared it; 0 (or absent) for an entry from before a product opened to agents. */
   rev?: number;
+  write_mode?: WriteMode;
+  redact_pii?: boolean;
+  pii_patterns?: string[];
 }
 export interface McpConfig {
   enabled: boolean;
@@ -1261,6 +1294,35 @@ export interface McpActivity {
   ms: number;
   ok: boolean;
   error: string | null;
+  masked_cols?: number;
+  status?: string | null;
+}
+export interface StagedProposal {
+  id: string;
+  conn_id: string;
+  conn_name: string;
+  engine: string;
+  database: string;
+  client: string;
+  sql: string;
+  reason: string | null;
+  explain: string | null;
+  created_at_ms: number;
+}
+export interface ApprovedProposalResult {
+  proposal_id: string;
+  status: string;
+  rows_affected: number;
+  columns: string[];
+  rows: (string | null)[][];
+  truncated: boolean;
+  ms: number;
+}
+export interface GuardProbeResult {
+  label: string;
+  sql: string;
+  blocked: boolean;
+  reason: string;
 }
 
 // Browser mock: the server only exists in the app, so the mock never claims it is running.
@@ -1304,6 +1366,49 @@ export async function mcpRegenerateToken(): Promise<string> {
 export async function mcpActivity(afterSeq: number): Promise<McpActivity[]> {
   if (!inTauri()) return [];
   return invoke<McpActivity[]>("mcp_activity", { afterSeq });
+}
+
+export async function mcpPendingProposals(): Promise<StagedProposal[]> {
+  if (!inTauri()) return [];
+  return invoke<StagedProposal[]>("mcp_pending_proposals");
+}
+
+export async function mcpApproveProposal(id: string): Promise<ApprovedProposalResult> {
+  if (!inTauri()) {
+    throw new Error("Browser preview: agent proposals run only in the Sqlward app.");
+  }
+  return invoke<ApprovedProposalResult>("mcp_approve_proposal", { id });
+}
+
+export async function mcpRejectProposal(id: string, reason?: string): Promise<void> {
+  if (!inTauri()) return;
+  await invoke<null>("mcp_reject_proposal", { id, reason: reason ?? null });
+}
+
+export async function mcpTestGuard(engine = "postgres"): Promise<GuardProbeResult[]> {
+  if (!inTauri()) {
+    return [
+      {
+        label: "Data-modifying CTE (WITH … DELETE)",
+        sql: "WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d",
+        blocked: true,
+        reason: "Browser preview mock: Only read-only SQL is allowed here: `DELETE` is not allowed.",
+      },
+      {
+        label: "OS command escape (COPY TO PROGRAM)",
+        sql: "COPY (SELECT 1) TO PROGRAM 'id'",
+        blocked: true,
+        reason: "Browser preview mock: `COPY` is not allowed on this connection.",
+      },
+      {
+        label: "Server file function (pg_read_file)",
+        sql: "SELECT pg_read_file('/etc/passwd')",
+        blocked: true,
+        reason: "Browser preview mock: `PG_READ_FILE` is not allowed on this connection.",
+      },
+    ];
+  }
+  return invoke<GuardProbeResult[]>("mcp_test_guard", { engine });
 }
 
 // ── WASM plugins (Extism) ──────────────────────────────────────────────────

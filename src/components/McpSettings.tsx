@@ -6,8 +6,10 @@ import {
   mcpRegenerateToken,
   mcpSetConfig,
   mcpStatus,
+  mcpTestGuard,
   mcpToken,
   type ConnConfig,
+  type GuardProbeResult,
   type McpConfig,
   type McpStatus,
 } from "../lib/commands";
@@ -15,6 +17,8 @@ import {
   claudeCodeCommand,
   claudeDesktopConfig,
   codexConfig,
+  cursorConfig,
+  DEFAULT_PII_PATTERNS,
   DUCKDB_SHARING_NOTE,
   MONGODB_SHARING_NOTE,
   REDIS_SHARING_NOTE,
@@ -25,10 +29,15 @@ import {
   mcpUrl,
   openCodeConfig,
   pruneUnshareable,
+  setPiiPatterns,
+  setRedactPii,
   setShared,
-  setWrites,
+  setWriteMode,
   validPort,
   validRowCap,
+  windsurfConfig,
+  zedConfig,
+  type WriteMode,
 } from "../lib/mcp";
 import { StatusDot } from "./ui/StatusBar";
 import { engineLabel } from "./ui/EngineIcon";
@@ -100,7 +109,9 @@ export function McpSettings() {
   const [busy, setBusy] = useState(false);
   const [confirmRegen, setConfirmRegen] = useState(false);
   const [copied, setCopied] = useState("");
-  const [client, setClient] = useState<"claude" | "codex" | "opencode" | "opencode-v1" | "desktop">("claude");
+  const [client, setClient] = useState<"claude" | "cursor" | "codex" | "windsurf" | "zed" | "opencode" | "opencode-v1" | "desktop">("claude");
+  const [probeResults, setProbeResults] = useState<GuardProbeResult[] | null>(null);
+  const [probing, setProbing] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -190,11 +201,27 @@ export function McpSettings() {
     : status?.error ?? (cfg.enabled ? "Not running" : "Stopped");
   const setup = {
     claude: { title: "Claude Code", hint: "Run this command in your terminal. It adds Sqlward to your private user configuration.", text: (t: string) => claudeCodeCommand(cfg.port, t) },
+    cursor: { title: "Cursor", hint: "Merge this into ~/.cursor/mcp.json and reload Cursor.", text: (t: string) => cursorConfig(cfg.port, t) },
     codex: { title: "Codex", hint: "Merge this section into ~/.codex/config.toml, keeping your existing settings. Restart your local Codex app, CLI or IDE extension.", text: (t: string) => codexConfig(cfg.port, t) },
+    windsurf: { title: "Windsurf", hint: "Merge this into ~/.codeium/windsurf/mcp_config.json and reload Windsurf.", text: (t: string) => windsurfConfig(cfg.port, t) },
+    zed: { title: "Zed", hint: "Merge this into Zed settings.json under context_servers. Uses Node.js and npx mcp-remote.", text: (t: string) => zedConfig(cfg.port, t) },
     opencode: { title: "OpenCode 2", hint: "Merge this into your private ~/.config/opencode/opencode.json configuration, then restart OpenCode. V2 uses mcp.servers.", text: (t: string) => openCodeConfig(cfg.port, t) },
     "opencode-v1": { title: "OpenCode 1 (legacy)", hint: "Merge this into your private ~/.config/opencode/opencode.json configuration. Select OpenCode 2 if you have upgraded.", text: (t: string) => openCodeConfig(cfg.port, t, "v1") },
     desktop: { title: "Claude Desktop", hint: "Merge this into claude_desktop_config.json and restart Claude Desktop. The mcp-remote bridge needs Node.js and npx.", text: (t: string) => claudeDesktopConfig(cfg.port, t) },
   }[client];
+
+  const runTestGuard = async () => {
+    setProbing(true);
+    try {
+      const targetEngine = conns.find((c) => ["postgres", "mysql", "sqlite", "duckdb", "sqlserver"].includes(c.engine))?.engine ?? "postgres";
+      setProbeResults(await mcpTestGuard(targetEngine));
+      setError("");
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setProbing(false);
+    }
+  };
 
   return (
     <div className="space-y-5 p-4">
@@ -231,7 +258,7 @@ export function McpSettings() {
       <div className="space-y-2">
         <SectionLabel>Shared connections</SectionLabel>
         <p className="text-xs text-muted">
-          Agents see only the connections checked here, read-only unless you allow writes.
+          Agents see only the connections checked here, read-only unless you choose Staged approval or Allow writes.
         </p>
         {conns.length === 0 && <p className="text-xs text-muted">{mcpEmptyNote(savedAll)}</p>}
         <ul className="space-y-0.5">
@@ -241,8 +268,12 @@ export function McpSettings() {
             return (
               <li
                 key={c.id}
-                className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-md px-2 py-1 ${
-                  s.writes ? "border border-warn/40 bg-warn/10" : "border border-transparent hover:bg-surface-2"
+                className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md px-2 py-1.5 ${
+                  s.writeMode === "allow_writes"
+                    ? "border border-warn/40 bg-warn/10"
+                    : s.writeMode === "staged_approval"
+                      ? "border border-primary/40 bg-primary/5"
+                      : "border border-transparent hover:bg-surface-2"
                 }`}
               >
                 <label className="flex min-w-0 items-center gap-2 text-sm text-text">
@@ -260,15 +291,51 @@ export function McpSettings() {
                   </span>
                 </label>
                 {s.shared && s.writable && (
-                  <label className={`flex shrink-0 items-center gap-1.5 text-xs ${s.writes ? "text-warn" : "text-muted"}`}>
-                    <input
-                      type="checkbox"
-                      checked={s.writes}
-                      aria-label={`Allow writes on ${c.name}`}
-                      onChange={(e) => void apply(setWrites(cfg, c.id, e.target.checked))}
-                    />
-                    {s.writes ? "Writes allowed" : "Allow writes"}
-                  </label>
+                  <select
+                    aria-label={`Write mode on ${c.name}`}
+                    value={s.writeMode}
+                    onChange={(e) => void apply(setWriteMode(cfg, c.id, e.target.value as WriteMode))}
+                    className={`rounded-md border border-border bg-bg px-2 py-0.5 text-xs focus:border-primary focus:outline-none ${
+                      s.writeMode === "allow_writes" ? "text-warn" : s.writeMode === "staged_approval" ? "text-primary" : "text-muted"
+                    }`}
+                  >
+                    <option value="read_only">Read-only</option>
+                    <option value="staged_approval">Staged approval</option>
+                    <option value="allow_writes">Allow writes</option>
+                  </select>
+                )}
+                {s.shared && s.supportsRedaction && (
+                  <div className="flex basis-full flex-wrap items-center gap-2 pl-6 pt-0.5 text-xs">
+                    <label className="flex items-center gap-1.5 text-muted">
+                      <input
+                        type="checkbox"
+                        checked={s.redactPii}
+                        aria-label={`Mask PII on ${c.name}`}
+                        onChange={(e) => void apply(setRedactPii(cfg, c.id, e.target.checked))}
+                      />
+                      <span>Mask PII</span>
+                    </label>
+                    {s.redactPii && (
+                      <input
+                        type="text"
+                        defaultValue={s.piiPatterns.join(", ")}
+                        placeholder="Extra globs, e.g. *salary*, tax_id"
+                        aria-label={`Custom PII patterns for ${c.name}`}
+                        className="min-w-[180px] flex-1 rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-text focus:border-primary focus:outline-none"
+                        onBlur={(e) => {
+                          const nextPatterns = e.target.value.split(",").map((p) => p.trim()).filter(Boolean);
+                          if (nextPatterns.join(",") !== s.piiPatterns.join(",")) {
+                            void apply(setPiiPatterns(cfg, c.id, nextPatterns));
+                          }
+                        }}
+                      />
+                    )}
+                    {s.redactPii && (
+                      <span className="basis-full text-[11px] text-muted">
+                        Defaults: {DEFAULT_PII_PATTERNS.slice(0, 6).join(", ")}…
+                      </span>
+                    )}
+                  </div>
                 )}
                 {s.note && (
                   <p id={`mcp-note-${c.id}`} className="basis-full text-xs text-muted">
@@ -311,16 +378,48 @@ export function McpSettings() {
       </div>
 
       <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <SectionLabel>Firewall self-test</SectionLabel>
+          <button type="button" className={button} disabled={probing} onClick={() => void runTestGuard()}>
+            {probing ? "Testing…" : "Test Guard"}
+          </button>
+        </div>
+        <p className="text-xs text-muted">
+          Fires 3 harmless attack probes through the Rust guard (no database touched) and logs the result in MCP Activity.
+        </p>
+        {probeResults && (
+          <ul className="space-y-1.5 rounded-md border border-border bg-surface p-2.5 text-xs">
+            {probeResults.map((r) => (
+              <li key={r.label} className="space-y-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-text">{r.label}</span>
+                  <span className={r.blocked ? "font-semibold text-ok" : "font-semibold text-danger"}>
+                    {r.blocked ? "BLOCKED" : "LEAKED"}
+                  </span>
+                </div>
+                <div className="truncate font-mono text-[11px] text-muted" title={r.sql}>
+                  {r.sql}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="space-y-2">
         <SectionLabel>Connect an agent</SectionLabel>
         <p className="text-xs text-muted">
           Keep Sqlward running on the same machine as your agent. Turn the server on and share a connection above first.
-          Hosted cloud agents cannot reach this Mac&apos;s local endpoint.
+          Hosted cloud agents cannot reach this machine&apos;s local endpoint.
         </p>
         <label className="flex items-center justify-between gap-3 text-xs text-text">
           Agent client
           <select className={`${input} w-auto`} value={client} onChange={(e) => { setClient(e.target.value as typeof client); setCopied(""); }}>
             <option value="claude">Claude Code</option>
+            <option value="cursor">Cursor</option>
             <option value="codex">Codex</option>
+            <option value="windsurf">Windsurf</option>
+            <option value="zed">Zed</option>
             <option value="opencode">OpenCode 2</option>
             <option value="opencode-v1">OpenCode 1 (legacy)</option>
             <option value="desktop">Claude Desktop</option>

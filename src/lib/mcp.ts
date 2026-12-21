@@ -3,8 +3,32 @@
  * snippets, the masked token, allowlist edits and the same bounds `McpConfig::validate`
  * enforces in Rust.
  */
-import type { ConnConfig, McpConfig, McpConn } from "./commands";
+import type { ConnConfig, McpConfig, McpConn, WriteMode } from "./commands";
 import { AGENT_NOTE, AGENT_REV, MONGODB_AGENT_SINCE, REDIS_AGENT_SINCE, capsOf, profileOf } from "./profiles";
+
+export type { WriteMode };
+
+/** Default case-insensitive column/field globs masked in Rust when PII redaction is enabled. */
+export const DEFAULT_PII_PATTERNS = [
+  "*password*",
+  "*passwd*",
+  "*secret*",
+  "*token*",
+  "*api_key*",
+  "*apikey*",
+  "*ssn*",
+  "*email*",
+  "*phone*",
+  "*mobile*",
+  "*credit_card*",
+  "*card_number*",
+] as const;
+
+export function effectiveWriteMode(entry: Pick<McpConn, "writes" | "write_mode"> | undefined): WriteMode {
+  if (!entry) return "read_only";
+  if (entry.write_mode) return entry.write_mode;
+  return entry.writes ? "allow_writes" : "read_only";
+}
 
 /** Shown under every DuckDB connection in Settings → MCP: the first agent call turns
  *  external access off and locks the instance's configuration (`harden_duckdb` in
@@ -70,22 +94,103 @@ export function claudeDesktopConfig(port: number, token: string): string {
   return JSON.stringify(cfg, null, 2);
 }
 
+/** Cursor (`~/.cursor/mcp.json`): native Streamable HTTP with bearer header. */
+export function cursorConfig(port: number, token: string): string {
+  return JSON.stringify({
+    mcpServers: {
+      sqlward: {
+        url: mcpUrl(port),
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    },
+  }, null, 2);
+}
+
+/** Windsurf (`~/.codeium/windsurf/mcp_config.json`): `serverUrl` with bearer header. */
+export function windsurfConfig(port: number, token: string): string {
+  return JSON.stringify({
+    mcpServers: {
+      sqlward: {
+        serverUrl: mcpUrl(port),
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    },
+  }, null, 2);
+}
+
+/** Zed (`settings.json` `context_servers`): bridges local HTTP via `mcp-remote`. */
+export function zedConfig(port: number, token: string): string {
+  return JSON.stringify({
+    context_servers: {
+      sqlward: {
+        command: {
+          path: "npx",
+          args: ["-y", "mcp-remote", mcpUrl(port), "--allow-http", "--header", "Authorization:${AUTH_HEADER}"],
+          env: { AUTH_HEADER: `Bearer ${token}` },
+        },
+      },
+    },
+  }, null, 2);
+}
+
 /** Dots plus the last four characters — enough to tell tokens apart, never enough to use. */
 export function maskToken(token: string): string {
   if (!token) return "";
   return "•".repeat(12) + (token.length > 8 ? token.slice(-4) : "");
 }
 
-/** Share (read-only) or unshare a connection. */
+/** Share (read-only, PII masking on by default) or unshare a connection. */
 export function setShared(cfg: McpConfig, id: string, shared: boolean): McpConfig {
   const rest = cfg.connections.filter((c) => c.id !== id);
   const had = cfg.connections.find((c) => c.id === id);
-  return { ...cfg, connections: shared ? [...rest, had ?? { id, writes: false, rev: AGENT_REV }] : rest };
+  return {
+    ...cfg,
+    connections: shared
+      ? [
+          ...rest,
+          had ?? {
+            id,
+            writes: false,
+            write_mode: "read_only",
+            rev: AGENT_REV,
+            redact_pii: true,
+            pii_patterns: [],
+          },
+        ]
+      : rest,
+  };
 }
 
-/** Allow or forbid writes on an already-shared connection. */
+/** Allow or forbid direct writes on an already-shared connection. */
 export function setWrites(cfg: McpConfig, id: string, writes: boolean): McpConfig {
-  return { ...cfg, connections: cfg.connections.map((c) => (c.id === id ? { ...c, writes } : c)) };
+  return setWriteMode(cfg, id, writes ? "allow_writes" : "read_only");
+}
+
+/** Set the explicit write policy (`read_only` | `staged_approval` | `allow_writes`), keeping legacy `writes` in sync. */
+export function setWriteMode(cfg: McpConfig, id: string, mode: WriteMode): McpConfig {
+  return {
+    ...cfg,
+    connections: cfg.connections.map((c) =>
+      c.id === id ? { ...c, write_mode: mode, writes: mode === "allow_writes" } : c,
+    ),
+  };
+}
+
+/** Toggle per-connection Rust PII column/field redaction on a shared connection. */
+export function setRedactPii(cfg: McpConfig, id: string, redact_pii: boolean): McpConfig {
+  return {
+    ...cfg,
+    connections: cfg.connections.map((c) => (c.id === id ? { ...c, redact_pii } : c)),
+  };
+}
+
+/** Update custom case-insensitive glob patterns merged with `DEFAULT_PII_PATTERNS`. */
+export function setPiiPatterns(cfg: McpConfig, id: string, patterns: string[]): McpConfig {
+  const cleaned = patterns.map((p) => p.trim()).filter(Boolean);
+  return {
+    ...cfg,
+    connections: cfg.connections.map((c) => (c.id === id ? { ...c, pii_patterns: cleaned } : c)),
+  };
 }
 
 export interface McpRowState {
@@ -93,8 +198,13 @@ export interface McpRowState {
   shareable: boolean;
   shared: boolean;
   writes: boolean;
-  /** Whether "allow writes" means anything: not for MongoDB or Redis, whose agent tools only read. */
+  /** Whether write policies apply: not for MongoDB, Redis, or TiDB, whose agent tools only read. */
   writable: boolean;
+  writeMode: WriteMode;
+  redactPii: boolean;
+  piiPatterns: string[];
+  /** True for SQL and MongoDB connections where row/document redaction applies. */
+  supportsRedaction: boolean;
   /** Why it cannot be shared; null when it can. */
   note: string | null;
 }
@@ -104,11 +214,23 @@ export interface McpRowState {
  *  refuses it either way (`agent_block_reasons` in `profiles.rs`), and the panel drops the
  *  entry (`pruneUnshareable`). */
 export function mcpRowState(conn: Pick<ConnConfig, "engine" | "profile">, shared: McpConn | undefined): McpRowState {
+  const supportsRedaction = conn.engine !== "redis";
   if (capsOf(conn.engine, conn.profile).agents) {
     // An entry from before the product opened to agents reads unshared: sharing it again confirms it.
     const live = shared && !entryStale(conn, shared);
     const writable = conn.engine !== "mongodb" && conn.engine !== "redis" && conn.profile !== "tidb";
-    return { shareable: true, shared: !!live, writes: writable && !!live && !!shared?.writes, writable, note: conn.profile === "tidb" ? "Always read-only for agents. Queries use a snapshot at query start. DDL protection depends on the SQL guard: use a SELECT-only database role." : null };
+    const writeMode: WriteMode = writable && live ? effectiveWriteMode(shared) : "read_only";
+    return {
+      shareable: true,
+      shared: !!live,
+      writes: writeMode === "allow_writes",
+      writable,
+      writeMode,
+      redactPii: !!live && !!shared?.redact_pii,
+      piiPatterns: live ? (shared?.pii_patterns ?? []) : [],
+      supportsRedaction,
+      note: conn.profile === "tidb" ? "Always read-only for agents. Queries use a snapshot at query start. DDL protection depends on the SQL guard: use a SELECT-only database role." : null,
+    };
   }
   const p = profileOf(conn.engine, conn.profile);
   const note = p
@@ -124,7 +246,17 @@ export function mcpRowState(conn: Pick<ConnConfig, "engine" | "profile">, shared
             : conn.engine === "meilisearch" || conn.engine === "qdrant" || conn.engine === "chroma" || conn.engine === "weaviate" || conn.engine === "influxdb"
               ? `Not available over MCP yet: Sqlward's agent guard has not been reviewed for ${conn.engine === "qdrant" ? "Qdrant" : conn.engine === "chroma" ? "ChromaDB" : conn.engine === "weaviate" ? "Weaviate" : conn.engine === "influxdb" ? "InfluxDB" : "Meilisearch"}.`
               : `Not available over MCP: this connection's profile (${conn.profile}) was saved by a newer Sqlward. Update Sqlward to manage it.`;
-  return { shareable: false, shared: false, writes: false, writable: false, note };
+  return {
+    shareable: false,
+    shared: false,
+    writes: false,
+    writable: false,
+    writeMode: "read_only",
+    redactPii: false,
+    piiPatterns: [],
+    supportsRedaction: false,
+    note,
+  };
 }
 
 /** The entry was confirmed before the saved profile's product opened to agents (`reconfirm_block`
@@ -150,7 +282,7 @@ export function pruneUnshareable(cfg: McpConfig, saved: readonly Pick<ConnConfig
     const c = by.get(e.id);
     return !!c && (!capsOf(c.engine, c.profile).agents || entryStale(c, e));
   };
-  const connections = cfg.connections.filter((e) => !stale(e)).map((e) => by.get(e.id)?.profile === "tidb" && e.writes ? { ...e, writes: false } : e);
+  const connections = cfg.connections.filter((e) => !stale(e)).map((e) => by.get(e.id)?.profile === "tidb" && (e.writes || e.write_mode && e.write_mode !== "read_only") ? { ...e, writes: false, write_mode: "read_only" as const } : e);
   return connections.length === cfg.connections.length && connections.every((e, i) => e === cfg.connections[i]) ? cfg : { ...cfg, connections };
 }
 

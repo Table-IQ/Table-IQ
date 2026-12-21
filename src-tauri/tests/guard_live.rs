@@ -119,3 +119,72 @@ async fn sqlserver_guards_refuse_writes_and_server_escape_commands() {
     assert!(guard_sql("sqlserver", "EXEC sp_configure 'xp_cmdshell', 1", true).is_err());
     assert_eq!(one(&d, "SELECT n FROM #guard_probe").await.unwrap().as_deref(), Some("7"));
 }
+
+/// Enumerate high-risk volatile `pg_catalog.pg_proc` families against the live Postgres server
+/// so server upgrades cannot introduce an unreviewed side-effect function.
+#[tokio::test]
+async fn postgres_volatile_side_effect_functions_are_audited() {
+    let Some(url) = live_url("TIQ_PG_URL") else { return };
+    let pg = sqlward_lib::drivers::postgres::PgDriver::connect(&url).await.unwrap();
+    let sql = "SELECT DISTINCT proname::text FROM pg_catalog.pg_proc \
+               WHERE pronamespace = 'pg_catalog'::regnamespace AND provolatile = 'v' AND ( \
+                 proname LIKE 'pg!_read!_file%' ESCAPE '!' OR proname LIKE 'pg!_read!_binary!_file%' ESCAPE '!' OR \
+                 proname LIKE 'pg!_ls!_%' ESCAPE '!' OR proname LIKE 'pg!_stat!_file%' ESCAPE '!' OR proname LIKE 'pg!_file!_%' ESCAPE '!' OR \
+                 proname LIKE 'lo!_%' ESCAPE '!' OR proname LIKE '%!_to!_xml%' ESCAPE '!' OR \
+                 proname LIKE 'pg!_advisory!_%' ESCAPE '!' OR proname LIKE 'pg!_try!_advisory!_%' ESCAPE '!' OR \
+                 proname LIKE 'pg!_stat!_reset%' ESCAPE '!' OR proname LIKE 'pg!_backup!_%' ESCAPE '!' OR \
+                 proname LIKE 'pg!_logical!_slot!_%' ESCAPE '!' OR proname LIKE 'pg!_replication!_slot!_%' ESCAPE '!' OR \
+                 proname LIKE '%!_replication!_slot' ESCAPE '!' OR proname LIKE 'pg!_execute!_%' ESCAPE '!' OR \
+                 proname LIKE 'binary!_upgrade!_%' ESCAPE '!' OR proname IN ( \
+                   'pg_import_system_collations', 'pg_terminate_backend', 'pg_cancel_backend', \
+                   'pg_reload_conf', 'pg_promote', 'pg_rotate_logfile', 'pg_switch_wal', \
+                   'pg_create_restore_point', 'pg_log_backend_memory_contexts', \
+                   'pg_wal_replay_pause', 'pg_wal_replay_resume', 'set_config', 'ts_stat', 'ts_rewrite' \
+                 ) \
+               ) ORDER BY 1";
+    let res = rows_of(&pg, &[sql.to_string()], 500, &CancelToken::new()).await.unwrap();
+    assert!(!res.rows.is_empty(), "expected pg_proc audit query to return rows");
+    for row in &res.rows {
+        let name = row[0].as_deref().expect("proname");
+        assert!(
+            guard_sql("postgres", &format!("SELECT {name}()"), true).is_err(),
+            "unreviewed volatile pg_proc function escaped guard: {name}"
+        );
+    }
+}
+
+/// Enumerate high-risk SQL Server extended/OLE/config procedures against the live server
+/// so server upgrades cannot introduce an unreviewed escape procedure.
+#[tokio::test]
+async fn sqlserver_dangerous_procs_are_audited() {
+    let Some(ado) = live_url("TIQ_MSSQL_URL") else { return };
+    let cfg = tiberius::Config::from_ado_string(&ado).expect("SQL Server test connection string");
+    let mut user = String::new();
+    let mut password = String::new();
+    let mut database = "master".to_string();
+    for pair in ado.split(';') {
+        if let Some((k, v)) = pair.split_once('=') {
+            match k.trim().to_ascii_lowercase().as_str() {
+                "user id" | "uid" => user = v.trim().into(),
+                "password" | "pwd" => password = v.trim().into(),
+                "database" | "initial catalog" => database = v.trim().into(),
+                _ => {}
+            }
+        }
+    }
+    let address = cfg.get_addr();
+    let (host, port) = address.rsplit_once(':').expect("host:port");
+    let d = sqlward_lib::drivers::sqlserver::SqlServerDriver::connect(host, port.parse().unwrap(), &database, &user, &password, "prefer").await.unwrap();
+    let sql = "SELECT DISTINCT name FROM sys.all_objects \
+               WHERE type IN ('X', 'P', 'PC') AND (name LIKE 'xp[_]%' OR name LIKE 'sp[_]OA%' OR name IN ('sp_configure', 'sp_execute_external_script')) \
+               ORDER BY name";
+    let res = rows_of(&d, &[sql.to_string()], 500, &CancelToken::new()).await.unwrap();
+    assert!(!res.rows.is_empty(), "expected sys.all_objects audit query to return rows");
+    for row in &res.rows {
+        let name = row[0].as_deref().expect("proc name");
+        assert!(
+            guard_sql("sqlserver", &format!("EXEC {name}"), true).is_err(),
+            "unreviewed SQL Server procedure escaped guard: {name}"
+        );
+    }
+}

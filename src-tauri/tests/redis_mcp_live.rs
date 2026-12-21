@@ -100,7 +100,7 @@ async fn start(url: &str, acl: Option<&str>, rev: u32, writes: bool, row_cap: us
     let cfg = McpConfig {
         enabled: true,
         row_cap,
-        connections: ["redis", "redis-acl", "redis-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev }).to_vec(),
+        connections: ["redis", "redis-acl", "redis-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() }).to_vec(),
         ..McpConfig::default()
     };
     let host: Arc<dyn Host> = Arc::new(state);
