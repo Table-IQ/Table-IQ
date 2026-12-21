@@ -1840,7 +1840,7 @@ pub async fn diff_schemas(
 }
 
 /// Convert an all-Utf8 result batch to nullable string rows.
-fn batch_to_rows(batch: &RecordBatch) -> Vec<Vec<Option<String>>> {
+pub(crate) fn batch_to_rows(batch: &RecordBatch) -> Vec<Vec<Option<String>>> {
     use arrow::array::{Array, StringArray};
     let cols: Vec<Option<&StringArray>> = (0..batch.num_columns())
         .map(|i| batch.column(i).as_any().downcast_ref::<StringArray>())

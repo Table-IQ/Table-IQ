@@ -3,6 +3,9 @@ import {
   claudeCodeCommand,
   claudeDesktopConfig,
   codexConfig,
+  cursorConfig,
+  windsurfConfig,
+  zedConfig,
   openCodeConfig,
   isMcpEngine,
   mcpEmptyNote,
@@ -12,6 +15,10 @@ import {
   pruneUnshareable,
   setShared,
   setWrites,
+  setWriteMode,
+  setRedactPii,
+  setPiiPatterns,
+  effectiveWriteMode,
   validPort,
   validRowCap,
 } from "./mcp";
@@ -58,6 +65,23 @@ describe("MCP copy-config snippets", () => {
     expect(s.args).toContain("http://127.0.0.1:9000/mcp");
     expect(s.env.AUTH_HEADER).toBe("Bearer tok");
   });
+
+  it("builds Cursor, Windsurf and Zed configs with the sqlward key", () => {
+    const cursor = JSON.parse(cursorConfig(7431, "tok"));
+    expect(cursor.mcpServers.sqlward).toEqual({
+      url: "http://127.0.0.1:7431/mcp",
+      headers: { Authorization: "Bearer tok" },
+    });
+    const windsurf = JSON.parse(windsurfConfig(7431, "tok"));
+    expect(windsurf.mcpServers.sqlward).toEqual({
+      serverUrl: "http://127.0.0.1:7431/mcp",
+      headers: { Authorization: "Bearer tok" },
+    });
+    const zed = JSON.parse(zedConfig(7431, "tok"));
+    expect(zed.context_servers.sqlward.command.path).toBe("npx");
+    expect(zed.context_servers.sqlward.command.args).toContain("mcp-remote");
+    expect(zed.context_servers.sqlward.command.env.AUTH_HEADER).toBe("Bearer tok");
+  });
 });
 
 describe("maskToken", () => {
@@ -74,18 +98,36 @@ describe("maskToken", () => {
 });
 
 describe("allowlist edits", () => {
-  it("shares read-only by default and unsharing drops the entry", () => {
+  it("shares read-only with PII redaction on by default and unsharing drops the entry", () => {
     const on = setShared(base, "c1", true);
-    expect(on.connections).toEqual([{ id: "c1", writes: false, rev: AGENT_REV }]);
+    expect(on.connections).toEqual([
+      { id: "c1", writes: false, write_mode: "read_only", rev: AGENT_REV, redact_pii: true, pii_patterns: [] },
+    ]);
     expect(setShared(on, "c1", true).connections).toHaveLength(1);
     expect(setShared(on, "c1", false).connections).toEqual([]);
     expect(base.connections).toEqual([]); // pure
   });
 
-  it("toggles writes only on a shared connection", () => {
+  it("toggles write modes and keeps legacy writes flag synchronized", () => {
     const on = setShared(base, "c1", true);
-    expect(setWrites(on, "c1", true).connections).toEqual([{ id: "c1", writes: true, rev: AGENT_REV }]);
+    expect(setWrites(on, "c1", true).connections[0]).toMatchObject({ writes: true, write_mode: "allow_writes" });
+    expect(setWriteMode(on, "c1", "staged_approval").connections[0]).toMatchObject({
+      writes: false,
+      write_mode: "staged_approval",
+    });
+    expect(effectiveWriteMode({ writes: true })).toBe("allow_writes");
+    expect(effectiveWriteMode({ writes: false })).toBe("read_only");
+    expect(effectiveWriteMode({ writes: false, write_mode: "staged_approval" })).toBe("staged_approval");
     expect(setWrites(base, "c2", true).connections).toEqual([]);
+  });
+
+  it("updates PII redaction flag and trims custom glob patterns", () => {
+    const on = setShared(base, "c1", true);
+    expect(setRedactPii(on, "c1", false).connections[0].redact_pii).toBe(false);
+    expect(setPiiPatterns(on, "c1", [" *salary* ", "", "tax_id"]).connections[0].pii_patterns).toEqual([
+      "*salary*",
+      "tax_id",
+    ]);
   });
 });
 
@@ -114,7 +156,10 @@ describe("mcpRowState (a connection's row in Settings → MCP)", () => {
 
   it("CockroachDB is shareable, and an entry from before it opened reads unshared until it is shared again", () => {
     const crdb = { engine: "postgres", profile: "cockroachdb" } as const;
-    expect(mcpRowState(crdb, undefined)).toEqual({ shareable: true, shared: false, writes: false, writable: true, note: null });
+    expect(mcpRowState(crdb, undefined)).toEqual({
+      shareable: true, shared: false, writes: false, writable: true,
+      writeMode: "read_only", redactPii: false, piiPatterns: [], supportsRedaction: true, note: null,
+    });
     expect(mcpRowState(crdb, { id: "c1", writes: true })).toMatchObject({ shareable: true, shared: false, writes: false });
     expect(mcpRowState(crdb, { id: "c1", writes: true, rev: 0 })).toMatchObject({ shared: false, writes: false });
     expect(mcpRowState(crdb, { id: "c1", writes: true, rev: AGENT_REV })).toMatchObject({ shared: true, writes: true });
@@ -133,10 +178,17 @@ describe("mcpRowState (a connection's row in Settings → MCP)", () => {
   });
 
   it("the base engines and their vendor-named selves stay shareable and mirror the allowlist", () => {
-    expect(mcpRowState({ engine: "postgres" }, undefined)).toEqual({ shareable: true, shared: false, writes: false, writable: true, note: null });
-    expect(mcpRowState({ engine: "postgres", profile: null }, on)).toEqual({ shareable: true, shared: true, writes: true, writable: true, note: null });
+    expect(mcpRowState({ engine: "postgres" }, undefined)).toEqual({
+      shareable: true, shared: false, writes: false, writable: true,
+      writeMode: "read_only", redactPii: false, piiPatterns: [], supportsRedaction: true, note: null,
+    });
+    expect(mcpRowState({ engine: "postgres", profile: null }, on)).toEqual({
+      shareable: true, shared: true, writes: true, writable: true,
+      writeMode: "allow_writes", redactPii: false, piiPatterns: [], supportsRedaction: true, note: null,
+    });
     expect(mcpRowState({ engine: "postgres", profile: "neon" }, { id: "c1", writes: false })).toEqual({
-      shareable: true, shared: true, writes: false, writable: true, note: null,
+      shareable: true, shared: true, writes: false, writable: true,
+      writeMode: "read_only", redactPii: false, piiPatterns: [], supportsRedaction: true, note: null,
     });
     expect(mcpRowState({ engine: "sqlite" }, undefined).shareable).toBe(true);
   });
@@ -172,7 +224,9 @@ describe("pruneUnshareable (allowlist entries for connections that can no longer
     const old: McpConfig = { ...base, connections: [{ id: "cr", writes: true }] };
     expect(pruneUnshareable(old, crdb).connections).toEqual([]);
     const again = setShared(pruneUnshareable(old, crdb), "cr", true);
-    expect(again.connections).toEqual([{ id: "cr", writes: false, rev: AGENT_REV }]);
+    expect(again.connections).toEqual([
+      { id: "cr", writes: false, write_mode: "read_only", rev: AGENT_REV, redact_pii: true, pii_patterns: [] },
+    ]);
     expect(pruneUnshareable(again, crdb)).toBe(again);
   });
 
@@ -206,7 +260,10 @@ describe("MongoDB over MCP", () => {
   const mongo = { engine: "mongodb", profile: null } as const;
 
   it("is shareable but never writable, whatever the allowlist entry says", () => {
-    expect(mcpRowState(mongo, undefined)).toEqual({ shareable: true, shared: false, writes: false, writable: false, note: null });
+    expect(mcpRowState(mongo, undefined)).toEqual({
+      shareable: true, shared: false, writes: false, writable: false,
+      writeMode: "read_only", redactPii: false, piiPatterns: [], supportsRedaction: true, note: null,
+    });
     const row = mcpRowState(mongo, { id: "m", writes: true, rev: AGENT_REV });
     expect(row).toMatchObject({ shared: true, writes: false, writable: false });
   });
@@ -219,7 +276,9 @@ describe("MongoDB over MCP", () => {
     const saved = [{ id: "m", engine: "mongodb", profile: null }] as const;
     expect(pruneUnshareable(old, saved).connections).toEqual([]);
     const again = setShared(pruneUnshareable(old, saved), "m", true);
-    expect(again.connections).toEqual([{ id: "m", writes: false, rev: AGENT_REV }]);
+    expect(again.connections).toEqual([
+      { id: "m", writes: false, write_mode: "read_only", rev: AGENT_REV, redact_pii: true, pii_patterns: [] },
+    ]);
     expect(pruneUnshareable(again, saved)).toBe(again);
     expect(AGENT_REV).toBeGreaterThanOrEqual(MONGODB_AGENT_SINCE);
   });
@@ -229,7 +288,10 @@ describe("Redis over MCP", () => {
   const redis = { engine: "redis", profile: null } as const;
 
   it("is shareable but never writable, whatever the allowlist entry says", () => {
-    expect(mcpRowState(redis, undefined)).toEqual({ shareable: true, shared: false, writes: false, writable: false, note: null });
+    expect(mcpRowState(redis, undefined)).toEqual({
+      shareable: true, shared: false, writes: false, writable: false,
+      writeMode: "read_only", redactPii: false, piiPatterns: [], supportsRedaction: false, note: null,
+    });
     expect(mcpRowState(redis, { id: "r", writes: true, rev: AGENT_REV })).toMatchObject({ shared: true, writes: false, writable: false });
   });
 
@@ -241,7 +303,9 @@ describe("Redis over MCP", () => {
     const saved = [{ id: "r", engine: "redis", profile: null }] as const;
     expect(pruneUnshareable(old, saved).connections).toEqual([]);
     const again = setShared(pruneUnshareable(old, saved), "r", true);
-    expect(again.connections).toEqual([{ id: "r", writes: false, rev: AGENT_REV }]);
+    expect(again.connections).toEqual([
+      { id: "r", writes: false, write_mode: "read_only", rev: AGENT_REV, redact_pii: true, pii_patterns: [] },
+    ]);
     expect(pruneUnshareable(again, saved)).toBe(again);
   });
 

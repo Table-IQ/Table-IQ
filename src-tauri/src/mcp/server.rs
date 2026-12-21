@@ -26,12 +26,15 @@ use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 
 use super::guard::{self, guard_sql, read_only_stmts};
-use super::{mongo, record, redis, Activity, McpConfig, McpConn};
+use super::proposals::{self, ApprovedProposalResult, ProposalDecision, ProposalQueue, StagedProposal, DEFAULT_APPROVAL_TIMEOUT};
+use super::redact;
+use super::{load_config, mongo, record, redis, Activity, McpConfig, McpConn, WriteMode};
 use crate::connections::ConnConfig;
+use crate::drivers::exec::first_keyword;
 use crate::drivers::{DriverError, SqlDriver};
 use crate::profiles;
 use crate::ipc::connect::{
-    cancel_registered, ckey, connect_inner, not_restoring, rows_of, ConnState,
+    batch_to_rows, cancel_registered, ckey, connect_inner, not_restoring, rows_of, ConnState,
     Rows,
 };
 use crate::drivers::CancelToken;
@@ -68,12 +71,17 @@ const SQL_ENGINES: [&str; 5] = ["postgres", "mysql", "sqlite", "duckdb", "sqlser
 /// `AppHandle`), or a bare one in tests.
 pub trait Host: Send + Sync + 'static {
     fn conns(&self) -> &ConnState;
+    fn notify_proposals_changed(&self) {}
 }
 
 impl<R: tauri::Runtime> Host for tauri::AppHandle<R> {
     fn conns(&self) -> &ConnState {
         use tauri::Manager;
         self.state::<ConnState>().inner()
+    }
+    fn notify_proposals_changed(&self) {
+        use tauri::Emitter;
+        let _ = self.emit(proposals::PROPOSALS_CHANGED_EVENT, ());
     }
 }
 
@@ -219,6 +227,25 @@ struct RunQueryArgs {
     max_rows: Option<usize>,
 }
 
+#[derive(Deserialize, schemars::JsonSchema)]
+struct ProposeWriteArgs {
+    /// A connection id from `list_connections` configured in Staged Approval mode.
+    connection_id: String,
+    /// Exactly one SQL statement to stage for human review in Sqlward.
+    sql: String,
+    /// Optional short explanation shown to the human reviewer.
+    reason: Option<String>,
+}
+
+#[derive(Serialize)]
+struct McpQueryResult {
+    columns: Vec<String>,
+    rows: Vec<Vec<Option<String>>>,
+    truncated: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    masked_columns: Vec<String>,
+}
+
 #[derive(Serialize)]
 struct ConnSummary {
     id: String,
@@ -239,21 +266,55 @@ pub(crate) struct TiqMcp {
     host: Arc<dyn Host>,
     cfg: Arc<McpConfig>,
     slots: Slots,
+    proposals: Arc<ProposalQueue>,
     /// [`TOOL_TIMEOUT`]; shorter in tests.
     timeout: Duration,
+    /// [`DEFAULT_APPROVAL_TIMEOUT`]; shorter in tests.
+    approval_timeout: Duration,
     tool_router: ToolRouter<Self>,
 }
 
-/// A tool's result and the row count its activity entry shows.
-pub(super) type Done = Result<(String, Option<usize>), String>;
+/// A tool's serialized output plus activity metadata.
+#[derive(Debug)]
+pub(super) struct ToolOut {
+    pub body: String,
+    pub rows: Option<usize>,
+    pub masked_cols: usize,
+    pub status: Option<String>,
+}
+
+impl ToolOut {
+    pub(super) fn ok(body: String, rows: Option<usize>) -> Self {
+        Self { body, rows, masked_cols: 0, status: None }
+    }
+}
+
+pub(super) type Done = Result<ToolOut, String>;
 
 pub(super) fn json<T: Serialize>(v: &T) -> Result<String, String> {
     serde_json::to_string(v).map_err(|e| e.to_string())
 }
 
+fn is_guard_refusal(msg: &str) -> bool {
+    msg.starts_with(guard::WRITE_REFUSAL)
+        || msg.contains("is not allowed")
+        || msg.contains("are not allowed")
+        || msg.contains("not available over MCP")
+        || msg.contains("not shared over MCP")
+        || msg.contains("always read-only")
+}
+
 impl TiqMcp {
     fn new(host: Arc<dyn Host>, cfg: Arc<McpConfig>, slots: Slots) -> Self {
-        Self { host, cfg, slots, timeout: TOOL_TIMEOUT, tool_router: Self::tool_router() }
+        Self {
+            host,
+            cfg,
+            slots,
+            proposals: proposals::global().clone(),
+            timeout: TOOL_TIMEOUT,
+            approval_timeout: DEFAULT_APPROVAL_TIMEOUT,
+            tool_router: Self::tool_router(),
+        }
     }
 
     /// Run a tool body bounded — on the query slots for `run_query`, the metadata slots
@@ -272,13 +333,17 @@ impl TiqMcp {
         // The tools that can run long on the database, MongoDB's and Redis's reads included, take query slots.
         let long = matches!(tool, "run_query" | "mongo_find" | "mongo_count" | "mongo_aggregate" | "redis_scan" | "redis_get");
         let sem = if long { &self.slots.query } else { &self.slots.meta };
-        let res = bounded(sem, self.timeout, work, on_timeout).await.and_then(|(s, n)| {
-            if s.len() > MAX_RESPONSE_BYTES {
+        let res = bounded(sem, self.timeout, work, on_timeout).await.and_then(|out| {
+            if out.body.len() > MAX_RESPONSE_BYTES {
                 Err(format!("The response is larger than {} MB; narrow the request.", MAX_RESPONSE_BYTES >> 20))
             } else {
-                Ok((s, n))
+                Ok(out)
             }
         });
+        let (rows, masked_cols, status) = match &res {
+            Ok(out) => (out.rows, out.masked_cols, out.status.clone()),
+            Err(e) => (None, 0, is_guard_refusal(e).then(|| "blocked".to_string())),
+        };
         record(Activity {
             seq: 0,
             ts_ms: 0,
@@ -286,13 +351,382 @@ impl TiqMcp {
             tool: tool.into(),
             conn_id: conn.map(Into::into),
             sql: sql.map(Into::into),
-            rows: res.as_ref().ok().and_then(|(_, n)| *n),
+            rows,
             ms: t0.elapsed().as_millis() as u64,
             ok: res.is_ok(),
             error: res.as_ref().err().cloned(),
+            masked_cols,
+            status,
         });
-        res.map(|(s, _)| s)
+        res.map(|out| out.body)
     }
+
+    /// Validate a staged write against both saved and live engine rules, gather an optional
+    /// non-executing `EXPLAIN` preview, enqueue for human review, and wait outside query slots.
+    async fn stage_and_wait(
+        &self,
+        ext: &Extensions,
+        conn: &ConnConfig,
+        entry: &McpConn,
+        tool: &str,
+        sql: String,
+        reason: Option<String>,
+    ) -> Result<String, String> {
+        let client = client_name(ext);
+        let t0 = Instant::now();
+        let saved_engine = profiles::guard_engine(&conn.engine, conn.profile.as_deref(), None);
+        if saved_engine == "tidb" {
+            let err = "TiDB is always read-only for agents; staged writes are not available on TiDB.".to_string();
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client,
+                tool: tool.into(),
+                conn_id: Some(conn.id.clone()),
+                sql: Some(sql),
+                rows: None,
+                ms: t0.elapsed().as_millis() as u64,
+                ok: false,
+                error: Some(err.clone()),
+                masked_cols: 0,
+                status: Some("blocked".into()),
+            });
+            return Err(err);
+        }
+        if let Err(e) = guard_sql(saved_engine, &sql, true) {
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client,
+                tool: tool.into(),
+                conn_id: Some(conn.id.clone()),
+                sql: Some(sql),
+                rows: None,
+                ms: t0.elapsed().as_millis() as u64,
+                ok: false,
+                error: Some(e.clone()),
+                masked_cols: 0,
+                status: Some("blocked".into()),
+            });
+            return Err(e);
+        }
+        let drv = match session(self.host.as_ref(), conn, entry.rev).await {
+            Ok(d) => d,
+            Err(e) => {
+                record(Activity {
+                    seq: 0,
+                    ts_ms: 0,
+                    client,
+                    tool: tool.into(),
+                    conn_id: Some(conn.id.clone()),
+                    sql: Some(sql),
+                    rows: None,
+                    ms: t0.elapsed().as_millis() as u64,
+                    ok: false,
+                    error: Some(e.clone()),
+                    masked_cols: 0,
+                    status: None,
+                });
+                return Err(e);
+            }
+        };
+        let live_engine = profiles::guard_engine(&conn.engine, conn.profile.as_deref(), drv.detected_product().as_deref());
+        if live_engine == "tidb" {
+            let err = "TiDB is always read-only for agents; staged writes are not available on TiDB.".to_string();
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client,
+                tool: tool.into(),
+                conn_id: Some(conn.id.clone()),
+                sql: Some(sql),
+                rows: None,
+                ms: t0.elapsed().as_millis() as u64,
+                ok: false,
+                error: Some(err.clone()),
+                masked_cols: 0,
+                status: Some("blocked".into()),
+            });
+            return Err(err);
+        }
+        if let Err(e) = guard_sql(live_engine, &sql, true) {
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client,
+                tool: tool.into(),
+                conn_id: Some(conn.id.clone()),
+                sql: Some(sql),
+                rows: None,
+                ms: t0.elapsed().as_millis() as u64,
+                ok: false,
+                error: Some(e.clone()),
+                masked_cols: 0,
+                status: Some("blocked".into()),
+            });
+            return Err(e);
+        }
+        let explain = explain_preview(drv.as_ref(), live_engine, &sql).await;
+        let id = uuid::Uuid::new_v4().to_string();
+        let proposal = StagedProposal {
+            id: id.clone(),
+            conn_id: conn.id.clone(),
+            conn_name: conn.name.clone(),
+            engine: live_engine.to_string(),
+            database: drv.database().unwrap_or_else(|| conn.database.clone()),
+            client: client.clone(),
+            sql: sql.clone(),
+            reason,
+            explain,
+            created_at_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis() as i64)
+                .unwrap_or(0),
+        };
+        let (rx, mut guard) = self.proposals.stage(proposal)?;
+        self.host.notify_proposals_changed();
+        record(Activity {
+            seq: 0,
+            ts_ms: 0,
+            client: client.clone(),
+            tool: tool.into(),
+            conn_id: Some(conn.id.clone()),
+            sql: Some(sql.clone()),
+            rows: None,
+            ms: t0.elapsed().as_millis() as u64,
+            ok: true,
+            error: None,
+            masked_cols: 0,
+            status: Some("staged".into()),
+        });
+
+        match tokio::time::timeout(self.approval_timeout, rx).await {
+            Ok(Ok(ProposalDecision::Approved(res))) => {
+                guard.disarm();
+                json(&res)
+            }
+            Ok(Ok(ProposalDecision::Rejected { reason })) => {
+                guard.disarm();
+                json(&serde_json::json!({
+                    "proposal_id": id,
+                    "status": "rejected",
+                    "reason": reason.unwrap_or_else(|| "Rejected by user in Sqlward.".into()),
+                }))
+            }
+            Ok(Ok(ProposalDecision::Failed(err))) => {
+                guard.disarm();
+                Err(err)
+            }
+            Ok(Err(_)) => {
+                guard.disarm();
+                Err("Proposal was dropped before a decision was recorded.".into())
+            }
+            Err(_) => {
+                drop(guard);
+                self.host.notify_proposals_changed();
+                let err = "Timed out waiting for human approval in Sqlward.".to_string();
+                record(Activity {
+                    seq: 0,
+                    ts_ms: 0,
+                    client,
+                    tool: tool.into(),
+                    conn_id: Some(conn.id.clone()),
+                    sql: Some(sql),
+                    rows: None,
+                    ms: t0.elapsed().as_millis() as u64,
+                    ok: false,
+                    error: Some(err.clone()),
+                    masked_cols: 0,
+                    status: None,
+                });
+                Err(err)
+            }
+        }
+    }
+}
+
+/// Best-effort non-executing `EXPLAIN` preview for DML statements only.
+/// Never runs `EXPLAIN ANALYZE`.
+async fn explain_preview(drv: &dyn SqlDriver, engine: &str, sql: &str) -> Option<String> {
+    if !matches!(engine, "postgres" | "sqlite" | "mysql") {
+        return None;
+    }
+    if !matches!(first_keyword(sql).as_str(), "INSERT" | "UPDATE" | "DELETE") {
+        return None;
+    }
+    let explain_sql = if engine == "sqlite" {
+        format!("EXPLAIN QUERY PLAN {sql}")
+    } else {
+        format!("EXPLAIN {sql}")
+    };
+    let res = tokio::time::timeout(
+        Duration::from_secs(3),
+        rows_of(drv, &[explain_sql], 50, &CancelToken::new()),
+    )
+    .await
+    .ok()?
+    .ok()?;
+    let lines: Vec<String> = res
+        .rows
+        .iter()
+        .map(|row| {
+            row.iter()
+                .map(|c| c.as_deref().unwrap_or("NULL"))
+                .collect::<Vec<_>>()
+                .join(" | ")
+        })
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
+/// Execute a pending staged write proposal after human approval in Sqlward.
+pub async fn approve_proposal(
+    host: Arc<dyn Host>,
+    queue: &ProposalQueue,
+    id: &str,
+) -> Result<ApprovedProposalResult, String> {
+    let cfg = load_config();
+    approve_proposal_with_cfg(host, &cfg, queue, id).await
+}
+
+pub(crate) async fn approve_proposal_with_cfg(
+    host: Arc<dyn Host>,
+    cfg: &McpConfig,
+    queue: &ProposalQueue,
+    id: &str,
+) -> Result<ApprovedProposalResult, String> {
+    let (proposal, tx) = queue.take(id)?;
+    host.notify_proposals_changed();
+    let t0 = Instant::now();
+
+    let res = execute_approved_proposal(host.as_ref(), cfg, &proposal, t0).await;
+    match &res {
+        Ok((approved, masked_cols)) => {
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client: proposal.client.clone(),
+                tool: "propose_write".into(),
+                conn_id: Some(proposal.conn_id.clone()),
+                sql: Some(proposal.sql.clone()),
+                rows: Some(approved.rows.len()),
+                ms: approved.ms,
+                ok: true,
+                error: None,
+                masked_cols: *masked_cols,
+                status: Some("approved".into()),
+            });
+            let _ = tx.send(ProposalDecision::Approved(approved.clone()));
+            Ok(approved.clone())
+        }
+        Err(err) => {
+            record(Activity {
+                seq: 0,
+                ts_ms: 0,
+                client: proposal.client.clone(),
+                tool: "propose_write".into(),
+                conn_id: Some(proposal.conn_id.clone()),
+                sql: Some(proposal.sql.clone()),
+                rows: None,
+                ms: t0.elapsed().as_millis() as u64,
+                ok: false,
+                error: Some(err.clone()),
+                masked_cols: 0,
+                status: None,
+            });
+            let _ = tx.send(ProposalDecision::Failed(err.clone()));
+            Err(err.clone())
+        }
+    }
+}
+
+async fn execute_approved_proposal(
+    host: &dyn Host,
+    cfg: &McpConfig,
+    proposal: &StagedProposal,
+    t0: Instant,
+) -> Result<(ApprovedProposalResult, usize), String> {
+    let (conn, entry) = allowed(host, cfg, &proposal.conn_id)?;
+    if entry.effective_write_mode() != WriteMode::StagedApproval {
+        return Err(format!(
+            "Connection `{}` is no longer in Staged Approval mode; proposal refused.",
+            proposal.conn_id
+        ));
+    }
+    let drv = session(host, &conn, entry.rev).await?;
+    let live_engine = profiles::guard_engine(&conn.engine, conn.profile.as_deref(), drv.detected_product().as_deref());
+    if live_engine == "tidb" {
+        return Err("TiDB is always read-only for agents; staged writes are not available on TiDB.".into());
+    }
+    guard_sql(live_engine, &proposal.sql, true)?;
+
+    let kw = first_keyword(&proposal.sql);
+    let is_dml = matches!(kw.as_str(), "INSERT" | "UPDATE" | "DELETE" | "MERGE");
+    let stmts: Vec<String> = if is_dml {
+        if live_engine == "sqlserver" {
+            vec!["BEGIN TRANSACTION".into(), proposal.sql.clone(), "COMMIT TRANSACTION".into()]
+        } else {
+            vec!["BEGIN".into(), proposal.sql.clone(), "COMMIT".into()]
+        }
+    } else {
+        vec![proposal.sql.clone()]
+    };
+    let rollback_sql = if live_engine == "sqlserver" {
+        "ROLLBACK TRANSACTION"
+    } else {
+        "ROLLBACK"
+    };
+
+    let outs = match drv.run_statements(&stmts, cfg.row_cap, &CancelToken::new()).await {
+        Ok(o) => o,
+        Err(e) => {
+            if is_dml {
+                let _ = drv.run_statements(&[rollback_sql.into()], 1, &CancelToken::new()).await;
+            }
+            return Err(e.to_string());
+        }
+    };
+    if let Some(err) = outs.iter().find_map(|o| o.error.as_ref()) {
+        if is_dml {
+            let _ = drv.run_statements(&[rollback_sql.into()], 1, &CancelToken::new()).await;
+        }
+        return Err(err.message.clone());
+    }
+    drv.forget_meta();
+
+    // For DML wrapped in [BEGIN, sql, COMMIT], read only the middle statement's count
+    // (SQLite keeps the previous statement's changes() value on COMMIT).
+    let rows_affected = if is_dml {
+        outs.get(1).and_then(|o| o.rows_affected).unwrap_or(0)
+    } else {
+        outs.iter().filter_map(|o| o.rows_affected).sum()
+    };
+    let mut rows = match outs.into_iter().rev().find(|o| o.batch.is_some()) {
+        Some(o) => {
+            let batch = o.batch.expect("filtered on is_some");
+            let columns = batch.schema().fields().iter().map(|f| f.name().clone()).collect();
+            Rows { columns, rows: batch_to_rows(&batch), truncated: o.truncated }
+        }
+        None => Rows { columns: vec![], rows: vec![], truncated: false },
+    };
+    let masked_cols = if entry.redact_pii {
+        redact::redact_rows(&mut rows, &entry.pii_patterns).len()
+    } else {
+        0
+    };
+    fit_rows(&mut rows, MAX_RESPONSE_BYTES);
+    Ok((
+        ApprovedProposalResult {
+            proposal_id: proposal.id.clone(),
+            status: "approved".into(),
+            rows_affected,
+            columns: rows.columns,
+            rows: rows.rows,
+            truncated: rows.truncated,
+            ms: t0.elapsed().as_millis() as u64,
+        },
+        masked_cols,
+    ))
 }
 
 /// The agent's `User-Agent` (capped), for the activity log.
@@ -448,7 +882,7 @@ fn list_connections_body(host: &dyn Host, cfg: &McpConfig) -> Done {
         .map(|c| ConnSummary { id: c.id, name: c.name, engine: c.engine, database: c.database })
         .collect();
     let n = list.len();
-    Ok((json(&list)?, Some(n)))
+    Ok(ToolOut::ok(json(&list)?, Some(n)))
 }
 
 async fn list_databases_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, id: String) -> Done {
@@ -459,7 +893,7 @@ async fn list_databases_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, id: Strin
         dbs.retain(|db| guard::tidb_database_block(db).is_none());
     }
     let n = dbs.len();
-    Ok((json(&dbs)?, Some(n)))
+    Ok(ToolOut::ok(json(&dbs)?, Some(n)))
 }
 
 async fn list_tables_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: ListTablesArgs) -> Done {
@@ -478,7 +912,7 @@ async fn list_tables_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: ListTable
         })
         .collect();
     let n = tables.len();
-    Ok((json(&tables)?, Some(n)))
+    Ok(ToolOut::ok(json(&tables)?, Some(n)))
 }
 
 async fn describe_table_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: DescribeArgs) -> Done {
@@ -488,7 +922,7 @@ async fn describe_table_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: Descri
         if let Some(reason) = guard::tidb_database_block(&a.schema) { return Err(reason); }
     }
     match drv.describe_table(&a.schema, &a.table).await {
-        Ok(t) => Ok((json(&t)?, Some(t.columns.len()))),
+        Ok(t) => Ok(ToolOut::ok(json(&t)?, Some(t.columns.len()))),
         // Engines without a Structure query still know the columns from introspection.
         Err(DriverError::NotImplemented) => {
             let model = drv.introspect().await.map_err(|e| e.to_string())?;
@@ -501,7 +935,7 @@ async fn describe_table_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: Descri
                 .map(|o| o.columns)
                 .ok_or_else(|| format!("No table {}.{}", a.schema, a.table))?;
             let n = cols.len();
-            Ok((json(&serde_json::json!({ "columns": cols }))?, Some(n)))
+            Ok(ToolOut::ok(json(&serde_json::json!({ "columns": cols }))?, Some(n)))
         }
         Err(e) => Err(e.to_string()),
     }
@@ -543,7 +977,7 @@ async fn run_query_body(
     started: Started,
 ) -> Done {
     let (conn, entry) = allowed(host.as_ref(), &cfg, &a.connection_id)?;
-    let writes = entry.writes;
+    let writes = entry.effective_write_mode() == WriteMode::AllowWrites;
     // Guarded for the saved profile before anything connects, and again once the server has
     // said what it is, when that changes the rules (saved as Neon or plain PostgreSQL, but
     // CockroachDB).
@@ -567,9 +1001,21 @@ async fn run_query_body(
         drv.forget_meta(); // it may have been DDL, as in `run_query`
     }
     let mut rows = rows?;
+    let masked_columns = if entry.redact_pii {
+        redact::redact_rows(&mut rows, &entry.pii_patterns)
+    } else {
+        Vec::new()
+    };
     fit_rows(&mut rows, MAX_RESPONSE_BYTES);
     let n = rows.rows.len();
-    Ok((json(&rows)?, Some(n)))
+    let masked_cols = masked_columns.len();
+    let body = json(&McpQueryResult {
+        columns: rows.columns,
+        rows: rows.rows,
+        truncated: rows.truncated,
+        masked_columns,
+    })?;
+    Ok(ToolOut { body, rows: Some(n), masked_cols, status: None })
 }
 
 /// `sql` as the statements to run on a connection the guard knows as `engine`: itself where
@@ -690,7 +1136,21 @@ impl TiqMcp {
                           reads use an AS OF TIMESTAMP NOW(6) snapshot. Schema-changing roles still require administrator review. Other unreviewed compatible engines are refused.")]
     async fn run_query(&self, ext: Extensions, Parameters(a): Parameters<RunQueryArgs>) -> Result<String, String> {
         let (id, sql) = (a.connection_id.clone(), a.sql.clone());
-        let engine = allowed(self.host.as_ref(), &self.cfg, &id).map(|(c, _)| c.engine).unwrap_or_default();
+        let allowed_conn = allowed(self.host.as_ref(), &self.cfg, &id).ok();
+        // In Staged Approval mode, valid writes route into the human review queue outside QUERY_SLOTS.
+        if let Some((conn, entry)) = &allowed_conn {
+            if entry.effective_write_mode() == WriteMode::StagedApproval {
+                let saved_engine = profiles::guard_engine(&conn.engine, conn.profile.as_deref(), None);
+                if saved_engine != "tidb"
+                    && read_only_stmts(saved_engine, &sql)
+                        .is_err_and(|e| e.starts_with(guard::WRITE_REFUSAL))
+                    && guard_sql(saved_engine, &sql, true).is_ok()
+                {
+                    return self.stage_and_wait(&ext, conn, entry, "run_query", sql, None).await;
+                }
+            }
+        }
+        let engine = allowed_conn.map(|(c, _)| c.engine).unwrap_or_default();
         // Registered like any query, so ⌘. (Cancel Running Queries) stops MCP queries too —
         // here, before the work starts, so the timeout handler below always finds the token.
         let key = ckey(&id, &format!("mcp:{}", uuid::Uuid::new_v4()));
@@ -733,6 +1193,20 @@ impl TiqMcp {
             }
         };
         self.call(&ext, "run_query", Some(&conn_id), Some(&sql), work, on_timeout).await
+    }
+
+    #[tool(description = "Propose a SQL write statement for human review inside Sqlward (Staged Approval mode). \
+                          Never executes directly: pauses until the user clicks Approve (⌘S) or Reject, or until \
+                          the approval window expires. Escape/file/multi-statement attacks are always refused before queueing.")]
+    async fn propose_write(&self, ext: Extensions, Parameters(a): Parameters<ProposeWriteArgs>) -> Result<String, String> {
+        let (conn, entry) = allowed(self.host.as_ref(), &self.cfg, &a.connection_id)?;
+        if entry.effective_write_mode() != WriteMode::StagedApproval {
+            return Err(format!(
+                "Connection `{}` is not in Staged Approval mode. Switch it to Staged Approval in Sqlward → Settings → MCP.",
+                a.connection_id
+            ));
+        }
+        self.stage_and_wait(&ext, &conn, &entry, "propose_write", a.sql, a.reason).await
     }
 
     #[tool(
@@ -933,7 +1407,7 @@ mod tests {
 
     fn mcp(conns: Vec<ConnConfig>, allow: &[(&str, bool)]) -> TiqMcp {
         let cfg = McpConfig {
-            connections: allow.iter().map(|(id, w)| McpConn { id: (*id).into(), writes: *w, rev: 0 }).collect(),
+            connections: allow.iter().map(|(id, w)| McpConn { id: (*id).into(), writes: *w, rev: 0, ..McpConn::default() }).collect(),
             ..McpConfig::default()
         };
         TiqMcp::new(Arc::new(ConnState::with_configs(conns)), Arc::new(cfg), fresh_slots())
@@ -1027,13 +1501,13 @@ mod tests {
         assert!(e.contains("shared before Sqlward supported CockroachDB over MCP"), "{e}");
         assert!(allowed(stale.host.as_ref(), &stale.cfg, "pg").is_ok() && allowed(stale.host.as_ref(), &stale.cfg, "neon").is_ok());
         let listed = |m: &TiqMcp| -> Vec<String> {
-            let (out, _) = list_connections_body(m.host.as_ref(), &m.cfg).unwrap();
+            let out = list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
             serde_json::from_str::<Vec<serde_json::Value>>(&out).unwrap().iter().map(|c| c["id"].as_str().unwrap().into()).collect()
         };
         assert_eq!(listed(&stale), ["pg", "neon"]);
 
         let cfg = McpConfig {
-            connections: vec![McpConn { id: "crdb".into(), writes: false, rev: profiles::agent_rev() }],
+            connections: vec![McpConn { id: "crdb".into(), writes: false, rev: profiles::agent_rev(), ..McpConn::default() }],
             ..McpConfig::default()
         };
         let fresh = TiqMcp::new(Arc::new(ConnState::with_configs(conns)), Arc::new(cfg), fresh_slots());
@@ -1236,7 +1710,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let cfg = McpConfig {
             row_cap: 2,
-            connections: vec![McpConn { id: "c".into(), writes: false, rev: 0 }],
+            connections: vec![McpConn { id: "c".into(), writes: false, rev: 0, ..McpConn::default() }],
             ..McpConfig::default()
         };
         let m = TiqMcp::new(
@@ -1638,7 +2112,7 @@ mod tests {
             let id = format!("{engine}-busy");
             let state = ConnState::with_configs(vec![cfg_of(&id, engine, "tableiq")]);
             state.adopt_session(&id, drv.clone());
-            let cfg = McpConfig { connections: vec![McpConn { id: id.clone(), writes: true, rev: 0 }], ..McpConfig::default() };
+            let cfg = McpConfig { connections: vec![McpConn { id: id.clone(), writes: true, rev: 0, ..McpConn::default() }], ..McpConfig::default() };
             let mut m = TiqMcp::new(Arc::new(state), Arc::new(cfg), fresh_slots());
             pool_held_timeout_never_runs(&mut m, &id, drv.clone(), hold, &table, "0").await;
             drv.run_script(&format!("DROP TABLE {table}")).await.unwrap();
@@ -1701,7 +2175,7 @@ mod tests {
         assert!(pending.iter().all(|o| o.error.is_none()));
         state.adopt_session("mssql-live", user.clone());
         let host: Arc<dyn Host> = Arc::new(state);
-        let cfg = McpConfig { connections: vec![McpConn { id: "mssql-live".into(), writes: false, rev: 0 }], ..McpConfig::default() };
+        let cfg = McpConfig { connections: vec![McpConn { id: "mssql-live".into(), writes: false, rev: 0, ..McpConn::default() }], ..McpConfig::default() };
         let mut m = TiqMcp::new(host.clone(), Arc::new(cfg), fresh_slots());
         let normal = query(&m, "mssql-live", "SELECT @@TRANCOUNT AS n").await.unwrap();
         assert!(normal.contains("1"), "agent has only its own wrapper: {normal}");
@@ -1800,7 +2274,7 @@ mod tests {
         let fake = Arc::new(FakeMongo::default());
         state.adopt_doc_session("mongo", fake.clone());
         state.adopt_doc_session("private", fake.clone());
-        let allow = ["mongo", "lite"].map(|id| McpConn { id: id.into(), writes, rev });
+        let allow = ["mongo", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() });
         let cfg = McpConfig { connections: allow.to_vec(), row_cap, ..McpConfig::default() };
         (TiqMcp::new(Arc::new(state), Arc::new(cfg), fresh_slots()), fake, tmp)
     }
@@ -1875,7 +2349,7 @@ mod tests {
         let (stale, fake, _t1) = mongo_mcp(profiles::MONGODB_AGENT_SINCE - 1, false, 500);
         let e = mfind(&stale, find_args(None)).await.unwrap_err();
         assert!(e.contains("shared before Sqlward supported MongoDB over MCP"), "{e}");
-        let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().0;
+        let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
         assert!(!listed(&stale).contains("mongo"), "{}", listed(&stale));
         assert!(fake.calls.lock().unwrap().is_empty());
         let (fresh, _f, _t2) = mongo_mcp(profiles::MONGODB_AGENT_SINCE, false, 500);
@@ -2031,7 +2505,8 @@ mod tests {
         for t in tools.iter().filter(|t| t.name.starts_with("mongo_")) {
             assert_eq!(t.annotations.as_ref().and_then(|a| a.read_only_hint), Some(true), "{}", t.name);
         }
-        assert!(tools.iter().all(|t| !t.name.contains("write") && !t.name.contains("insert") && !t.name.contains("update") && !t.name.contains("delete")));
+        assert!(tools.iter().all(|t| t.name == "propose_write" || (!t.name.contains("write") && !t.name.contains("insert") && !t.name.contains("update") && !t.name.contains("delete"))));
+        assert!(desc("propose_write").contains("Staged Approval mode"));
     }
 
     // ── Redis ────────────────────────────────────────────────────────────
@@ -2103,7 +2578,7 @@ mod tests {
         let fake = Arc::new(FakeKv::default());
         state.adopt_kv_session("redis", fake.clone());
         state.adopt_kv_session("private", fake.clone());
-        let allow = ["redis", "lite"].map(|id| McpConn { id: id.into(), writes, rev });
+        let allow = ["redis", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() });
         let cfg = McpConfig { connections: allow.to_vec(), row_cap, ..McpConfig::default() };
         (TiqMcp::new(Arc::new(state), Arc::new(cfg), fresh_slots()), fake, tmp)
     }
@@ -2178,7 +2653,7 @@ mod tests {
         let (stale, fake, _t1) = redis_mcp(profiles::REDIS_AGENT_SINCE - 1, false, 500);
         let e = rget(&stale, get_args("k")).await.unwrap_err();
         assert!(e.contains("shared before Sqlward supported Redis over MCP"), "{e}");
-        let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().0;
+        let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
         assert!(!listed(&stale).contains("redis"), "{}", listed(&stale));
         assert!(fake.calls.lock().unwrap().is_empty());
         let (fresh, _f, _t2) = redis_mcp(profiles::REDIS_AGENT_SINCE, false, 500);
@@ -2229,5 +2704,261 @@ mod tests {
             assert_eq!(t.annotations.as_ref().and_then(|a| a.read_only_hint), Some(true), "{}", t.name);
         }
         assert!(tools.iter().all(|t| !["command", "exec", "eval", "console", "raw"].iter().any(|w| t.name.contains(w))));
+    }
+
+    async fn seeded_users_sqlite(tmp: &tempfile::TempDir, id: &str) -> ConnConfig {
+        let path = tmp.path().join(format!("{id}.db"));
+        let d = crate::drivers::sqlite::SqliteDriver::connect(path.to_str().unwrap()).await.unwrap();
+        d.run_script(
+            "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, password_hash TEXT, notes TEXT);
+             INSERT INTO users VALUES (1, 'Ada', 'ada@example.com', 'bcrypt$1', 'vip');
+             INSERT INTO users VALUES (2, 'Linus', NULL, 'bcrypt$2', NULL);",
+        )
+        .await
+        .unwrap();
+        cfg_of(id, "sqlite", path.to_str().unwrap())
+    }
+
+    #[tokio::test]
+    async fn pii_redaction_masks_sensitive_columns_and_records_activity() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "pii-sqlite";
+        let cfg = McpConfig {
+            connections: vec![McpConn {
+                id: id.into(),
+                writes: false,
+                write_mode: Some(WriteMode::ReadOnly),
+                redact_pii: true,
+                pii_patterns: vec!["*note*".into()],
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        };
+        let m = TiqMcp::new(
+            Arc::new(ConnState::with_configs(vec![seeded_users_sqlite(&tmp, id).await])),
+            Arc::new(cfg),
+            fresh_slots(),
+        );
+        let out = query(&m, id, "SELECT id, name, email, password_hash, notes FROM users ORDER BY id").await.unwrap();
+        let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(v["masked_columns"], serde_json::json!(["email", "password_hash", "notes"]));
+        assert_eq!(v["rows"][0], serde_json::json!(["1", "Ada", "[REDACTED]", "[REDACTED]", "[REDACTED]"]));
+        assert_eq!(v["rows"][1], serde_json::json!(["2", "Linus", null, "[REDACTED]", null]));
+
+        let act = activity_since(0).into_iter().rfind(|a| a.conn_id.as_deref() == Some(id)).unwrap();
+        assert_eq!(act.masked_cols, 3);
+        assert!(act.ok);
+    }
+
+    #[tokio::test]
+    async fn staged_approval_executes_write_only_after_human_approves() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "staged-approve";
+        let conn = seeded_users_sqlite(&tmp, id).await;
+        let state = Arc::new(ConnState::with_configs(vec![conn]));
+        let cfg = Arc::new(McpConfig {
+            connections: vec![McpConn {
+                id: id.into(),
+                write_mode: Some(WriteMode::StagedApproval),
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        });
+        let queue = ProposalQueue::new();
+        let mut m = TiqMcp::new(state.clone(), cfg.clone(), fresh_slots());
+        m.proposals = queue.clone();
+        m.approval_timeout = Duration::from_secs(5);
+
+        // 1) Explicit propose_write tool.
+        let m1 = m.clone();
+        let waiter = tokio::spawn(async move {
+            m1.propose_write(
+                Extensions::new(),
+                Parameters(ProposeWriteArgs {
+                    connection_id: id.into(),
+                    sql: "UPDATE users SET name = 'Ada Lovelace' WHERE id = 1".into(),
+                    reason: Some("full name".into()),
+                }),
+            )
+            .await
+        });
+        let pending = tokio::time::timeout(Duration::from_secs(3), async {
+            loop {
+                let list = queue.list();
+                if !list.is_empty() { break list; }
+                tokio::task::yield_now().await;
+            }
+        }).await.expect("proposal queued");
+        assert_eq!(pending.len(), 1);
+        assert!(pending[0].explain.is_some(), "SQLite DML should attach EXPLAIN QUERY PLAN");
+        // Not executed yet!
+        let before: serde_json::Value = serde_json::from_str(
+            &query(&m, id, "SELECT name FROM users WHERE id = 1").await.unwrap(),
+        ).unwrap();
+        assert_eq!(before["rows"][0][0], "Ada");
+
+        let approved = approve_proposal_with_cfg(state.clone(), &cfg, &queue, &pending[0].id).await.unwrap();
+        assert_eq!(approved.status, "approved");
+        assert_eq!(approved.rows_affected, 1);
+        let agent_out: serde_json::Value = serde_json::from_str(&waiter.await.unwrap().unwrap()).unwrap();
+        assert_eq!(agent_out["status"], "approved");
+
+        let after: serde_json::Value = serde_json::from_str(
+            &query(&m, id, "SELECT name FROM users WHERE id = 1").await.unwrap(),
+        ).unwrap();
+        assert_eq!(after["rows"][0][0], "Ada Lovelace");
+
+        // 2) run_query auto-stages valid writes in Staged Approval mode.
+        let m2 = m.clone();
+        let waiter2 = tokio::spawn(async move {
+            query(&m2, id, "UPDATE users SET name = 'Linus T.' WHERE id = 2").await
+        });
+        let pending2 = tokio::time::timeout(Duration::from_secs(3), async {
+            loop {
+                let list = queue.list();
+                if !list.is_empty() { break list; }
+                tokio::task::yield_now().await;
+            }
+        }).await.expect("run_query write queued");
+        approve_proposal_with_cfg(state, &cfg, &queue, &pending2[0].id).await.unwrap();
+        let out2: serde_json::Value = serde_json::from_str(&waiter2.await.unwrap().unwrap()).unwrap();
+        assert_eq!(out2["status"], "approved");
+        let after2: serde_json::Value = serde_json::from_str(
+            &query(&m, id, "SELECT name FROM users WHERE id = 2").await.unwrap(),
+        ).unwrap();
+        assert_eq!(after2["rows"][0][0], "Linus T.");
+    }
+
+    #[tokio::test]
+    async fn staged_approval_rejection_leaves_database_untouched() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "staged-reject";
+        let state = Arc::new(ConnState::with_configs(vec![seeded_users_sqlite(&tmp, id).await]));
+        let cfg = Arc::new(McpConfig {
+            connections: vec![McpConn {
+                id: id.into(),
+                write_mode: Some(WriteMode::StagedApproval),
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        });
+        let queue = ProposalQueue::new();
+        let mut m = TiqMcp::new(state, cfg, fresh_slots());
+        m.proposals = queue.clone();
+        m.approval_timeout = Duration::from_secs(5);
+
+        let m1 = m.clone();
+        let waiter = tokio::spawn(async move {
+            m1.propose_write(
+                Extensions::new(),
+                Parameters(ProposeWriteArgs {
+                    connection_id: id.into(),
+                    sql: "DELETE FROM users WHERE id = 1".into(),
+                    reason: Some("cleanup".into()),
+                }),
+            )
+            .await
+        });
+        let pending = tokio::time::timeout(Duration::from_secs(3), async {
+            loop {
+                let list = queue.list();
+                if !list.is_empty() { break list; }
+                tokio::task::yield_now().await;
+            }
+        }).await.expect("proposal queued");
+        queue.reject(&pending[0].id, Some("keep Ada".into())).unwrap();
+        let resp: serde_json::Value = serde_json::from_str(&waiter.await.unwrap().unwrap()).unwrap();
+        assert_eq!(resp["status"], "rejected");
+        assert_eq!(resp["reason"], "keep Ada");
+
+        let rows: serde_json::Value = serde_json::from_str(
+            &query(&m, id, "SELECT count(*) FROM users").await.unwrap(),
+        ).unwrap();
+        assert_eq!(rows["rows"][0][0], "2");
+    }
+
+    #[tokio::test]
+    async fn staged_approval_still_hard_blocks_escape_attacks_before_queueing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "staged-escape";
+        let state = Arc::new(ConnState::with_configs(vec![seeded_users_sqlite(&tmp, id).await]));
+        let cfg = Arc::new(McpConfig {
+            connections: vec![McpConn {
+                id: id.into(),
+                write_mode: Some(WriteMode::StagedApproval),
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        });
+        let queue = ProposalQueue::new();
+        let mut m = TiqMcp::new(state, cfg, fresh_slots());
+        m.proposals = queue.clone();
+
+        for bad in ["ATTACH DATABASE '/tmp/x.db' AS x", "VACUUM INTO '/tmp/out.db'"] {
+            assert!(
+                m.propose_write(
+                    Extensions::new(),
+                    Parameters(ProposeWriteArgs { connection_id: id.into(), sql: bad.into(), reason: None }),
+                )
+                .await
+                .is_err(),
+                "propose_write must block {bad}"
+            );
+            assert!(query(&m, id, bad).await.is_err(), "run_query must block {bad}");
+        }
+        assert!(queue.list().is_empty(), "escape attacks must never enter approval queue");
+    }
+
+    #[tokio::test]
+    async fn staged_approval_allows_reads_immediately_without_queueing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "staged-reads";
+        let state = Arc::new(ConnState::with_configs(vec![seeded_users_sqlite(&tmp, id).await]));
+        let cfg = Arc::new(McpConfig {
+            connections: vec![McpConn {
+                id: id.into(),
+                write_mode: Some(WriteMode::StagedApproval),
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        });
+        let queue = ProposalQueue::new();
+        let mut m = TiqMcp::new(state, cfg, fresh_slots());
+        m.proposals = queue.clone();
+
+        let v: serde_json::Value = serde_json::from_str(&query(&m, id, "SELECT name FROM users ORDER BY id").await.unwrap()).unwrap();
+        assert_eq!(v["rows"][0][0], "Ada");
+        assert!(queue.list().is_empty());
+    }
+
+    #[tokio::test]
+    async fn tidb_refuses_staged_writes() {
+        let mut c = cfg_of("tidb-staged", "mysql", "app");
+        c.profile = Some("tidb".into());
+        let state = Arc::new(ConnState::with_configs(vec![c]));
+        let cfg = Arc::new(McpConfig {
+            connections: vec![McpConn {
+                id: "tidb-staged".into(),
+                write_mode: Some(WriteMode::StagedApproval),
+                ..McpConn::default()
+            }],
+            ..McpConfig::default()
+        });
+        let queue = ProposalQueue::new();
+        let mut m = TiqMcp::new(state, cfg, fresh_slots());
+        m.proposals = queue.clone();
+        let err = m
+            .propose_write(
+                Extensions::new(),
+                Parameters(ProposeWriteArgs {
+                    connection_id: "tidb-staged".into(),
+                    sql: "UPDATE t SET x = 1".into(),
+                    reason: None,
+                }),
+            )
+            .await
+            .unwrap_err();
+        assert!(err.contains("TiDB"), "{err}");
+        assert!(queue.list().is_empty());
     }
 }

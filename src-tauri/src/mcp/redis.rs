@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::redis_guard as guard;
-use super::server::{connect_gate, json, shared, Done, Host};
+use super::server::{connect_gate, json, shared, Done, Host, ToolOut};
 use super::McpConfig;
 use crate::connections::ConnConfig;
 use crate::drivers::{KeyInfo, KvBytes, KvDriver, KvItem, KvRead, KvReadOpts};
@@ -219,7 +219,7 @@ pub(super) async fn scan_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: Redis
     if out.len() > MAX_RESPONSE_BYTES {
         return Err(too_big());
     }
-    Ok((out, Some(n)))
+    Ok(ToolOut::ok(out, Some(n)))
 }
 
 pub(super) async fn get_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: RedisGetArgs) -> Done {
@@ -232,14 +232,14 @@ pub(super) async fn get_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: RedisG
     let opts = KvReadOpts { cursor: cursor.clone(), count: Some(count), path };
     let r = kv_logged(host.conns(), &conn.id, drv.read(&a.key, &opts)).await.map_err(db_err)?;
     let (got, n) = fit(r, cursor.as_deref())?;
-    Ok((json(&got)?, Some(n)))
+    Ok(ToolOut::ok(json(&got)?, Some(n)))
 }
 
 pub(super) async fn dbsize_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: RedisConnArgs) -> Done {
     let conn = allowed(host.as_ref(), &cfg, &a.connection_id)?;
     let drv = session(host.as_ref(), &conn).await?;
     let n = kv_logged(host.conns(), &conn.id, drv.dbsize()).await.map_err(db_err)?;
-    Ok((json(&serde_json::json!({ "dbsize": n }))?, Some(1)))
+    Ok(ToolOut::ok(json(&serde_json::json!({ "dbsize": n }))?, Some(1)))
 }
 
 /// `r` as a response within [`MAX_RESPONSE_BYTES`]: trailing items are dropped and `truncated` set when

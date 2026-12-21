@@ -8,10 +8,16 @@ export function StagedReview({
   sql,
   total,
   html,
+  badge,
+  meta,
+  explain,
   copyLabel = "Copy SQL",
   summary = "one transaction",
   align = "left",
   footnote = "Each UPDATE also checks the row still holds the value it was loaded with. If any row changed, nothing is committed.",
+  commitLabel = "Commit",
+  discardLabel = "Discard all",
+  enableCmdS = false,
   committing,
   commitBlockedReason,
   onCommit,
@@ -22,9 +28,15 @@ export function StagedReview({
   total: number;
   /** Pre-escaped highlighted `sql` for a non-SQL script (mongo shell); default is the SQL highlighter. */
   html?: string;
+  badge?: string;
+  meta?: string;
+  explain?: string;
   copyLabel?: string;
   summary?: string;
   footnote?: string;
+  commitLabel?: string;
+  discardLabel?: string;
+  enableCmdS?: boolean;
   /** Which edge of its wrapper the popover hangs from (default left). */
   align?: "left" | "right";
   committing: boolean;
@@ -40,6 +52,10 @@ export function StagedReview({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (enableCmdS && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (!committing && !commitBlockedReason) onCommit();
+      }
     };
     const onDown = (e: MouseEvent) => {
       const boundary = ref.current?.parentElement ?? ref.current;
@@ -51,7 +67,7 @@ export function StagedReview({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [onClose]);
+  }, [onClose, enableCmdS, committing, commitBlockedReason, onCommit]);
 
   const copy = () => {
     void navigator.clipboard?.writeText(sql)?.catch(() => {});
@@ -64,10 +80,15 @@ export function StagedReview({
     <div
       ref={ref}
       role="dialog"
-      aria-label="Staged changes"
+      aria-label={badge ?? "Staged changes"}
       className={`tiq-glass-panel tiq-no-drag tiq-slide-in absolute ${align === "right" ? "right-0" : "left-0"} top-full z-50 mt-2 w-[520px] rounded-lg border border-border bg-bg text-xs text-text shadow-[var(--shadow-pop)]`}
     >
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        {badge && (
+          <span className="rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warn">
+            {badge}
+          </span>
+        )}
         <span className="font-medium">{`Review ${total} change${total === 1 ? "" : "s"} · ${summary}`}</span>
         <span className="flex-1" />
         <button
@@ -78,11 +99,26 @@ export function StagedReview({
           {copied ? "Copied" : copyLabel}
         </button>
       </div>
+      {meta && (
+        <div className="border-b border-border bg-surface/60 px-3 py-1.5 text-[11px] text-muted">
+          {meta}
+        </div>
+      )}
       {/* highlightSql escapes every text run (see sqlHighlightHtml.test.ts). */}
       <pre
         className="max-h-[360px] overflow-auto whitespace-pre-wrap break-words px-3 py-2 font-mono text-[11.5px] leading-[1.5]"
         dangerouslySetInnerHTML={{ __html: html ?? highlightSql(sql) }}
       />
+      {explain && (
+        <div className="border-t border-border bg-surface/40 px-3 py-2">
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
+            EXPLAIN preview (non-executing)
+          </div>
+          <pre className="max-h-[120px] overflow-auto whitespace-pre-wrap font-mono text-[10.5px] text-muted">
+            {explain}
+          </pre>
+        </div>
+      )}
       <div className="border-t border-border px-3 py-1.5 text-[10.5px] text-muted">
         {commitBlockedReason ?? footnote}
       </div>
@@ -93,7 +129,7 @@ export function StagedReview({
           disabled={committing}
           className="rounded-md px-3 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-50"
         >
-          Discard all
+          {discardLabel}
         </button>
         <button
           type="button"
@@ -105,7 +141,7 @@ export function StagedReview({
           {committing && (
             <span aria-hidden className="inline-block h-3 w-3 animate-spin rounded-full border-[1.5px] border-current border-t-transparent" />
           )}
-          Commit <span className="opacity-70">⌘S</span>
+          {commitLabel} <span className="opacity-70">⌘S</span>
         </button>
       </div>
     </div>

@@ -22,6 +22,7 @@ import { WorkspaceOverview } from "./WorkspaceOverview";
 import { SqlLogPanel } from "./SqlLogPanel";
 import { Lobby } from "./Lobby";
 import { useSettingsUi } from "./Settings";
+import { startMcpProposalsSync } from "../state/mcpProposalsStore";
 import { Inspector } from "./Inspector";
 import { ContextMenu, type ContextMenuItem } from "./ui/ContextMenu";
 import { ResizeHandle, clampWidth } from "./ui/ResizeHandle";
@@ -278,6 +279,7 @@ export function MainShell() {
     window.addEventListener("tiq:toolbar", onToolbarEvent);
     return () => window.removeEventListener("tiq:toolbar", onToolbarEvent);
   }, []);
+  useEffect(() => startMcpProposalsSync(), []);
   useEffect(() => {
     if (active) setPinned(loadPins(active.id));
   }, [active?.id]);
@@ -741,7 +743,22 @@ export function MainShell() {
       )}
       {activeTab?.kind === "mcp" && (
         <ErrorBoundary key={activeTab.key} label={`mcp tab ${activeTab.key}`}>
-          <McpActivityView />
+          <McpActivityView
+            onOpenInSqlTab={(connId, sql, title) => {
+              if (!connId || connId === active.id) {
+                void tabGuard.openQuery(sql, title);
+                return;
+              }
+              const target = saved.find((c) => c.id === connId);
+              if (!target) {
+                void tabGuard.openQuery(sql, title);
+                return;
+              }
+              void openConnection(target).then((ok) => {
+                if (ok) void tabGuard.openQueryForConnection(target.id, sql, title ?? "MCP Query");
+              });
+            }}
+          />
         </ErrorBoundary>
       )}
       {activeTab?.kind === "table" &&

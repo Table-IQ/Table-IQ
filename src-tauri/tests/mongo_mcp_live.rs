@@ -140,7 +140,7 @@ async fn start(fx: &Fixture, rev: u32, writes: bool, row_cap: usize) -> Server {
     let cfg = McpConfig {
         enabled: true,
         row_cap,
-        connections: ["mongo", "mongo-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev }).to_vec(),
+        connections: ["mongo", "mongo-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() }).to_vec(),
         ..McpConfig::default()
     };
     let host: Arc<dyn Host> = Arc::new(state);
@@ -234,7 +234,7 @@ async fn the_mongo_tools_list_find_count_and_aggregate() {
         names_,
         [
             "describe_table", "list_connections", "list_databases", "list_tables", "mongo_aggregate", "mongo_count",
-            "mongo_find", "mongo_list_collections", "redis_dbsize", "redis_get", "redis_scan", "run_query"
+            "mongo_find", "mongo_list_collections", "propose_write", "redis_dbsize", "redis_get", "redis_scan", "run_query"
         ],
         "no tool writes to MongoDB"
     );

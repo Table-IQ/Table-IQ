@@ -120,7 +120,7 @@ async fn start_sharing_rev(
     let url = format!("http://{}/mcp", listener.local_addr().unwrap());
     let cfg = McpConfig {
         enabled: true,
-        connections: ids.iter().map(|id| McpConn { id: (*id).into(), writes, rev }).collect(),
+        connections: ids.iter().map(|id| McpConn { id: (*id).into(), writes, rev, ..McpConn::default() }).collect(),
         ..McpConfig::default()
     };
     let state = ConnState::new();
@@ -177,7 +177,7 @@ async fn sqlite_over_http_initialize_list_query_refuse() {
         names,
         [
             "describe_table", "list_connections", "list_databases", "list_tables", "mongo_aggregate", "mongo_count",
-            "mongo_find", "mongo_list_collections", "redis_dbsize", "redis_get", "redis_scan", "run_query"
+            "mongo_find", "mongo_list_collections", "propose_write", "redis_dbsize", "redis_get", "redis_scan", "run_query"
         ]
     );
 

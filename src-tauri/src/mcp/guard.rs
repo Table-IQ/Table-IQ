@@ -49,7 +49,7 @@ fn engine_functions(engine: &str) -> &'static [&'static str] {
             "PG_READ_FILE*", "PG_READ_BINARY_FILE", "PG_LS_*", "PG_STAT_FILE", "PG_FILE_*",
             // The large-object functions (by name: `lo_col` is just a column).
             "LO_IMPORT", "LO_EXPORT", "LO_FROM_BYTEA", "LO_PUT", "LO_CREATE", "LO_CREAT", "LO_UNLINK",
-            "LO_TRUNCATE*", "LO_OPEN", "LO_GET", "LO_CLOSE", "LOREAD", "LOWRITE",
+            "LO_TRUNCATE*", "LO_OPEN", "LO_GET", "LO_CLOSE", "LO_LSEEK*", "LO_TELL*", "LOREAD", "LOWRITE",
             // tablefunc's crosstab runs the SQL text it is handed.
             "CROSSTAB*",
             "DBLINK*", "PG_TERMINATE_BACKEND", "PG_CANCEL_BACKEND", "PG_RELOAD_CONF", "PG_ADVISORY_*",
@@ -65,6 +65,7 @@ fn engine_functions(engine: &str) -> &'static [&'static str] {
             "PG_REPLICATION_ORIGIN_CREATE", "PG_REPLICATION_ORIGIN_DROP", "PG_REPLICATION_ORIGIN_ADVANCE",
             "PG_REPLICATION_ORIGIN_SESSION_SETUP", "PG_REPLICATION_ORIGIN_SESSION_RESET",
             "PG_REPLICATION_ORIGIN_XACT_SETUP", "PG_REPLICATION_ORIGIN_XACT_RESET",
+            "PG_IMPORT_SYSTEM_COLLATIONS",
         ],
         "mysql" => &["LOAD_FILE", "GET_LOCK"],
         "sqlserver" => &[
@@ -556,6 +557,15 @@ fn blank_comments(code: &str, hash: bool) -> String {
 /// [`TIDB`] ignores `writes`: it is read-only to agents whatever the connection says.
 pub fn guard_sql(engine: &str, sql: &str, writes: bool) -> Result<(), String> {
     guard(engine, sql, writes, true)
+}
+
+/// True if `name` matches any denied server function or escape identifier for `engine`
+/// (even with `writes: true`). Used by catalog audit tests and tooling.
+pub fn is_denied_function(engine: &str, name: &str) -> bool {
+    let base = base_engine(engine);
+    let upper = fold_upper(name);
+    engine_functions(base).iter().any(|pat| has_pattern(&upper, pat))
+        || escape_names(base).iter().any(|pat| has_word(&upper, pat))
 }
 
 /// [`guard_sql`]; `mcp: false` is a Metrics widget's check, which lets DuckDB read files
@@ -1357,5 +1367,33 @@ mod tests {
              usually clock skew; check clock sync (NTP) on the TiDB nodes."
         );
         assert_eq!(explain_tidb_error("1146 (42S02): Table 'app.t' doesn't exist"), None);
+    }
+
+    #[test]
+    fn high_risk_pg_and_mssql_audit_verdicts_hold() {
+        for name in [
+            "pg_read_file", "pg_read_binary_file", "pg_ls_dir", "pg_stat_file", "pg_file_write",
+            "lo_import", "lo_export", "lo_get", "lo_put",
+            "query_to_xml", "table_to_xml", "database_to_xml",
+            "set_config", "pg_terminate_backend", "pg_cancel_backend", "pg_reload_conf",
+            "pg_stat_reset", "pg_stat_reset_slru", "pg_advisory_lock", "pg_try_advisory_lock",
+            "pg_switch_wal", "pg_promote", "pg_rotate_logfile", "pg_import_system_collations",
+        ] {
+            assert!(is_denied_function("postgres", name), "postgres audit helper missed {name}");
+            assert!(
+                guard_sql("postgres", &format!("SELECT {name}()"), true).is_err(),
+                "postgres allowed {name} with writes=true"
+            );
+        }
+        for name in [
+            "xp_cmdshell", "xp_dirtree", "xp_regread",
+            "sp_configure", "sp_OACreate", "sp_OAMethod", "sp_execute_external_script",
+        ] {
+            assert!(is_denied_function("sqlserver", name), "sqlserver audit helper missed {name}");
+            assert!(
+                guard_sql("sqlserver", &format!("EXEC {name}"), true).is_err(),
+                "sqlserver allowed {name} with writes=true"
+            );
+        }
     }
 }

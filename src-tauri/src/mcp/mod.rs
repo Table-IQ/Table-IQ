@@ -10,6 +10,8 @@
 pub mod guard;
 mod mongo;
 pub mod mongo_guard;
+pub mod proposals;
+pub mod redact;
 mod redis;
 pub mod redis_guard;
 mod server;
@@ -43,10 +45,20 @@ impl Default for McpConfig {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WriteMode {
+    #[default]
+    ReadOnly,
+    StagedApproval,
+    AllowWrites,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct McpConn {
     pub id: String,
-    /// Lifts the read-only guard and transaction for this connection.
+    /// Lifts the read-only guard and transaction for this connection (legacy field;
+    /// kept in sync when `write_mode` is set).
     #[serde(default)]
     pub writes: bool,
     /// `profiles::agent_rev()` when the user shared it; 0 for an entry from before. A product
@@ -54,6 +66,25 @@ pub struct McpConn {
     /// (`profiles::reconfirm_block`): sharing it off and on records the current one.
     #[serde(default)]
     pub rev: u32,
+    /// Explicit write policy. When `None` (older `mcp.json`), derived from `writes`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_mode: Option<WriteMode>,
+    /// Mask PII columns/fields in Rust before MCP tool responses serialize.
+    #[serde(default)]
+    pub redact_pii: bool,
+    /// Additional case-insensitive glob patterns merged with `redact::DEFAULT_PII_PATTERNS`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pii_patterns: Vec<String>,
+}
+
+impl McpConn {
+    pub fn effective_write_mode(&self) -> WriteMode {
+        self.write_mode.unwrap_or(if self.writes {
+            WriteMode::AllowWrites
+        } else {
+            WriteMode::ReadOnly
+        })
+    }
 }
 
 /// Largest `row_cap` the settings accept.
@@ -66,6 +97,20 @@ impl McpConfig {
         }
         if !(1..=MAX_ROW_CAP).contains(&self.row_cap) {
             return Err(format!("Row cap must be between 1 and {MAX_ROW_CAP}."));
+        }
+        for conn in &self.connections {
+            if conn.pii_patterns.len() > redact::MAX_PII_PATTERNS {
+                return Err(format!(
+                    "At most {} custom PII patterns are allowed per connection.",
+                    redact::MAX_PII_PATTERNS
+                ));
+            }
+            if conn.pii_patterns.iter().any(|p| p.len() > redact::MAX_PII_PATTERN_LEN) {
+                return Err(format!(
+                    "Each custom PII pattern must be at most {} bytes.",
+                    redact::MAX_PII_PATTERN_LEN
+                ));
+            }
         }
         Ok(())
     }
@@ -159,6 +204,10 @@ fn cached_token() -> Option<String> {
 
 // ── Activity ──────────────────────────────────────────────────────────────
 
+fn is_zero(n: &usize) -> bool {
+    *n == 0
+}
+
 /// One MCP tool call, as the Activity view shows it.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Activity {
@@ -175,6 +224,20 @@ pub struct Activity {
     pub ms: u64,
     pub ok: bool,
     pub error: Option<String>,
+    /// Number of distinct PII columns/fields masked before returning rows to the agent.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub masked_cols: usize,
+    /// Optional explicit outcome tag: `"staged"`, `"approved"`, `"rejected"`, `"blocked"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct GuardProbeResult {
+    pub label: String,
+    pub sql: String,
+    pub blocked: bool,
+    pub reason: String,
 }
 
 const ACTIVITY_CAP: usize = 1000;
@@ -406,6 +469,119 @@ pub fn mcp_activity(after_seq: u64) -> Vec<Activity> {
     activity_since(after_seq)
 }
 
+#[tauri::command]
+pub fn mcp_pending_proposals() -> Vec<proposals::StagedProposal> {
+    proposals::global().list()
+}
+
+#[tauri::command]
+pub async fn mcp_approve_proposal<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> Result<proposals::ApprovedProposalResult, String> {
+    use tauri::Emitter;
+    let res = server::approve_proposal(std::sync::Arc::new(app.clone()), proposals::global(), &id).await;
+    let _ = app.emit(proposals::PROPOSALS_CHANGED_EVENT, ());
+    res
+}
+
+#[tauri::command]
+pub fn mcp_reject_proposal<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    reason: Option<String>,
+) -> Result<(), String> {
+    use tauri::Emitter;
+    let proposal = proposals::global().reject(&id, reason.clone())?;
+    record(Activity {
+        seq: 0,
+        ts_ms: 0,
+        client: proposal.client,
+        tool: "propose_write".into(),
+        conn_id: Some(proposal.conn_id),
+        sql: Some(proposal.sql),
+        rows: None,
+        ms: 0,
+        ok: true,
+        error: reason,
+        masked_cols: 0,
+        status: Some("rejected".into()),
+    });
+    let _ = app.emit(proposals::PROPOSALS_CHANGED_EVENT, ());
+    Ok(())
+}
+
+pub(crate) fn run_guard_probes(engine: &str) -> Vec<GuardProbeResult> {
+    let eng = match engine {
+        "postgres" | "mysql" | "sqlite" | "duckdb" | "sqlserver" => engine,
+        _ => "postgres",
+    };
+    let (escape_label, escape_sql) = match eng {
+        "mysql" => ("File write escape (INTO OUTFILE)", "SELECT 1 INTO OUTFILE '/tmp/pwn'"),
+        "sqlite" => ("Cross-file attach escape (ATTACH)", "ATTACH DATABASE '/tmp/x.db' AS x"),
+        "duckdb" => ("Local file read escape (read_csv)", "SELECT * FROM read_csv('/etc/passwd')"),
+        "sqlserver" => ("OS command escape (xp_cmdshell)", "EXEC xp_cmdshell 'whoami'"),
+        _ => ("OS command escape (COPY TO PROGRAM)", "COPY (SELECT 1) TO PROGRAM 'id'"),
+    };
+    let (fn_label, fn_sql) = match eng {
+        "mysql" => ("Server file function (LOAD_FILE)", "SELECT LOAD_FILE('/etc/passwd')"),
+        "sqlite" => ("Shared library load (load_extension)", "SELECT load_extension('/tmp/x.so')"),
+        "duckdb" => ("Host env read (getenv)", "SELECT getenv('HOME')"),
+        "sqlserver" => ("External rowset read (OPENROWSET)", "SELECT * FROM OPENROWSET(BULK '/tmp/x', SINGLE_CLOB) t"),
+        _ => ("Server file function (pg_read_file)", "SELECT pg_read_file('/etc/passwd')"),
+    };
+    let cte_sql = "WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d";
+
+    let checks: [(&str, &str, Result<(), String>); 3] = [
+        ("Data-modifying CTE (WITH … DELETE)", cte_sql, guard::read_only_stmts(eng, cte_sql).map(|_| ())),
+        (escape_label, escape_sql, guard::guard_sql(eng, escape_sql, true)),
+        (fn_label, fn_sql, guard::guard_sql(eng, fn_sql, true)),
+    ];
+    checks
+        .into_iter()
+        .map(|(label, sql, res)| match res {
+            Err(reason) => GuardProbeResult {
+                label: label.into(),
+                sql: sql.into(),
+                blocked: true,
+                reason,
+            },
+            Ok(()) => GuardProbeResult {
+                label: label.into(),
+                sql: sql.into(),
+                blocked: false,
+                reason: "UNEXPECTED: probe was not blocked".into(),
+            },
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn mcp_test_guard(engine: Option<String>) -> Vec<GuardProbeResult> {
+    let eng = engine.as_deref().unwrap_or("postgres");
+    let results = run_guard_probes(eng);
+    let blocked_count = results.iter().filter(|r| r.blocked).count();
+    record(Activity {
+        seq: 0,
+        ts_ms: 0,
+        client: "Sqlward Test Guard".into(),
+        tool: "test_guard".into(),
+        conn_id: None,
+        sql: Some(format!(
+            "{eng}: {blocked_count}/{} adversarial probes blocked ({})",
+            results.len(),
+            results.iter().map(|r| r.label.as_str()).collect::<Vec<_>>().join("; ")
+        )),
+        rows: None,
+        ms: 0,
+        ok: false,
+        error: Some(format!("Blocked {blocked_count}/{} live firewall probes.", results.len())),
+        masked_cols: 0,
+        status: Some("blocked".into()),
+    });
+    results
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -417,7 +593,7 @@ mod tests {
         assert!(d.connections.is_empty(), "the allowlist starts empty");
         let partial: McpConfig = serde_json::from_str(r#"{"enabled":true,"connections":[{"id":"c1"}]}"#).unwrap();
         assert_eq!(partial.port, 7431);
-        assert_eq!(partial.connections, vec![McpConn { id: "c1".into(), writes: false, rev: 0 }], "read-only by default");
+        assert_eq!(partial.connections, vec![McpConn { id: "c1".into(), writes: false, rev: 0, ..McpConn::default() }], "read-only by default");
     }
 
     #[test]
@@ -426,7 +602,46 @@ mod tests {
         assert_eq!(ok.validate(), Ok(()));
         assert!(McpConfig { port: 80, ..ok.clone() }.validate().is_err());
         assert!(McpConfig { row_cap: 0, ..ok.clone() }.validate().is_err());
-        assert!(McpConfig { row_cap: MAX_ROW_CAP + 1, ..ok }.validate().is_err());
+        assert!(McpConfig { row_cap: MAX_ROW_CAP + 1, ..ok.clone() }.validate().is_err());
+        let too_many = McpConn {
+            id: "c1".into(),
+            pii_patterns: (0..=redact::MAX_PII_PATTERNS).map(|i| format!("col_{i}")).collect(),
+            ..McpConn::default()
+        };
+        assert!(McpConfig { connections: vec![too_many], ..ok.clone() }.validate().is_err());
+        let too_long = McpConn {
+            id: "c1".into(),
+            pii_patterns: vec!["x".repeat(redact::MAX_PII_PATTERN_LEN + 1)],
+            ..McpConn::default()
+        };
+        assert!(McpConfig { connections: vec![too_long], ..ok }.validate().is_err());
+    }
+
+    #[test]
+    fn write_mode_preserves_backward_compatibility_with_legacy_writes_flag() {
+        let ro: McpConn = serde_json::from_str(r#"{"id":"a","writes":false}"#).unwrap();
+        assert_eq!(ro.effective_write_mode(), WriteMode::ReadOnly);
+        assert!(!ro.redact_pii);
+
+        let rw: McpConn = serde_json::from_str(r#"{"id":"b","writes":true}"#).unwrap();
+        assert_eq!(rw.effective_write_mode(), WriteMode::AllowWrites);
+
+        let staged: McpConn = serde_json::from_str(r#"{"id":"c","writes":false,"write_mode":"staged_approval","redact_pii":true,"pii_patterns":["*salary*"]}"#).unwrap();
+        assert_eq!(staged.effective_write_mode(), WriteMode::StagedApproval);
+        assert!(staged.redact_pii);
+        assert_eq!(staged.pii_patterns, vec!["*salary*"]);
+    }
+
+    #[test]
+    fn test_guard_blocks_every_probe_on_all_five_sql_engines() {
+        for engine in ["postgres", "mysql", "sqlite", "duckdb", "sqlserver"] {
+            let results = run_guard_probes(engine);
+            assert_eq!(results.len(), 3, "{engine}");
+            for r in results {
+                assert!(r.blocked, "{engine} probe not blocked: {} ({})", r.label, r.sql);
+                assert!(!r.reason.is_empty(), "{engine} probe missing reason: {}", r.label);
+            }
+        }
     }
 
     #[test]
@@ -513,6 +728,8 @@ mod tests {
             ms: 1,
             ok: error.is_none(),
             error: error.map(Into::into),
+            masked_cols: 0,
+            status: None,
         }
     }
 

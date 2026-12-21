@@ -26,7 +26,7 @@ Sqlward is evolving from the `TableIQ v0.8.17` preview codebase into the fastest
 - [ ] Rename GitHub org & repo: `Table-IQ/Table-IQ` → **`sqlward/sqlward`** *(manual GitHub Web UI action)*.
 - [x] Atomically rename Cargo package (`sqlward` / `sqlward_lib`), npm package (`sqlward`), Tauri bundle ID (`dev.sqlward.app`), installer license (`MIT`), MCP server key (`sqlward`), packaging workflows, and brand asset filenames (`src/assets/brand/sqlward-*`).
 - [x] Add non-destructive config dir migration (`ai.rhobots.tableiq` → `dev.sqlward.app`), 3-tier Keychain fallback chain (`dev.sqlward.app` → `tableiq.ideolyst.com` → `ai.rhobots.tableiq`), and `sqlward-theme` / `tableiq-theme` fallback so existing preview users keep saved connections, passwords, plugins, and theme seamlessly.
-- [x] Update `README.md`, `updates.rs`, `updates.ts`, and `MainShell.tsx` issue/release links to `sqlward/sqlward` *(keep `website/lib/site.ts` `SITE` on `tableiq.ideolyst.com` until `sqlward.dev` DNS is wired in Phase 5)*.
+- [x] Update `README.md`, `updates.rs`, `updates.ts`, and `MainShell.tsx` issue/release links to `sqlward/sqlward` *(keep `website/lib/site.ts` `SITE` on `tableiq.ideolyst.com` until the `sqlward` GitHub Pages domain is wired in Phase 5)*.
 
 ---
 
@@ -43,13 +43,13 @@ Sqlward is evolving from the `TableIQ v0.8.17` preview codebase into the fastest
 
 ---
 
-## Phase 3 — Unfair AI-Agent Firewall Differentiators
+## Phase 3 — Unfair AI-Agent Firewall Differentiators _(DONE)_
 
-- [ ] **MCP Staged Write Approval Queue**: add a `Staged Approval` mode per shared connection. Agent writes (`propose_write` or staged `run_query`) dry-run/explain and land directly inside the existing **Staged Changes diff bar** with an `Agent Proposal` badge; humans click **Approve (`⌘S`)** or **Reject** and the agent receives the structured verdict.
-- [ ] **"Open in SQL Tab"** action directly on every **MCP Activity** row for instant human inspection.
-- [ ] **Per-Connection PII Column Redaction**: configurable redaction patterns (defaults: `*password*`, `*secret*`, `*token*`, `*ssn*`, `email`, `phone` + custom globs/regex) enforced in Rust *before* rows serialize to MCP responses; display `"N cols masked"` badges in **MCP Activity**.
-- [ ] **1-Click Agent Setup & Live "Test Guard"**: one-click copy/install snippets for **Claude Code (`claude mcp add`)**, **Cursor**, **Codex**, **Windsurf**, and **Zed**, plus a **"Test Guard"** button that fires a harmless blocked attack probe so users watch the firewall catch it live.
-- [ ] **CI Volatile-Function Audit**: enumerate Postgres `pg_proc WHERE provolatile = 'v'` and SQL Server `sp_%`/`xp_%` in CI against the guard denylist/reviewed allowlist so server upgrades cannot sneak in unreviewed side effects.
+- [x] **MCP Staged Write Approval Queue**: `Staged Approval` mode per shared SQL connection (`src-tauri/src/mcp/proposals.rs` + `propose_write` tool + `run_query` auto-staging outside query slots). Valid writes gather a non-executing `EXPLAIN` preview and pause in the **`Agent Proposal` review bar** (`StagedReview`, `⌘S` Approve / Reject), returning the structured outcome to the waiting agent.
+- [x] **"Open in SQL Tab"** action directly on **Agent Proposal** cards and **MCP Activity** SQL rows for instant human inspection.
+- [x] **Per-Connection PII Column Redaction**: iterative case-insensitive glob redaction in Rust (`src-tauri/src/mcp/redact.rs`, defaults + custom globs) enforced *before* response budgeting and serialization for both SQL rows and nested MongoDB documents, displaying `"N cols masked"` badges in **MCP Activity**.
+- [x] **1-Click Agent Setup & Live "Test Guard"**: copy-ready snippets for **Claude Code**, **Cursor**, **Codex**, **Windsurf**, **Zed**, **OpenCode 2 / 1**, and **Claude Desktop**, plus a live **"Test Guard"** button firing 3 real adversarial probes through the Rust guard (logged in **MCP Activity**).
+- [x] **CI Volatile-Function Audit**: `guard::is_denied_function` (+ `PG_IMPORT_SYSTEM_COLLATIONS`) and live catalog audit tests in `src-tauri/tests/guard_live.rs` enumerating high-risk `pg_catalog.pg_proc` (`provolatile = 'v'`) and SQL Server `sys.all_objects` procedures.
 
 ---
 
@@ -66,7 +66,7 @@ Sqlward is evolving from the `TableIQ v0.8.17` preview codebase into the fastest
 - [ ] Verify Windows (NSIS/MSI) and Linux (AppImage/deb) installers from the same `v0.9.0` release tag.
 - [ ] Launch **`sqlward/homebrew-tap`** (`brew install --cask sqlward/tap/sqlward`) + Winget manifest + automated release updates.
 - [ ] **Short-Form Proof Clips (<15s)**: re-capture 1 crisp `<15s` (`<3.5 MB`) hero GIF (`docs/brand/sqlward-demo.gif`) for `README.md` on signed `v0.9.0`, plus **4 focused 5–12s silent MP4/WebM micro-clips** (frame-1 dark UI, zero intro logo: 20M-row Arrow scroll, live MCP `WITH DELETE` block, `⌘S` Staged Agent Approval, multi-DB + `.parquet` drag-drop) for `website/` (`<video autoplay loop muted playsinline>`), GitHub Releases, and Wave 1–3 X/Reddit/HN posts (never commit multiple heavy GIFs to git).
-- [ ] Point `sqlward.dev` DNS to Cloudflare Workers and update `SITE` canonical URLs across `website/`.
+- [ ] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`) on the `sqlward` domain (`https://sqlward.dev` via `CNAME` or `$0` `https://sqlward.github.io`): set `trailingSlash: true` in `website/next.config.ts` (so `/license/index.html`, `/launch-films/index.html`, and `/guides/*/index.html` resolve without 404s), add empty `website/public/.nojekyll` (so `_next/` is served), update `website/scripts/{seo,validate}.py` for trailing-slash `index.html` paths, remove `website/wrangler.jsonc`, and update `SITE` canonical URLs across `website/` *(note: GitHub Pages uses Fastly default CDN caching and ignores Cloudflare `_headers`)*.
 
 ---
 

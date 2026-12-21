@@ -100,7 +100,7 @@ async fn start(url: &str, acl: Option<&str>, rev: u32, writes: bool, row_cap: us
     let cfg = McpConfig {
         enabled: true,
         row_cap,
-        connections: ["redis", "redis-acl", "redis-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev }).to_vec(),
+        connections: ["redis", "redis-acl", "redis-down", "lite"].map(|id| McpConn { id: id.into(), writes, rev, ..McpConn::default() }).to_vec(),
         ..McpConfig::default()
     };
     let host: Arc<dyn Host> = Arc::new(state);
@@ -285,7 +285,7 @@ async fn the_redis_tools_list_scan_get_and_dbsize() {
         names_,
         [
             "describe_table", "list_connections", "list_databases", "list_tables", "mongo_aggregate", "mongo_count", "mongo_find",
-            "mongo_list_collections", "redis_dbsize", "redis_get", "redis_scan", "run_query"
+            "mongo_list_collections", "propose_write", "redis_dbsize", "redis_get", "redis_scan", "run_query"
         ],
         "no tool writes to Redis or takes a command"
     );

@@ -13,8 +13,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::mongo_guard as guard;
-use super::server::{connect_gate, json, shared, Done, Host, MAX_RESPONSE_BYTES};
-use super::McpConfig;
+use super::redact;
+use super::server::{connect_gate, json, shared, Done, Host, ToolOut, MAX_RESPONSE_BYTES};
+use super::{McpConfig, McpConn};
 use crate::connections::ConnConfig;
 use crate::drivers::{DocumentDriver, FindOpts};
 use crate::ipc::connect::{connect_inner, doc_logged, not_restoring};
@@ -80,11 +81,13 @@ pub(super) struct MongoAggregateArgs {
 struct Docs {
     docs: Vec<Value>,
     truncated: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    masked_fields: Vec<String>,
 }
 
 /// The shared MongoDB connection `id`: on the allowlist (the same answer whether it exists or
 /// not), a `mongodb` engine, and confirmed since MongoDB was opened to agents.
-fn allowed(host: &dyn Host, cfg: &McpConfig, id: &str) -> Result<ConnConfig, String> {
+fn allowed(host: &dyn Host, cfg: &McpConfig, id: &str) -> Result<(ConnConfig, McpConn), String> {
     let (conn, entry) = shared(host, cfg, id)?;
     if conn.engine != "mongodb" {
         return Err(format!("Connection `{id}` is not a MongoDB connection; the mongo_* tools read MongoDB only."));
@@ -92,7 +95,7 @@ fn allowed(host: &dyn Host, cfg: &McpConfig, id: &str) -> Result<ConnConfig, Str
     if let Some(reason) = profiles::mongodb_reconfirm_block(entry.rev) {
         return Err(reason);
     }
-    Ok(conn)
+    Ok((conn, entry))
 }
 
 /// A MongoDB error for the agent: the driver's text, unless it names servers (a connection
@@ -128,13 +131,19 @@ fn relaxed(canonical: &str) -> Result<Value, String> {
     Ok(Bson::try_from(v).map_err(|e| e.to_string())?.into_relaxed_extjson())
 }
 
-/// `docs` (the driver's canonical texts) as a response within [`MAX_RESPONSE_BYTES`], dropping
-/// trailing documents and flagging `truncated` when they do not fit.
-fn fit(docs: &[String], mut truncated: bool) -> Done {
-    let mut used = 48; // {"docs":[…],"truncated":false}
+/// `docs` (the driver's canonical texts) as a response within [`MAX_RESPONSE_BYTES`], redacting
+/// PII fields before byte-budgeting and serialization when `redact_pii` is enabled.
+fn fit(docs: &[String], mut truncated: bool, redact_pii: bool, custom_patterns: &[String]) -> Done {
+    let mut used = 64; // {"docs":[…],"truncated":false,"masked_fields":[…]}
     let mut out = Vec::new();
+    let mut masked_fields = std::collections::BTreeSet::new();
     for d in docs {
-        let v = relaxed(d)?;
+        let mut v = relaxed(d)?;
+        if redact_pii {
+            for field in redact::redact_mongo_docs(std::slice::from_mut(&mut v), custom_patterns) {
+                masked_fields.insert(field);
+            }
+        }
         used += v.to_string().len() + 1;
         if used > MAX_RESPONSE_BYTES {
             truncated = true;
@@ -149,7 +158,14 @@ fn fit(docs: &[String], mut truncated: bool) -> Done {
         ));
     }
     let n = out.len();
-    Ok((json(&Docs { docs: out, truncated })?, Some(n)))
+    let masked: Vec<String> = masked_fields.into_iter().collect();
+    let masked_cols = masked.len();
+    Ok(ToolOut {
+        body: json(&Docs { docs: out, truncated, masked_fields: masked })?,
+        rows: Some(n),
+        masked_cols,
+        status: None,
+    })
 }
 
 /// `limit` as the page size: the agent's, within the row cap and `max`.
@@ -161,17 +177,17 @@ fn page(limit: Option<usize>, row_cap: usize, max: usize) -> Result<usize, Strin
 }
 
 pub(super) async fn list_collections_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: MongoConnArgs) -> Done {
-    let conn = allowed(host.as_ref(), &cfg, &a.connection_id)?;
+    let (conn, _entry) = allowed(host.as_ref(), &cfg, &a.connection_id)?;
     let drv = session(host.as_ref(), &conn).await?;
     let mut names = doc_logged(host.conns(), &conn.id, drv.list_collections()).await.map_err(db_err)?;
     names.retain(|n| guard::collection(n).is_ok()); // the ones the other tools would refuse stay unnamed
     names.sort();
     let n = names.len();
-    Ok((json(&names)?, Some(n)))
+    Ok(ToolOut::ok(json(&names)?, Some(n)))
 }
 
 pub(super) async fn find_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: MongoFindArgs) -> Done {
-    let conn = allowed(host.as_ref(), &cfg, &a.connection_id)?;
+    let (conn, entry) = allowed(host.as_ref(), &cfg, &a.connection_id)?;
     guard::collection(&a.collection)?;
     let opts = FindOpts {
         filter: guard::object("filter", a.filter.as_deref().unwrap_or_default())?,
@@ -189,20 +205,20 @@ pub(super) async fn find_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: Mongo
     let mut docs = doc_logged(host.conns(), &conn.id, drv.find(&a.collection, &opts)).await.map_err(db_err)?;
     let truncated = docs.len() > cap;
     docs.truncate(cap);
-    fit(&docs, truncated)
+    fit(&docs, truncated, entry.redact_pii, &entry.pii_patterns)
 }
 
 pub(super) async fn count_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: MongoCountArgs) -> Done {
-    let conn = allowed(host.as_ref(), &cfg, &a.connection_id)?;
+    let (conn, _entry) = allowed(host.as_ref(), &cfg, &a.connection_id)?;
     guard::collection(&a.collection)?;
     let filter = guard::object("filter", a.filter.as_deref().unwrap_or_default())?;
     let drv = session(host.as_ref(), &conn).await?;
     let n = doc_logged(host.conns(), &conn.id, drv.count(&a.collection, &filter)).await.map_err(db_err)?;
-    Ok((json(&serde_json::json!({ "count": n }))?, Some(1)))
+    Ok(ToolOut::ok(json(&serde_json::json!({ "count": n }))?, Some(1)))
 }
 
 pub(super) async fn aggregate_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: MongoAggregateArgs) -> Done {
-    let conn = allowed(host.as_ref(), &cfg, &a.connection_id)?;
+    let (conn, entry) = allowed(host.as_ref(), &cfg, &a.connection_id)?;
     guard::collection(&a.collection)?;
     let pipeline = guard::pipeline(&a.pipeline)?;
     let cap = page(a.limit, cfg.row_cap, MAX_AGGREGATE)?;
@@ -210,7 +226,7 @@ pub(super) async fn aggregate_body(host: Arc<dyn Host>, cfg: Arc<McpConfig>, a: 
     let r = doc_logged(host.conns(), &conn.id, drv.aggregate(&a.collection, &pipeline, cap as i64))
         .await
         .map_err(db_err)?;
-    fit(&r.docs, r.truncated)
+    fit(&r.docs, r.truncated, entry.redact_pii, &entry.pii_patterns)
 }
 
 /// What the Activity view shows for a call: the collection and the arguments, JSON ones
@@ -288,9 +304,21 @@ mod tests {
     fn a_response_over_the_budget_is_cut_and_says_so() {
         let doc = |s: &str| format!(r#"{{"s":"{s}"}}"#);
         let big = "x".repeat(MAX_RESPONSE_BYTES / 2 + 100);
-        let (out, n) = fit(&[doc(&big), doc(&big), doc("tail")], false).unwrap();
-        let v: Value = serde_json::from_str(&out).unwrap();
-        assert_eq!((n, v["truncated"].clone()), (Some(1), Value::Bool(true)), "second one does not fit");
-        assert!(fit(&[doc(&"x".repeat(MAX_RESPONSE_BYTES))], false).unwrap_err().contains("add a projection"));
+        let out = fit(&[doc(&big), doc(&big), doc("tail")], false, false, &[]).unwrap();
+        let v: Value = serde_json::from_str(&out.body).unwrap();
+        assert_eq!((out.rows, v["truncated"].clone()), (Some(1), Value::Bool(true)), "second one does not fit");
+        assert!(fit(&[doc(&"x".repeat(MAX_RESPONSE_BYTES))], false, false, &[]).unwrap_err().contains("add a projection"));
+    }
+
+    #[test]
+    fn fit_redacts_pii_fields_and_reports_masked_count() {
+        let docs = vec![r#"{"name":"Ada","email":"ada@example.com","nested":{"api_key":"secret-1"}}"#.to_string()];
+        let out = fit(&docs, false, true, &[]).unwrap();
+        let v: Value = serde_json::from_str(&out.body).unwrap();
+        assert_eq!(out.masked_cols, 2);
+        assert_eq!(v["docs"][0]["email"], redact::REDACTED_VALUE);
+        assert_eq!(v["docs"][0]["nested"]["api_key"], redact::REDACTED_VALUE);
+        assert_eq!(v["docs"][0]["name"], "Ada");
+        assert_eq!(v["masked_fields"], serde_json::json!(["api_key", "email"]));
     }
 }
