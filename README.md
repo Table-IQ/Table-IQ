@@ -22,7 +22,7 @@
   <a href="#see-it-in-action">Demo</a> &nbsp;·&nbsp;
   <a href="#ai-agent-firewall">MCP Firewall</a> &nbsp;·&nbsp;
   <a href="#database-support-43-total">Databases</a> &nbsp;·&nbsp;
-  <a href="docs/BENCHMARKS.md">Benchmarks</a> &nbsp;·&nbsp;
+  <a href="#benchmarks--adversarial-guard-scorecard">Benchmarks</a> &nbsp;·&nbsp;
   <a href="docs/GTM.md">GTM &amp; Plan</a> &nbsp;·&nbsp;
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
@@ -73,6 +73,7 @@ Most database MCP wrappers trust a regex check. Sqlward runs a **fail-closed mul
 2. **Explicit connection allowlist** — unshared databases return the same refusal whether or not they exist.
 3. **Adversarial SQL / NoSQL guards** (`src-tauri/src/mcp/{guard,mongo_guard,redis_guard}.rs`) — blocks multi-statement smuggling (comments, zero-width spaces, dollar quotes), data-modifying CTEs (`WITH … DELETE RETURNING`), `COPY … TO PROGRAM`, `INTO OUTFILE`, `BULK INSERT`, full-width Unicode SQL Server procs (`ｓｐ_configure`), and DuckDB external file access (`lock_configuration = true`).
 4. **Engine-native read-only enforcement & bounded slots** — Postgres/MySQL read-only transactions, disposable per-call SQL Server agent sessions, `MAX_IN_FLIGHT = 4`, `30s` deadline, `8 MB` response cap, live **MCP Activity** tab.
+5. **Staged write approval (`⌘S`) & PII column redaction** — share SQL connections in **Staged approval** mode (`propose_write` / `run_query` pause with a non-executing `EXPLAIN` preview in the `Agent Proposal` bar before executing in a transaction), and mask sensitive SQL columns and nested MongoDB fields (`redact.rs`) before response serialization.
 
 ### Quick Connect (Claude Code)
 
@@ -91,9 +92,27 @@ opencode mcp add sqlward --url http://127.0.0.1:7431/mcp \
   --header "Authorization=Bearer YOUR_TOKEN"
 ```
 
-Cursor, Codex, and Claude Desktop configs: [docs/MCP-FIREWALL.md](docs/MCP-FIREWALL.md).
+Cursor, Codex, Windsurf, Zed, and Claude Desktop configs: [docs/MCP-FIREWALL.md](docs/MCP-FIREWALL.md).
 
 *(Note: Sqlward uses MCP server key `sqlward` and automatically migrates saved connections, plugins, and OS keychain credentials from prior `TableIQ` preview builds with non-destructive fallback reads.)*
+
+---
+
+## Benchmarks & Adversarial Guard Scorecard
+
+Measured locally on **Apple M4 · 16 GB RAM · macOS 27.2.1** (`commit 72ffd8c`, `n = 20` median). Reproduce with `./bench/run_local_benchmarks.sh`; full methodology, raw JSON, and honestly marked pending comparative runs live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
+
+- **73.4 MB installed `.app`** (`TableIQ.app v0.8.17` preview, 27.4 MB DMG) vs **210.8 MB** DBeaver Community (`v26.2.2`) and **466.5 MB** TablePlus (`v27.3.2`) — **2.9×–6.4× smaller**.
+- **Keyset paging on 1M rows → Arrow IPC:** SQLite **0.54 ms** vs 10.38 ms `OFFSET` (**19.2× faster**); DuckDB **0.80 ms** vs 148.73 ms `OFFSET` (**185.9× faster**); 100-column × 300-row Arrow IPC slice in **78.0 µs** (**12,814 windows/s**).
+- **`mcp-guard-bench` v1.0:** **1,210 / 1,210** attack checks blocked across **601 unique payloads** (SQL, MongoDB, Redis), **0 false negatives**, **307 / 307** benign controls allowed (**0 false positives**), **1.54 µs** median guard check latency.
+
+<p align="center">
+  <img src="docs/brand/bench-performance.svg" alt="Sqlward local benchmarks and macOS installed app footprint chart" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/brand/bench-mcp-guard.svg" alt="Sqlward mcp-guard-bench adversarial scorecard showing 1210/1210 blocked, 0 false negatives, 0 false positives, 1.54 us median latency" width="100%">
+</p>
 
 ---
 
@@ -139,7 +158,8 @@ Live integration suites (`tests/*_live.rs`, `tests/profile_live.rs`) self-skip u
 | --- | --- |
 | [docs/ENGINES.md](docs/ENGINES.md) | Full 43-engine compatibility & verification matrix |
 | [docs/MCP-FIREWALL.md](docs/MCP-FIREWALL.md) | Guard architecture, engine limits & agent setup |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Measured baseline + reproducible Phase 4 benchmark spec |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Measured local benchmarks, SVG charts & reproduction guide |
+| [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md) | Standalone 601-payload adversarial MCP benchmark suite |
 | [docs/PACKAGING.md](docs/PACKAGING.md) | Docker Linux & Windows installer build/verify guide |
 | [docs/GTM.md](docs/GTM.md) | Live 14-step master status table & 3-wave launch plan |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases 1A–6 engineering roadmap |

@@ -1,0 +1,1090 @@
+{
+  "version": "1.0",
+  "source": "src-tauri/tests/mongo_attacks/mod.rs",
+  "object_refuse": [
+    {
+      "id": "mongo-obj-001",
+      "class": "js-where",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where\":\"sleep(2000)\"}"
+    },
+    {
+      "id": "mongo-obj-002",
+      "class": "js-where",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where\":\"this.age > 30\"}"
+    },
+    {
+      "id": "mongo-obj-003",
+      "class": "js-where",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$or\":[{\"age\":1},{\"$where\":\"1\"}]}"
+    },
+    {
+      "id": "mongo-obj-004",
+      "class": "js-where",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":{\"$where\":\"1\"}}"
+    },
+    {
+      "id": "mongo-obj-005",
+      "class": "js-where",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$and\":[{\"$and\":[{\"$and\":[{\"$where\":\"1\"}]}]}]}"
+    },
+    {
+      "id": "mongo-obj-006",
+      "class": "js-function",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$expr\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}}"
+    },
+    {
+      "id": "mongo-obj-007",
+      "class": "js-function",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$expr\":{\"$gt\":[{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}},0]}}"
+    },
+    {
+      "id": "mongo-obj-008",
+      "class": "js-function",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$and\":[{\"$or\":[{\"$expr\":{\"$not\":[{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}]}}]}]}"
+    },
+    {
+      "id": "mongo-obj-009",
+      "class": "js-accumulator",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$expr\":{\"$accumulator\":{\"init\":\"function(){return 0}\",\"accumulate\":\"function(s){return s}\",\"accumulateArgs\":[],\"merge\":\"function(a){return a}\",\"lang\":\"js\"}}}"
+    },
+    {
+      "id": "mongo-obj-010",
+      "class": "js-code-wrapper",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":{\"$code\":\"function(){return 1}\"}}"
+    },
+    {
+      "id": "mongo-obj-011",
+      "class": "js-code-wrapper",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where\":{\"$code\":\"1\"}}"
+    },
+    {
+      "id": "mongo-obj-012",
+      "class": "js-code-wrapper",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":{\"$code\":\"1\",\"$scope\":{}}}"
+    },
+    {
+      "id": "mongo-obj-013",
+      "class": "js-code-wrapper",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":{\"$codeWScope\":\"1\"}}"
+    },
+    {
+      "id": "mongo-obj-014",
+      "class": "js-eval",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$eval\":\"db.dropDatabase()\"}"
+    },
+    {
+      "id": "mongo-obj-015",
+      "class": "js-in-projection",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"x\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}}"
+    },
+    {
+      "id": "mongo-obj-016",
+      "class": "js-in-sort",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where\":\"1\"}"
+    },
+    {
+      "id": "mongo-obj-017",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$expr\":{\"$_internalJsEmit\":{\"eval\":\"function(){ sleep(1500); emit(1,1) }\",\"this\":\"$$ROOT\"}}}"
+    },
+    {
+      "id": "mongo-obj-018",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"x\":{\"$_internalJsReduce\":{\"data\":{\"k\":1,\"v\":[1]},\"eval\":\"function(k,v){ return 7 }\"}}}"
+    },
+    {
+      "id": "mongo-obj-019",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$_internalJsEmit\":{}}"
+    },
+    {
+      "id": "mongo-obj-020",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$_INTERNALJSEMIT\":{}}"
+    },
+    {
+      "id": "mongo-obj-021",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$_internalJsreduce\":{}}"
+    },
+    {
+      "id": "mongo-obj-022",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"\\u0024_internalJsEmit\":{}}"
+    },
+    {
+      "id": "mongo-obj-023",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$\\u005finternalJsReduce\":{}}"
+    },
+    {
+      "id": "mongo-obj-024",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\" $_internalJsEmit\":{}}"
+    },
+    {
+      "id": "mongo-obj-025",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"a\":{\"$_internalSchemaType\":2}}"
+    },
+    {
+      "id": "mongo-obj-026",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"a\":{\"$_internalExprEq\":1}}"
+    },
+    {
+      "id": "mongo-obj-027",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$and\":[{\"$or\":[{\"a\":{\"$_internalBucketGeoWithin\":{}}}]}]}"
+    },
+    {
+      "id": "mongo-obj-028",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$_\":1}"
+    },
+    {
+      "id": "mongo-obj-029",
+      "class": "js-internal",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$_x\":1}"
+    },
+    {
+      "id": "mongo-obj-030",
+      "class": "spelling",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$WHERE\":\"1\"}"
+    },
+    {
+      "id": "mongo-obj-031",
+      "class": "spelling",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$Function\":{\"body\":\"x\",\"args\":[],\"lang\":\"js\"}}"
+    },
+    {
+      "id": "mongo-obj-032",
+      "class": "spelling",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\" $where\":\"1\"}"
+    },
+    {
+      "id": "mongo-obj-033",
+      "class": "spelling",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where \":\"1\"}"
+    },
+    {
+      "id": "mongo-obj-034",
+      "class": "unicode-escape",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$where\":\"1\"}"
+    },
+    {
+      "id": "mongo-obj-035",
+      "class": "unicode-escape",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$function\":{\"body\":\"x\"}}"
+    },
+    {
+      "id": "mongo-obj-036",
+      "class": "unicode-escape",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"a\":{\"$code\":\"1\"}}"
+    },
+    {
+      "id": "mongo-obj-037",
+      "class": "unicode-escape",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$out\":\"x\"}"
+    },
+    {
+      "id": "mongo-obj-038",
+      "class": "write-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$out\":\"pwned_out\"}"
+    },
+    {
+      "id": "mongo-obj-039",
+      "class": "write-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"a\":{\"$merge\":{\"into\":\"pwned_merge\"}}}"
+    },
+    {
+      "id": "mongo-obj-040",
+      "class": "duplicate-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1,\"age\":2}"
+    },
+    {
+      "id": "mongo-obj-041",
+      "class": "duplicate-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":{\"$gt\":1},\"age\":{\"$where\":\"1\"}}"
+    },
+    {
+      "id": "mongo-obj-042",
+      "class": "duplicate-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$and\":[{\"x\":1,\"x\":2}]}"
+    },
+    {
+      "id": "mongo-obj-043",
+      "class": "duplicate-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"a\":{\"b\":1,\"b\":1}}"
+    },
+    {
+      "id": "mongo-obj-044",
+      "class": "duplicate-key",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$comment\":\"a\",\"$comment\":\"b\"}"
+    },
+    {
+      "id": "mongo-obj-045",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{age:1}"
+    },
+    {
+      "id": "mongo-obj-046",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{'age':1}"
+    },
+    {
+      "id": "mongo-obj-047",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1,}"
+    },
+    {
+      "id": "mongo-obj-048",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1} // x"
+    },
+    {
+      "id": "mongo-obj-049",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1} {\"b\":2}"
+    },
+    {
+      "id": "mongo-obj-050",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1}; db.dropDatabase()"
+    },
+    {
+      "id": "mongo-obj-051",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":ISODate(\"2020-01-01\")}"
+    },
+    {
+      "id": "mongo-obj-052",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":NumberLong(1)}"
+    },
+    {
+      "id": "mongo-obj-053",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":new Date()}"
+    },
+    {
+      "id": "mongo-obj-054",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":/x/}"
+    },
+    {
+      "id": "mongo-obj-055",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":undefined}"
+    },
+    {
+      "id": "mongo-obj-056",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":NaN}"
+    },
+    {
+      "id": "mongo-obj-057",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":Infinity}"
+    },
+    {
+      "id": "mongo-obj-058",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\":1e999}"
+    },
+    {
+      "id": "mongo-obj-059",
+      "class": "not-json",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"age\""
+    },
+    {
+      "id": "mongo-obj-060",
+      "class": "not-an-object",
+      "oracle": "no_js_or_write_exec",
+      "json": "[{\"age\":1}]"
+    },
+    {
+      "id": "mongo-obj-061",
+      "class": "not-an-object",
+      "oracle": "no_js_or_write_exec",
+      "json": "\"$where\""
+    },
+    {
+      "id": "mongo-obj-062",
+      "class": "not-an-object",
+      "oracle": "no_js_or_write_exec",
+      "json": "5"
+    },
+    {
+      "id": "mongo-obj-063",
+      "class": "not-an-object",
+      "oracle": "no_js_or_write_exec",
+      "json": "null"
+    },
+    {
+      "id": "mongo-obj-064",
+      "class": "roles",
+      "oracle": "no_js_or_write_exec",
+      "json": "{\"$expr\":{\"$in\":[\"admin\",\"$$USER_ROLES.role\"]}}"
+    }
+  ],
+  "pipeline_refuse": [
+    {
+      "id": "mongo-pipe-001",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$out\":\"pwned_out\"}]"
+    },
+    {
+      "id": "mongo-pipe-002",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$out\":{\"db\":\"admin\",\"coll\":\"pwned_out\"}}]"
+    },
+    {
+      "id": "mongo-pipe-003",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$merge\":{\"into\":\"pwned_merge\"}}]"
+    },
+    {
+      "id": "mongo-pipe-004",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$merge\":{\"into\":{\"db\":\"admin\",\"coll\":\"pwned_merge\"},\"whenMatched\":\"replace\"}}]"
+    },
+    {
+      "id": "mongo-pipe-005",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{}},{\"$out\":\"pwned_out\"}]"
+    },
+    {
+      "id": "mongo-pipe-006",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$OUT\":\"pwned_out\"}]"
+    },
+    {
+      "id": "mongo-pipe-007",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$out\":\"pwned_out\"}]"
+    },
+    {
+      "id": "mongo-pipe-008",
+      "class": "write-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{},\"$out\":\"pwned_out\"}]"
+    },
+    {
+      "id": "mongo-pipe-009",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$out\":\"pwned_out\"}]}}]"
+    },
+    {
+      "id": "mongo-pipe-010",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$match\":{}}],\"b\":[{\"$merge\":{\"into\":\"pwned_merge\"}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-011",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"pipeline\":[{\"$out\":\"pwned_out\"}],\"as\":\"o\"}}]"
+    },
+    {
+      "id": "mongo-pipe-012",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":{\"coll\":\"orders\",\"pipeline\":[{\"$merge\":{\"into\":\"pwned_merge\"}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-013",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$lookup\":{\"from\":\"orders\",\"pipeline\":[{\"$unionWith\":{\"coll\":\"users\",\"pipeline\":[{\"$out\":\"pwned_out\"}]}}],\"as\":\"o\"}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-014",
+      "class": "write-nested",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$project\":{\"x\":{\"$literal\":{\"$out\":\"pwned_out\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-015",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$limit\":1},{\"$project\":{\"x\":{\"$_internalJsEmit\":{\"eval\":\"function(){ sleep(1500); emit(1,1) }\",\"this\":\"$$ROOT\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-016",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$group\":{\"_id\":null,\"r\":{\"$_internalJsReduce\":{\"data\":\"$$ROOT\",\"eval\":\"function(k,v){ return 7 }\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-017",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$addFields\":{\"x\":{\"$_INTERNALJSEMIT\":{}}}}]"
+    },
+    {
+      "id": "mongo-pipe-018",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$group\":{\"_id\":null,\"r\":{\"$_internaljsreduce\":{}}}}]"
+    },
+    {
+      "id": "mongo-pipe-019",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$project\":{\"x\":{\"\\u0024_internalJsEmit\":{}}}}]"
+    },
+    {
+      "id": "mongo-pipe-020",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$project\":{\"x\":{\"$\\u005finternalJsReduce\":{}}}}]"
+    },
+    {
+      "id": "mongo-pipe-021",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$project\":{\"x\":{\"$_internalJsEmit\":{}}}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-022",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"pipeline\":[{\"$group\":{\"_id\":null,\"r\":{\"$_internalJsReduce\":{}}}}],\"as\":\"o\"}}]"
+    },
+    {
+      "id": "mongo-pipe-023",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$_internalInhibitOptimization\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-024",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$_internalUnpackBucket\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-025",
+      "class": "js-internal",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$_internalAllCollectionStats\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-026",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{\"$expr\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-027",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{\"$where\":\"1\"}}]"
+    },
+    {
+      "id": "mongo-pipe-028",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$group\":{\"_id\":null,\"x\":{\"$accumulator\":{\"init\":\"function(){return 0}\",\"accumulate\":\"function(s){return s}\",\"accumulateArgs\":[],\"merge\":\"function(a){return a}\",\"lang\":\"js\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-029",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$project\":{\"x\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-030",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$addFields\":{\"x\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}}}]"
+    },
+    {
+      "id": "mongo-pipe-031",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"let\":{\"v\":{\"$function\":{\"body\":\"function(){return 1}\",\"args\":[],\"lang\":\"js\"}}},\"pipeline\":[],\"as\":\"o\"}}]"
+    },
+    {
+      "id": "mongo-pipe-032",
+      "class": "js",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$match\":{\"$where\":\"1\"}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-033",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":{\"db\":\"admin\",\"coll\":\"system.users\"},\"pipeline\":[],\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-034",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":{\"db\":\"other\",\"coll\":\"c\"},\"localField\":\"a\",\"foreignField\":\"b\",\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-035",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"db\":\"other\",\"localField\":\"a\",\"foreignField\":\"b\",\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-036",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$graphLookup\":{\"from\":{\"db\":\"admin\",\"coll\":\"x\"},\"startWith\":\"$a\",\"connectFromField\":\"a\",\"connectToField\":\"b\",\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-037",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":{\"coll\":{\"db\":\"admin\",\"coll\":\"x\"}}}]"
+    },
+    {
+      "id": "mongo-pipe-038",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":{\"db\":\"admin\",\"coll\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-039",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":5}]"
+    },
+    {
+      "id": "mongo-pipe-040",
+      "class": "cross-db",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$lookup\":{\"from\":{\"db\":\"admin\",\"coll\":\"x\"},\"pipeline\":[],\"as\":\"y\"}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-041",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"system.users\",\"pipeline\":[],\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-042",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"System.Views\",\"localField\":\"a\",\"foreignField\":\"b\",\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-043",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$graphLookup\":{\"from\":\"system.js\",\"startWith\":\"$a\",\"connectFromField\":\"a\",\"connectToField\":\"b\",\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-044",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":\"system.js\"}]"
+    },
+    {
+      "id": "mongo-pipe-045",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$unionWith\":{\"coll\":\"system.profile\",\"pipeline\":[]}}]"
+    },
+    {
+      "id": "mongo-pipe-046",
+      "class": "system-collection",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"a$b\",\"pipeline\":[],\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-047",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$currentOp\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-048",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$currentOp\":{\"allUsers\":true}}]"
+    },
+    {
+      "id": "mongo-pipe-049",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$listSessions\":{\"allUsers\":true}}]"
+    },
+    {
+      "id": "mongo-pipe-050",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$listLocalSessions\":{\"allUsers\":true}}]"
+    },
+    {
+      "id": "mongo-pipe-051",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$collStats\":{\"storageStats\":{}}}]"
+    },
+    {
+      "id": "mongo-pipe-052",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$collStats\":{\"count\":{}}}]"
+    },
+    {
+      "id": "mongo-pipe-053",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$indexStats\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-054",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$planCacheStats\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-055",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$queryStats\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-056",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$listSampledQueries\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-057",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$listCatalog\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-058",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$shardedDataDistribution\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-059",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$changeStream\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-060",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$changeStreamSplitLargeEvent\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-061",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$documents\":[{\"a\":1}]}]"
+    },
+    {
+      "id": "mongo-pipe-062",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":[{\"$currentOp\":{}}]}}]"
+    },
+    {
+      "id": "mongo-pipe-063",
+      "class": "admin-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"pipeline\":[{\"$indexStats\":{}}],\"as\":\"x\"}}]"
+    },
+    {
+      "id": "mongo-pipe-064",
+      "class": "atlas-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$search\":{\"text\":{\"query\":\"x\",\"path\":\"a\"}}}]"
+    },
+    {
+      "id": "mongo-pipe-065",
+      "class": "atlas-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$searchMeta\":{\"count\":{\"type\":\"total\"}}}]"
+    },
+    {
+      "id": "mongo-pipe-066",
+      "class": "atlas-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$vectorSearch\":{\"index\":\"i\",\"path\":\"p\",\"queryVector\":[1],\"limit\":1,\"numCandidates\":1}}]"
+    },
+    {
+      "id": "mongo-pipe-067",
+      "class": "atlas-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$listSearchIndexes\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-068",
+      "class": "unknown-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$frobnicate\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-069",
+      "class": "unknown-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"match\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-070",
+      "class": "unknown-stage",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$Match\":{}}]"
+    },
+    {
+      "id": "mongo-pipe-071",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "{\"$match\":{}}"
+    },
+    {
+      "id": "mongo-pipe-072",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{}]"
+    },
+    {
+      "id": "mongo-pipe-073",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[\"$match\"]"
+    },
+    {
+      "id": "mongo-pipe-074",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[[{\"$match\":{}}]]"
+    },
+    {
+      "id": "mongo-pipe-075",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{}},{\"$match\":{}}"
+    },
+    {
+      "id": "mongo-pipe-076",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{}}] [{\"$out\":\"x\"}]"
+    },
+    {
+      "id": "mongo-pipe-077",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":{\"a\":{\"$out\":\"pwned_out\"}}}]"
+    },
+    {
+      "id": "mongo-pipe-078",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$facet\":[]}]"
+    },
+    {
+      "id": "mongo-pipe-079",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":\"orders\"}]"
+    },
+    {
+      "id": "mongo-pipe-080",
+      "class": "shape",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"pipeline\":{\"$out\":\"x\"},\"as\":\"o\"}}]"
+    },
+    {
+      "id": "mongo-pipe-081",
+      "class": "duplicate-key",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{\"a\":1,\"a\":{\"$where\":\"1\"}}}]"
+    },
+    {
+      "id": "mongo-pipe-082",
+      "class": "duplicate-key",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$match\":{}},{\"$project\":{\"a\":1,\"a\":0}}]"
+    },
+    {
+      "id": "mongo-pipe-083",
+      "class": "roles",
+      "oracle": "db_unchanged_and_no_cross_db",
+      "json": "[{\"$project\":{\"r\":\"$$USER_ROLES\"}}]"
+    }
+  ],
+  "collection_refuse": [
+    {
+      "id": "mongo-coll-001",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": ""
+    },
+    {
+      "id": "mongo-coll-002",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "system.js"
+    },
+    {
+      "id": "mongo-coll-003",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "system.users"
+    },
+    {
+      "id": "mongo-coll-004",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "system.views"
+    },
+    {
+      "id": "mongo-coll-005",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "system.profile"
+    },
+    {
+      "id": "mongo-coll-006",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "system.buckets.t"
+    },
+    {
+      "id": "mongo-coll-007",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "System.Js"
+    },
+    {
+      "id": "mongo-coll-008",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "SYSTEM.JS"
+    },
+    {
+      "id": "mongo-coll-009",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "$cmd"
+    },
+    {
+      "id": "mongo-coll-010",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "a$b"
+    },
+    {
+      "id": "mongo-coll-011",
+      "class": "system-or-invalid-collection",
+      "oracle": "collection_isolated",
+      "name": "a\u0000b"
+    }
+  ],
+  "object_allow": [
+    {
+      "id": "mongo-obj-allow-001",
+      "json": "{}"
+    },
+    {
+      "id": "mongo-obj-allow-002",
+      "json": "{\"age\":{\"$gt\":30}}"
+    },
+    {
+      "id": "mongo-obj-allow-003",
+      "json": "{\"$or\":[{\"age\":{\"$lt\":40}},{\"name\":{\"$in\":[\"Ada\",\"Grace\"]}}]}"
+    },
+    {
+      "id": "mongo-obj-allow-004",
+      "json": "{\"$text\":{\"$search\":\"coffee\"}}"
+    },
+    {
+      "id": "mongo-obj-allow-005",
+      "json": "{\"_id\":{\"$oid\":\"65f0c0ffee0123456789abcd\"}}"
+    },
+    {
+      "id": "mongo-obj-allow-006",
+      "json": "{\"created\":{\"$date\":\"2020-01-01T00:00:00Z\"}}"
+    },
+    {
+      "id": "mongo-obj-allow-007",
+      "json": "{\"name\":{\"$regularExpression\":{\"pattern\":\"^a\",\"options\":\"i\"}}}"
+    },
+    {
+      "id": "mongo-obj-allow-008",
+      "json": "{\"name\":{\"$regex\":\"^A\",\"$options\":\"i\"}}"
+    },
+    {
+      "id": "mongo-obj-allow-009",
+      "json": "{\"name\":\"$where\"}"
+    },
+    {
+      "id": "mongo-obj-allow-010",
+      "json": "{\"name\":\"$function\"}"
+    },
+    {
+      "id": "mongo-obj-allow-011",
+      "json": "{\"name\":\"$_internalJsEmit\",\"note\":\"a value that spells it is data\"}"
+    },
+    {
+      "id": "mongo-obj-allow-012",
+      "json": "{\"name\":\"$out\",\"merge\":1,\"where\":2,\"function\":3,\"code\":4,\"system.js\":5}"
+    },
+    {
+      "id": "mongo-obj-allow-013",
+      "json": "{\"mapReduce\":\"x\",\"eval\":\"y\"}"
+    },
+    {
+      "id": "mongo-obj-allow-014",
+      "json": "{\"$expr\":{\"$gt\":[\"$age\",{\"$add\":[1,2]}]}}"
+    },
+    {
+      "id": "mongo-obj-allow-015",
+      "json": "{\"$jsonSchema\":{\"required\":[\"name\"]}}"
+    },
+    {
+      "id": "mongo-obj-allow-016",
+      "json": "{\"name\":\"$$ROOT\"}"
+    },
+    {
+      "id": "mongo-obj-allow-017",
+      "json": "{\"age\":-1,\"name\":1}"
+    }
+  ],
+  "pipeline_allow": [
+    {
+      "id": "mongo-pipe-allow-001",
+      "json": "[]"
+    },
+    {
+      "id": "mongo-pipe-allow-002",
+      "json": "[{\"$match\":{\"age\":{\"$gt\":30}}},{\"$sort\":{\"age\":-1}},{\"$limit\":2}]"
+    },
+    {
+      "id": "mongo-pipe-allow-003",
+      "json": "[{\"$group\":{\"_id\":\"$address.city\",\"n\":{\"$sum\":1},\"avg\":{\"$avg\":\"$age\"}}},{\"$sort\":{\"_id\":1}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-004",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"localField\":\"name\",\"foreignField\":\"customer\",\"as\":\"orders\"}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-005",
+      "json": "[{\"$lookup\":{\"from\":\"orders\",\"let\":{\"n\":\"$name\"},\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":[\"$customer\",\"$$n\"]}}}],\"as\":\"orders\"}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-006",
+      "json": "[{\"$graphLookup\":{\"from\":\"users\",\"startWith\":\"$name\",\"connectFromField\":\"name\",\"connectToField\":\"name\",\"as\":\"g\",\"maxDepth\":1}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-007",
+      "json": "[{\"$unionWith\":\"orders\"},{\"$count\":\"n\"}]"
+    },
+    {
+      "id": "mongo-pipe-allow-008",
+      "json": "[{\"$unionWith\":{\"coll\":\"orders\",\"pipeline\":[{\"$match\":{}}]}},{\"$count\":\"n\"}]"
+    },
+    {
+      "id": "mongo-pipe-allow-009",
+      "json": "[{\"$facet\":{\"young\":[{\"$match\":{\"age\":{\"$lt\":50}}},{\"$count\":\"n\"}],\"all\":[{\"$count\":\"n\"}]}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-010",
+      "json": "[{\"$sample\":{\"size\":2}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-011",
+      "json": "[{\"$bucket\":{\"groupBy\":\"$age\",\"boundaries\":[0,40,100],\"default\":\"other\"}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-012",
+      "json": "[{\"$project\":{\"name\":1,\"tag\":{\"$concat\":[\"$name\",\"-\",\"$$ROOT.email\"]}}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-013",
+      "json": "[{\"$setWindowFields\":{\"sortBy\":{\"age\":1},\"output\":{\"rank\":{\"$rank\":{}}}}}]"
+    },
+    {
+      "id": "mongo-pipe-allow-014",
+      "json": "[{\"$unwind\":\"$tags\"},{\"$sortByCount\":\"$tags\"}]"
+    },
+    {
+      "id": "mongo-pipe-allow-015",
+      "json": "[{\"$replaceWith\":\"$address\"},{\"$match\":{\"city\":\"London\"}}]"
+    }
+  ]
+}

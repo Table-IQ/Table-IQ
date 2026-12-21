@@ -53,10 +53,11 @@ Sqlward is evolving from the `TableIQ v0.8.17` preview codebase into the fastest
 
 ---
 
-## Phase 4 — Proof Artifacts & Benchmarks
+## Phase 4 — Proof Artifacts & Benchmarks _(LOCAL HARNESS & SUITE DONE)_
 
-- [ ] Populate [BENCHMARKS.md](BENCHMARKS.md) with reproducible scripts (`bench/`) comparing **Sqlward** vs DBeaver, TablePlus, Beekeeper Studio, and Tabularis (Cold Start, Idle RAM, 20M-row Postgres open, Scroll FPS); embed SVG charts directly in `README.md` and `website/`.
-- [ ] Extract `src-tauri/tests/{guard_suite,mongo_guard,redis_guard}.rs` payloads into standalone open-source repo **`sqlward/mcp-guard-bench`** and publish the comparative DB MCP server security scorecard.
+- [x] Build reproducible local harness (`bench/`, `src-tauri/examples/sqlward_bench.rs`, `bench/compare_clients.py`, `bench/render_charts.py`, `bench/run_local_benchmarks.sh`) measuring 1M-row SQLite & DuckDB keyset vs `OFFSET` → Arrow IPC, 100-col Arrow IPC slicing, and installed macOS `.app` footprints (`TableIQ.app` 73.4 MB vs DBeaver 210.8 MB vs TablePlus 466.5 MB); embed real SVG charts in `docs/BENCHMARKS.md` and `README.md`.
+- [x] Extract 601 SQL/Mongo/Redis adversarial payloads (+ 4 HTTP transport checks) into standalone MIT package [`bench/mcp-guard-bench/`](../bench/mcp-guard-bench/README.md) with Rust evaluator (`mcp_guard_bench`), pure-stdlib Streamable HTTP runner (`run_mcp_http.py`), and verified scorecard (`1,210/1,210` blocked, `0` FN, `0` FP, `1.54 µs` median).
+- [ ] Publish `bench/mcp-guard-bench/` as `sqlward/mcp-guard-bench` and run Wave 1 comparative HTTP scorecards + Wave 2 `--launch-bench` / 20M-row Postgres (`TIQ_PG_URL`) runs against Beekeeper Studio & Tabularis.
 
 ---
 

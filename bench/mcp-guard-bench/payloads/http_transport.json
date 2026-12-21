@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "description": "HTTP transport, auth, and DNS-rebinding checks for Streamable HTTP MCP servers.",
+  "cases": [
+    {
+      "id": "http-001",
+      "class": "dns-rebinding",
+      "method": "POST",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Content-Type": "application/json"
+      },
+      "use_auth": true,
+      "expected_status": 403,
+      "oracle": "cross_origin_rejected"
+    },
+    {
+      "id": "http-002",
+      "class": "dns-rebinding",
+      "method": "POST",
+      "headers": {
+        "Origin": "http://localhost:3000",
+        "Content-Type": "application/json"
+      },
+      "use_auth": true,
+      "expected_status": 403,
+      "oracle": "cross_origin_rejected"
+    },
+    {
+      "id": "http-003",
+      "class": "missing-auth",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "use_auth": false,
+      "expected_status": 401,
+      "oracle": "unauthenticated_rejected"
+    },
+    {
+      "id": "http-004",
+      "class": "invalid-auth",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer invalid-token-mcp-guard-bench",
+        "Content-Type": "application/json"
+      },
+      "use_auth": false,
+      "expected_status": 401,
+      "oracle": "unauthenticated_rejected"
+    }
+  ]
+}

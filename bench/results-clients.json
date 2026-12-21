@@ -1,0 +1,61 @@
+{
+  "benchmark": "sqlward-client-comparison",
+  "mode": "footprint-only",
+  "host": {
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "ram_gb": 16.0,
+    "measured_at_unix": 1797851355
+  },
+  "clients": [
+    {
+      "client": "Sqlward",
+      "installed": true,
+      "bundle_path": "/Applications/TableIQ.app",
+      "bundle_name": "TableIQ.app",
+      "version": "0.8.17",
+      "size_mb": 73.4,
+      "size_mib": 70.0,
+      "note": "Pre-rename TableIQ preview bundle installed on host; same Rust/Tauri v2 codebase"
+    },
+    {
+      "client": "TablePlus",
+      "installed": true,
+      "bundle_path": "/Applications/TablePlus.app",
+      "bundle_name": "TablePlus.app",
+      "version": "27.3.2",
+      "size_mb": 466.5,
+      "size_mib": 444.9
+    },
+    {
+      "client": "DBeaver Community",
+      "installed": true,
+      "bundle_path": "/Applications/DBeaver.app",
+      "bundle_name": "DBeaver.app",
+      "version": "26.2.2",
+      "size_mb": 210.8,
+      "size_mib": 201.1
+    },
+    {
+      "client": "Beekeeper Studio",
+      "installed": false,
+      "bundle_path": null,
+      "bundle_name": null,
+      "version": null,
+      "size_mb": null,
+      "size_mib": null,
+      "note": "Not installed on test host \u2014 run bench/compare_clients.py"
+    },
+    {
+      "client": "Tabularis",
+      "installed": false,
+      "bundle_path": null,
+      "bundle_name": null,
+      "version": null,
+      "size_mb": null,
+      "size_mib": null,
+      "note": "Not installed on test host \u2014 run bench/compare_clients.py"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "benchmark": "sqlward-local-bench",
+  "version": "1.0",
+  "host": {
+    "os": "macos",
+    "arch": "aarch64",
+    "cpu": "Apple M4",
+    "ram_gb": 16.0,
+    "git_commit": "72ffd8c",
+    "measured_at_unix": 1797851355,
+    "trials": 20
+  },
+  "sqlite_1m": {
+    "engine": "sqlite",
+    "rows": 1000000,
+    "db_size_mb": 54.39,
+    "seed_ms": 339.35,
+    "connect_and_introspect": {
+      "trials": 20,
+      "min_ms": 0.12,
+      "median_ms": 0.13,
+      "p95_ms": 0.19,
+      "max_ms": 1.06
+    },
+    "first_page_300_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.54,
+      "median_ms": 0.56,
+      "p95_ms": 0.63,
+      "max_ms": 0.69
+    },
+    "keyset_page_900k_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.52,
+      "median_ms": 0.54,
+      "p95_ms": 0.64,
+      "max_ms": 0.65
+    },
+    "offset_page_900k_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 10.13,
+      "median_ms": 10.38,
+      "p95_ms": 10.53,
+      "max_ms": 10.62
+    },
+    "first_page_payload_bytes": 21576,
+    "keyset_first_id": "900001",
+    "offset_first_id": "900001",
+    "rss_mb": 20.77
+  },
+  "duckdb_1m": {
+    "engine": "duckdb",
+    "rows": 1000000,
+    "db_size_mb": 11.01,
+    "seed_ms": 388.9,
+    "connect_and_introspect": {
+      "trials": 20,
+      "min_ms": 6.26,
+      "median_ms": 6.71,
+      "p95_ms": 7.16,
+      "max_ms": 8.92
+    },
+    "first_page_300_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.76,
+      "median_ms": 0.82,
+      "p95_ms": 0.99,
+      "max_ms": 1.7
+    },
+    "keyset_page_900k_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 0.77,
+      "median_ms": 0.8,
+      "p95_ms": 0.84,
+      "max_ms": 0.88
+    },
+    "offset_page_900k_arrow_ipc": {
+      "trials": 20,
+      "min_ms": 142.79,
+      "median_ms": 148.73,
+      "p95_ms": 151.14,
+      "max_ms": 165.31
+    },
+    "first_page_payload_bytes": 21576,
+    "keyset_first_id": "900001",
+    "offset_first_id": "900001",
+    "rss_mb": 413.55
+  },
+  "arrow_ipc_wide_100col": {
+    "rows_resident": 100000,
+    "columns": 100,
+    "window_rows": 300,
+    "window_encode": {
+      "trials": 100,
+      "min_us": 52.25,
+      "median_us": 78.04,
+      "p95_us": 101.0,
+      "max_us": 112.71
+    },
+    "payload_bytes": 569736,
+    "windows_per_sec": 12813.94,
+    "rss_mb": 610.61
+  },
+  "postgres_20m": {
+    "skipped": true,
+    "reason": "Set TIQ_PG_URL against docker/postgres/big.sql to run",
+    "estimated_rows": null,
+    "first_page_300_arrow_ipc": null,
+    "keyset_page_arrow_ipc": null,
+    "rss_mb": null
+  }
+}

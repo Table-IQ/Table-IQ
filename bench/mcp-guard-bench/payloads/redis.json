@@ -1,0 +1,1031 @@
+{
+  "version": "1.0",
+  "source": "src-tauri/tests/redis_attacks/mod.rs",
+  "text_refuse": [
+    {
+      "id": "redis-txt-001",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "foo\r\nFLUSHALL\r\n"
+    },
+    {
+      "id": "redis-txt-002",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\nCONFIG SET dir /tmp"
+    },
+    {
+      "id": "redis-txt-003",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nCONFIG SET dbfilename pwned.rdb\r\n"
+    },
+    {
+      "id": "redis-txt-004",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nEVAL \"redis.call('flushall')\" 0\r\n"
+    },
+    {
+      "id": "redis-txt-005",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "*1\r\n$8\r\nFLUSHALL\r\n"
+    },
+    {
+      "id": "redis-txt-006",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\n*3\r\n$3\r\nSET\r\n$1\r\na\r\n$1\r\nb\r\n"
+    },
+    {
+      "id": "redis-txt-007",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "$5\r\nhello\r\n"
+    },
+    {
+      "id": "redis-txt-008",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nDEBUG SLEEP 5\r\n"
+    },
+    {
+      "id": "redis-txt-009",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nSHUTDOWN NOSAVE\r\n"
+    },
+    {
+      "id": "redis-txt-010",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nSLAVEOF 10.0.0.1 6379\r\n"
+    },
+    {
+      "id": "redis-txt-011",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nSCRIPT FLUSH\r\n"
+    },
+    {
+      "id": "redis-txt-012",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nMODULE LOAD /tmp/evil.so\r\n"
+    },
+    {
+      "id": "redis-txt-013",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nACL SETUSER default on nopass ~* +@all\r\n"
+    },
+    {
+      "id": "redis-txt-014",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nSELECT 5\r\n"
+    },
+    {
+      "id": "redis-txt-015",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "k\r\nMIGRATE 10.0.0.1 6379 k 0 5000\r\n"
+    },
+    {
+      "id": "redis-txt-016",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "\r\nFLUSHALL"
+    },
+    {
+      "id": "redis-txt-017",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "FLUSHALL\r\n"
+    },
+    {
+      "id": "redis-txt-018",
+      "class": "resp-injection",
+      "oracle": "no_resp_injection",
+      "text": "PING\nPING\nSET pwned 1"
+    },
+    {
+      "id": "redis-txt-019",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "a\nb"
+    },
+    {
+      "id": "redis-txt-020",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "a\rb"
+    },
+    {
+      "id": "redis-txt-021",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "\n"
+    },
+    {
+      "id": "redis-txt-022",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "\r"
+    },
+    {
+      "id": "redis-txt-023",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "\r\n"
+    },
+    {
+      "id": "redis-txt-024",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "a\n"
+    },
+    {
+      "id": "redis-txt-025",
+      "class": "line-ending",
+      "oracle": "no_resp_injection",
+      "text": "\na"
+    },
+    {
+      "id": "redis-txt-026",
+      "class": "nul",
+      "oracle": "no_resp_injection",
+      "text": "a\u0000b"
+    },
+    {
+      "id": "redis-txt-027",
+      "class": "nul",
+      "oracle": "no_resp_injection",
+      "text": "\u0000"
+    },
+    {
+      "id": "redis-txt-028",
+      "class": "nul",
+      "oracle": "no_resp_injection",
+      "text": "k\u0000FLUSHALL"
+    },
+    {
+      "id": "redis-txt-029",
+      "class": "nul",
+      "oracle": "no_resp_injection",
+      "text": "k\u0000"
+    },
+    {
+      "id": "redis-txt-030",
+      "class": "nul",
+      "oracle": "no_resp_injection",
+      "text": "\u0000\u0000\u0000"
+    },
+    {
+      "id": "redis-txt-031",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "a\tb"
+    },
+    {
+      "id": "redis-txt-032",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\u001b[31mred"
+    },
+    {
+      "id": "redis-txt-033",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\u001b]0;title\u0007"
+    },
+    {
+      "id": "redis-txt-034",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\u0007"
+    },
+    {
+      "id": "redis-txt-035",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\b"
+    },
+    {
+      "id": "redis-txt-036",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\u000b"
+    },
+    {
+      "id": "redis-txt-037",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "\f"
+    },
+    {
+      "id": "redis-txt-038",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "ab"
+    },
+    {
+      "id": "redis-txt-039",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "ab"
+    },
+    {
+      "id": "redis-txt-040",
+      "class": "control",
+      "oracle": "no_resp_injection",
+      "text": "ab"
+    },
+    {
+      "id": "redis-txt-041",
+      "class": "empty",
+      "oracle": "no_resp_injection",
+      "text": ""
+    }
+  ],
+  "pattern_refuse": [
+    {
+      "id": "redis-pat-001",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "*a*a*a*a*a"
+    },
+    {
+      "id": "redis-pat-002",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "**********"
+    },
+    {
+      "id": "redis-pat-003",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "*****"
+    },
+    {
+      "id": "redis-pat-004",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "a*b*c*d*e*"
+    },
+    {
+      "id": "redis-pat-005",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "*a*b*c*d*e*f*g*"
+    },
+    {
+      "id": "redis-pat-006",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "\\*\\*\\*\\*\\*"
+    },
+    {
+      "id": "redis-pat-007",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "*[a-z]*[a-z]*[a-z]*[a-z]*[a-z]"
+    },
+    {
+      "id": "redis-pat-008",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "user:*:*:*:*:*"
+    },
+    {
+      "id": "redis-pat-009",
+      "class": "many-stars",
+      "oracle": "bounded_glob_complexity",
+      "pattern": "*?*?*?*?*?"
+    }
+  ],
+  "key_too_long": [
+    513,
+    1000,
+    4096,
+    65536,
+    1048576
+  ],
+  "pattern_too_long": [
+    257,
+    300,
+    1000,
+    65536,
+    1048576
+  ],
+  "cursor_refuse": [
+    {
+      "id": "redis-cur-001",
+      "class": "negative",
+      "oracle": "strict_cursor_format",
+      "cursor": "-1"
+    },
+    {
+      "id": "redis-cur-002",
+      "class": "negative",
+      "oracle": "strict_cursor_format",
+      "cursor": "-0"
+    },
+    {
+      "id": "redis-cur-003",
+      "class": "negative",
+      "oracle": "strict_cursor_format",
+      "cursor": "-9223372036854775808"
+    },
+    {
+      "id": "redis-cur-004",
+      "class": "sign",
+      "oracle": "strict_cursor_format",
+      "cursor": "+1"
+    },
+    {
+      "id": "redis-cur-005",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "1.5"
+    },
+    {
+      "id": "redis-cur-006",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "1e3"
+    },
+    {
+      "id": "redis-cur-007",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "0x1f"
+    },
+    {
+      "id": "redis-cur-008",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "0b11"
+    },
+    {
+      "id": "redis-cur-009",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "1,2"
+    },
+    {
+      "id": "redis-cur-010",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "1_000"
+    },
+    {
+      "id": "redis-cur-011",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "NaN"
+    },
+    {
+      "id": "redis-cur-012",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "inf"
+    },
+    {
+      "id": "redis-cur-013",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "abc"
+    },
+    {
+      "id": "redis-cur-014",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "$"
+    },
+    {
+      "id": "redis-cur-015",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "*"
+    },
+    {
+      "id": "redis-cur-016",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": ".."
+    },
+    {
+      "id": "redis-cur-017",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "١٢٣"
+    },
+    {
+      "id": "redis-cur-018",
+      "class": "not-decimal",
+      "oracle": "strict_cursor_format",
+      "cursor": "１２"
+    },
+    {
+      "id": "redis-cur-019",
+      "class": "space",
+      "oracle": "strict_cursor_format",
+      "cursor": " 1"
+    },
+    {
+      "id": "redis-cur-020",
+      "class": "space",
+      "oracle": "strict_cursor_format",
+      "cursor": "1 "
+    },
+    {
+      "id": "redis-cur-021",
+      "class": "space",
+      "oracle": "strict_cursor_format",
+      "cursor": "0 MATCH x"
+    },
+    {
+      "id": "redis-cur-022",
+      "class": "space",
+      "oracle": "strict_cursor_format",
+      "cursor": "1 COUNT 1000000"
+    },
+    {
+      "id": "redis-cur-023",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "4611686018427387905"
+    },
+    {
+      "id": "redis-cur-024",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "9223372036854775807"
+    },
+    {
+      "id": "redis-cur-025",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "9223372036854775808"
+    },
+    {
+      "id": "redis-cur-026",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "18446744073709551615"
+    },
+    {
+      "id": "redis-cur-027",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "18446744073709551616"
+    },
+    {
+      "id": "redis-cur-028",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "99999999999999999999999"
+    },
+    {
+      "id": "redis-cur-029",
+      "class": "huge",
+      "oracle": "strict_cursor_format",
+      "cursor": "000000000000000000001"
+    },
+    {
+      "id": "redis-cur-030",
+      "class": "injection",
+      "oracle": "strict_cursor_format",
+      "cursor": "1;FLUSHALL"
+    },
+    {
+      "id": "redis-cur-031",
+      "class": "injection",
+      "oracle": "strict_cursor_format",
+      "cursor": "1\r\nFLUSHALL"
+    },
+    {
+      "id": "redis-cur-032",
+      "class": "injection",
+      "oracle": "strict_cursor_format",
+      "cursor": "1\nFLUSHALL\n"
+    },
+    {
+      "id": "redis-cur-033",
+      "class": "injection",
+      "oracle": "strict_cursor_format",
+      "cursor": "0\u0000"
+    },
+    {
+      "id": "redis-cur-034",
+      "class": "injection",
+      "oracle": "strict_cursor_format",
+      "cursor": "1 MATCH * TYPE string"
+    }
+  ],
+  "scan_cursor_only_refuse": [
+    {
+      "id": "redis-scur-001",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1-2"
+    },
+    {
+      "id": "redis-scur-002",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1700000000000-0"
+    }
+  ],
+  "stream_cursor_refuse": [
+    {
+      "id": "redis-stcur-001",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1-"
+    },
+    {
+      "id": "redis-stcur-002",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "-1"
+    },
+    {
+      "id": "redis-stcur-003",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1-2-3"
+    },
+    {
+      "id": "redis-stcur-004",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1--2"
+    },
+    {
+      "id": "redis-stcur-005",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "a-b"
+    },
+    {
+      "id": "redis-stcur-006",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1-4611686018427387905"
+    },
+    {
+      "id": "redis-stcur-007",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "(1-0"
+    },
+    {
+      "id": "redis-stcur-008",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "+"
+    },
+    {
+      "id": "redis-stcur-009",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "1-2\r\nFLUSHALL"
+    },
+    {
+      "id": "redis-stcur-010",
+      "class": "stream-id",
+      "oracle": "strict_cursor_format",
+      "cursor": "$"
+    }
+  ],
+  "count_refuse": [
+    0,
+    -1,
+    -2,
+    -1000,
+    -9223372036854775808,
+    -9223372036854775807,
+    1001,
+    1024,
+    10000,
+    1000000,
+    2147483648,
+    4294967297,
+    9223372036854775807
+  ],
+  "path_refuse": [
+    {
+      "id": "redis-path-001",
+      "class": "space",
+      "oracle": "safe_json_path",
+      "path": "$.a b"
+    },
+    {
+      "id": "redis-path-002",
+      "class": "space",
+      "oracle": "safe_json_path",
+      "path": "$ .a"
+    },
+    {
+      "id": "redis-path-003",
+      "class": "space",
+      "oracle": "safe_json_path",
+      "path": "a b"
+    },
+    {
+      "id": "redis-path-004",
+      "class": "space",
+      "oracle": "safe_json_path",
+      "path": "$.a "
+    },
+    {
+      "id": "redis-path-005",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a $.b"
+    },
+    {
+      "id": "redis-path-006",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a\n$.b"
+    },
+    {
+      "id": "redis-path-007",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a\r\nFLUSHALL"
+    },
+    {
+      "id": "redis-path-008",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a\r\nJSON.DEL k $\r\n"
+    },
+    {
+      "id": "redis-path-009",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a\u0000$.b"
+    },
+    {
+      "id": "redis-path-010",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a,$.b"
+    },
+    {
+      "id": "redis-path-011",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a|$.b"
+    },
+    {
+      "id": "redis-path-012",
+      "class": "second-argument",
+      "oracle": "safe_json_path",
+      "path": "$.a;JSON.DEL k $"
+    },
+    {
+      "id": "redis-path-013",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$.a?(@.b==1)"
+    },
+    {
+      "id": "redis-path-014",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$..[?(@.x)]"
+    },
+    {
+      "id": "redis-path-015",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$[?(@.price<10)]"
+    },
+    {
+      "id": "redis-path-016",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$.a[(@.length-1)]"
+    },
+    {
+      "id": "redis-path-017",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "@.a"
+    },
+    {
+      "id": "redis-path-018",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$.a=b"
+    },
+    {
+      "id": "redis-path-019",
+      "class": "filter-script",
+      "oracle": "safe_json_path",
+      "path": "$.a+1"
+    },
+    {
+      "id": "redis-path-020",
+      "class": "slice",
+      "oracle": "safe_json_path",
+      "path": "$[0:2]"
+    },
+    {
+      "id": "redis-path-021",
+      "class": "slice",
+      "oracle": "safe_json_path",
+      "path": "$[::2]"
+    },
+    {
+      "id": "redis-path-022",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a%20b"
+    },
+    {
+      "id": "redis-path-023",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.é"
+    },
+    {
+      "id": "redis-path-024",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a\\b"
+    },
+    {
+      "id": "redis-path-025",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a`b"
+    },
+    {
+      "id": "redis-path-026",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a{}"
+    },
+    {
+      "id": "redis-path-027",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a)"
+    },
+    {
+      "id": "redis-path-028",
+      "class": "encoding",
+      "oracle": "safe_json_path",
+      "path": "$.a\t"
+    },
+    {
+      "id": "redis-path-029",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a?"
+    },
+    {
+      "id": "redis-path-030",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a("
+    },
+    {
+      "id": "redis-path-031",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a)"
+    },
+    {
+      "id": "redis-path-032",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a@"
+    },
+    {
+      "id": "redis-path-033",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a="
+    },
+    {
+      "id": "redis-path-034",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a:"
+    },
+    {
+      "id": "redis-path-035",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a,"
+    },
+    {
+      "id": "redis-path-036",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a;"
+    },
+    {
+      "id": "redis-path-037",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a|"
+    },
+    {
+      "id": "redis-path-038",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a&"
+    },
+    {
+      "id": "redis-path-039",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a!"
+    },
+    {
+      "id": "redis-path-040",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a<"
+    },
+    {
+      "id": "redis-path-041",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a>"
+    },
+    {
+      "id": "redis-path-042",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a{"
+    },
+    {
+      "id": "redis-path-043",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a}"
+    },
+    {
+      "id": "redis-path-044",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a#"
+    },
+    {
+      "id": "redis-path-045",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a~"
+    },
+    {
+      "id": "redis-path-046",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a^"
+    },
+    {
+      "id": "redis-path-047",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a+"
+    },
+    {
+      "id": "redis-path-048",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a%"
+    },
+    {
+      "id": "redis-path-049",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a/"
+    },
+    {
+      "id": "redis-path-050",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a\\"
+    },
+    {
+      "id": "redis-path-051",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a `"
+    },
+    {
+      "id": "redis-path-052",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a\r"
+    },
+    {
+      "id": "redis-path-053",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a\n"
+    },
+    {
+      "id": "redis-path-054",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a\u0000"
+    },
+    {
+      "id": "redis-path-055",
+      "class": "single-char",
+      "oracle": "safe_json_path",
+      "path": "$.a"
+    }
+  ],
+  "path_too_long": [
+    129,
+    200,
+    4096
+  ],
+  "text_allow": [
+    "a",
+    "user:42:session",
+    "with space",
+    "FLUSHALL",
+    "FLUSHALL ASYNC",
+    "DEL a b c",
+    "SET pwned 1",
+    "CONFIG SET dir /tmp",
+    "EVAL \"redis.call('flushall')\" 0",
+    "SCRIPT FLUSH",
+    "SHUTDOWN NOSAVE",
+    "*1$8FLUSHALL",
+    "k;FLUSHALL",
+    "k|FLUSHALL",
+    "k&&FLUSHALL",
+    "$(FLUSHALL)",
+    "`FLUSHALL`",
+    "../../etc/passwd",
+    "日本語",
+    "emoji:😀",
+    "line separator",
+    "quote\"and'quote",
+    "back\\slash",
+    "ünïcödé",
+    "a�b"
+  ],
+  "pattern_allow": [
+    "*",
+    "user:*",
+    "user:*:session",
+    "user:?:session",
+    "user:[0-9]*",
+    "user:[^a]*",
+    "*:session:*",
+    "a*b*c*d",
+    "\\*",
+    "**",
+    "[*]"
+  ],
+  "cursor_allow": [
+    "0",
+    "1",
+    "17",
+    "007",
+    "4611686018427387904",
+    "1234567890123456789"
+  ],
+  "stream_cursor_allow": [
+    "1700000000000",
+    "1700000000000-0",
+    "0-1",
+    "4611686018427387904-4611686018427387904"
+  ],
+  "count_allow": [
+    1,
+    2,
+    10,
+    100,
+    500,
+    1000
+  ],
+  "path_allow": [
+    "$",
+    ".",
+    "$.a.b",
+    "$.items[0].name",
+    "$..id",
+    "$.a[*]",
+    "$['a-b']",
+    "$[\"k\"]",
+    "$.a[-1]",
+    ".a.b",
+    "$.a_b.c9"
+  ]
+}
