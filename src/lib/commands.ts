@@ -1954,3 +1954,73 @@ export async function downloadText(filename: string, text: string, mime = "text/
 export async function mcpRoleWarnings(id: string): Promise<string[]> {
   return invoke<string[]>("mcp_role_warnings", { id });
 }
+
+// ── Phase 2A: Playground DB, Local File Inspector & Auto-Discovery ─────────
+export interface DiscoveredConnection {
+  source: string;
+  detail: string;
+  config: ConnConfig;
+}
+
+export async function openPlaygroundDb(reset = false): Promise<ConnConfig> {
+  if (!inTauri()) {
+    return {
+      id: "playground-storefront",
+      name: "Storefront Playground",
+      color: "#006E8C",
+      engine: "sqlite",
+      host: "",
+      port: 0,
+      database: "/mock/playground/storefront.sqlite",
+      username: "",
+      sslmode: "disable",
+      env: "local",
+    };
+  }
+  return invoke<ConnConfig>("open_playground_db", { reset });
+}
+
+export async function openLocalDataFile(path: string): Promise<ConnConfig> {
+  if (!inTauri()) {
+    return {
+      id: "local-file-mock",
+      name: path.split(/[\\/]/).pop() ?? "Local file",
+      color: "#006E8C",
+      engine: /\.(sqlite|sqlite3|db)$/i.test(path) ? "sqlite" : "duckdb",
+      host: "",
+      port: 0,
+      database: path,
+      username: "",
+      sslmode: "disable",
+      env: "local",
+    };
+  }
+  return invoke<ConnConfig>("open_local_data_file", { path });
+}
+
+export async function pickDataFile(): Promise<string | null> {
+  if (BRIDGE || !inTauri()) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const picked = await open({
+    multiple: false,
+    directory: false,
+    title: "Inspect local dataset or database",
+    filters: [
+      {
+        name: "Data & Database Files",
+        extensions: ["parquet", "csv", "tsv", "json", "jsonl", "ndjson", "sqlite", "sqlite3", "db", "duckdb"],
+      },
+    ],
+  });
+  return typeof picked === "string" ? picked : null;
+}
+
+export async function discoverLocalConnections(): Promise<DiscoveredConnection[]> {
+  if (!inTauri()) return [];
+  return invoke<DiscoveredConnection[]>("discover_local_connections");
+}
+
+export async function parseDbeaverConnections(contents: string): Promise<DiscoveredConnection[]> {
+  if (!inTauri()) return [];
+  return invoke<DiscoveredConnection[]>("parse_dbeaver_connections", { contents });
+}

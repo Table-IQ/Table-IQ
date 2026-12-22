@@ -5,6 +5,7 @@ import { envTone, pillSegments, type PillSegments } from "../lib/connEnv";
 import { isMacPlatform } from "../lib/shortcut";
 import { useStaged } from "../state/stagedStore";
 import { useMcpProposals } from "../state/mcpProposalsStore";
+import { recordMcpFirewallEvent } from "../lib/starToast";
 import { useSettingsUi } from "./Settings";
 import { StagedReview } from "./StagedReview";
 import { Capsule, CapsuleButton, CapsuleDivider } from "./ui/Capsule";
@@ -229,11 +230,14 @@ export function TitleBar(p: TitleBarProps) {
               committing={proposalBusyId === topProposal.id}
               onCommit={() => {
                 void approveProposal(topProposal.id).then((res) => {
-                  if (res && proposals.length <= 1) setProposalOpen(false);
+                  if (res) {
+                    recordMcpFirewallEvent();
+                    if (proposals.length <= 1) setProposalOpen(false);
+                  }
                 });
               }}
               onDiscard={() => {
-                void rejectProposal(topProposal.id);
+                void rejectProposal(topProposal.id).then(() => recordMcpFirewallEvent());
               }}
               onClose={() => setProposalOpen(false)}
             />

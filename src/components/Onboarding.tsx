@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { BrandMark, Wordmark } from "./Brand";
 import { CoachMark, type CoachMarkSpec } from "./ui/CoachMark";
-import { readOnboardingState, writeOnboardingState } from "../lib/commands";
+import { openPlaygroundDb, readOnboardingState, writeOnboardingState } from "../lib/commands";
 import { logError } from "../lib/report";
-import { useConnections } from "../state/connectionStore";
+import { openConnection, useConnections } from "../state/connectionStore";
 
 type Stage = "loading" | "welcome" | "coachmarks" | "done";
 
@@ -107,28 +107,41 @@ export function Onboarding() {
             >
               Skip the tour
             </button>
-            <button
-              onClick={() => {
-                // Step 2 — "Connect your first database" simply dismisses the
-                // welcome card. The user is already looking at ConnectionManager.
-                // We keep stage="welcome" so once they connect, the post-connect
-                // coach marks fire automatically (effect above watches `hasActive`).
-                setStage("welcome");
-                writeOnboardingState({ onboarded: true }).catch((e) =>
-                  logError("onboarding: mark done", e),
-                );
-                // Hide the welcome card immediately — the ConnectionManager is right behind it.
-                setStage("done");
-                // But arm coach marks for the next active connection:
-                window.setTimeout(() => {
-                  setCoachIdx(0);
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  finish();
+                  void openPlaygroundDb(false)
+                    .then((cfg) => openConnection(cfg))
+                    .catch((e) => logError("onboarding: playground", e));
+                }}
+                className="rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-text hover:bg-surface-2"
+              >
+                Try Storefront Playground
+              </button>
+              <button
+                onClick={() => {
+                  // Step 2 — "Connect your first database" simply dismisses the
+                  // welcome card. The user is already looking at ConnectionManager.
+                  // We keep stage="welcome" so once they connect, the post-connect
+                  // coach marks fire automatically (effect above watches `hasActive`).
+                  setStage("welcome");
+                  writeOnboardingState({ onboarded: true }).catch((e) =>
+                    logError("onboarding: mark done", e),
+                  );
+                  // Hide the welcome card immediately — the ConnectionManager is right behind it.
                   setStage("done");
-                }, 0);
-              }}
-              className="rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary-hover"
-            >
-              Connect your first database
-            </button>
+                  // But arm coach marks for the next active connection:
+                  window.setTimeout(() => {
+                    setCoachIdx(0);
+                    setStage("done");
+                  }, 0);
+                }}
+                className="rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary-hover"
+              >
+                Connect your first database
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 border-t border-border pt-3 text-[10px] text-muted">

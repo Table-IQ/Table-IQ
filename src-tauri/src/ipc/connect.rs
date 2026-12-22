@@ -90,6 +90,15 @@ pub struct ConnState {
     sql_logs: Mutex<HashMap<String, Arc<SqlLog>>>,
 }
 
+impl ConnState {
+    pub(crate) fn upsert_config(&self, mut cfg: ConnConfig) -> Result<(), String> {
+        check_profile(&mut cfg)?;
+        let mut store = lk(&self.store);
+        store.upsert(cfg);
+        store.save()
+    }
+}
+
 /// If `cfg` has SSH enabled, open a tunnel to the bastion forwarding to the remote DB and return
 /// it alongside a `ConnConfig` whose host/port point at the local forward. Otherwise returns the
 /// config unchanged and no tunnel. File engines (sqlite, duckdb) ignore SSH.

@@ -11,6 +11,7 @@ import { IconButton } from "./ui/IconButton";
 import { useUpdates } from "../lib/updates";
 import { ContextMenu } from "./ui/ContextMenu";
 import { ConnectionSheet, type SheetStatus } from "./ConnectionSheet";
+import { DiscoverModal } from "./DiscoverModal";
 import {
   canPickFiles,
   deleteConnection,
@@ -18,6 +19,9 @@ import {
   exportConnections,
   importConnections,
   listConnections,
+  openLocalDataFile,
+  openPlaygroundDb,
+  pickDataFile,
   pickDatabaseFile,
   pickKeyFile,
   saveConnection,
@@ -183,6 +187,7 @@ export function ConnectionManager({ editor }: {
   // pending-delete connection id; clicking again within ~3s commits the delete.
   const [armedDelete, setArmedDelete] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; conn: ConnConfig } | null>(null);
+  const [showDiscover, setShowDiscover] = useState(false);
 
   useEffect(() => {
     if (!armedDelete) return;
@@ -207,6 +212,64 @@ export function ConnectionManager({ editor }: {
       .then(setSaved)
       .catch((e) => setStatus({ kind: "err", msg: `Could not load saved connections: ${e}` }));
   }, [setSaved]);
+
+  const launchPlayground = async () => {
+    if (connecting) return;
+    setStatus({ kind: "busy", msg: "Preparing Storefront Playground…" });
+    try {
+      const cfg = await openPlaygroundDb(false);
+      await refresh();
+      const ok = await openConnection(cfg);
+      if (!ok) setStatus({ kind: "idle", msg: "" });
+    } catch (e) {
+      setStatus({ kind: "err", msg: `Playground failed: ${e}` });
+    }
+  };
+
+  const inspectFilePath = async (filePath: string) => {
+    if (connecting) return;
+    setStatus({ kind: "busy", msg: "Opening local dataset…" });
+    try {
+      const cfg = await openLocalDataFile(filePath);
+      await refresh();
+      const ok = await openConnection(cfg);
+      if (!ok) setStatus({ kind: "idle", msg: "" });
+    } catch (e) {
+      setStatus({ kind: "err", msg: String(e) });
+    }
+  };
+
+  const browseDataFile = async () => {
+    const picked = await pickDataFile();
+    if (picked) await inspectFilePath(picked);
+  };
+
+  // Drag-and-drop .parquet / .csv / .json / .sqlite / .duckdb onto the home screen.
+  useEffect(() => {
+    if (editor || !canPickFiles()) return;
+    let active = true;
+    let unlisten: (() => void) | undefined;
+    void (async () => {
+      try {
+        const { getCurrentWebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+        const stop = await getCurrentWebviewWindow().onDragDropEvent((event) => {
+          if (!active || event.payload.type !== "drop") return;
+          const file = event.payload.paths.find((p) =>
+            /\.(parquet|csv|tsv|json|jsonl|ndjson|sqlite|sqlite3|db|duckdb)$/i.test(p),
+          );
+          if (file) void inspectFilePath(file);
+        });
+        if (!active) stop();
+        else unlisten = stop;
+      } catch {
+        /* Browser/test runtimes without Tauri webview drag-drop */
+      }
+    })();
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [editor]);
 
   // Cancel drops the store's `connecting` state immediately, but the row's own
   // status line (`status`) only followed once `doConnect`'s promise settled —
@@ -451,6 +514,30 @@ export function ConnectionManager({ editor }: {
         <div className="px-5 pb-5">
           <div className="flex flex-col gap-1.5">
             <button
+              onClick={() => void launchPlayground()}
+              className="flex h-8 items-center gap-2 rounded-[var(--radius)] border border-border bg-bg/70 px-3 text-[12px] text-text shadow-[var(--shadow-soft)] transition-colors hover:bg-bg"
+              title="Open the built-in Storefront SQLite playground (no credentials)"
+            >
+              <IconPlus size={12} className="text-muted" />
+              Playground DB
+            </button>
+            <button
+              onClick={() => setShowDiscover(true)}
+              className="flex h-8 items-center gap-2 rounded-[var(--radius)] border border-border bg-bg/70 px-3 text-[12px] text-text shadow-[var(--shadow-soft)] transition-colors hover:bg-bg"
+              title="Auto-detect Docker, TablePlus, DBeaver, or .env connections"
+            >
+              <IconSearch size={12} className="text-muted" />
+              Auto-Detect / Import
+            </button>
+            <button
+              onClick={() => void browseDataFile()}
+              className="flex h-8 items-center gap-2 rounded-[var(--radius)] border border-border bg-bg/70 px-3 text-[12px] text-text shadow-[var(--shadow-soft)] transition-colors hover:bg-bg"
+              title="Inspect .parquet, .csv, .json, .sqlite, or .duckdb files"
+            >
+              <IconImport size={12} className="text-muted" />
+              Inspect File
+            </button>
+            <button
               onClick={() => { useSettingsUi.getState().show("updates"); void useUpdates.getState().check(); }}
               className="flex h-8 items-center gap-2 rounded-[var(--radius)] border border-border bg-bg/70 px-3 text-[12px] text-text shadow-[var(--shadow-soft)] transition-colors hover:bg-bg"
             >
@@ -555,7 +642,11 @@ export function ConnectionManager({ editor }: {
 
         <div className="min-h-0 flex-1 overflow-auto px-3 pb-4">
           {saved.length === 0 ? (
-            <EmptyState onCreate={openSheetForNew} />
+            <EmptyState
+              onCreate={openSheetForNew}
+              onPlayground={() => void launchPlayground()}
+              onDiscover={() => setShowDiscover(true)}
+            />
           ) : filtered.length === 0 ? (
             <div className="px-4 pt-12 text-center text-[12px] text-muted">
               No matches for “{search}”.
@@ -629,6 +720,16 @@ export function ConnectionManager({ editor }: {
               },
             },
           ]}
+        />
+      )}
+      {showDiscover && (
+        <DiscoverModal
+          saved={saved}
+          onImported={(n) => {
+            setStatus({ kind: "ok", msg: `Imported ${n} ${n === 1 ? "connection" : "connections"}` });
+            void refresh();
+          }}
+          onClose={() => setShowDiscover(false)}
         />
       )}
       </>}
@@ -893,23 +994,49 @@ function ConnRow({
   );
 }
 
-function EmptyState({ onCreate }: { onCreate: () => void }) {
+function EmptyState({
+  onCreate,
+  onPlayground,
+  onDiscover,
+}: {
+  onCreate: () => void;
+  onPlayground: () => void;
+  onDiscover: () => void;
+}) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-      <div className="text-[60px] leading-none text-muted-2 opacity-50">⌘N</div>
+      <div className="text-[52px] leading-none text-muted-2 opacity-50">⌘N</div>
       <div>
         <div className="text-[14px] font-medium text-text">No saved connections yet</div>
-        <div className="mt-1 text-[12px] text-muted">
-          Add Postgres, MySQL, SQL Server, SQLite, Redis, or MongoDB to get started.
+        <div className="mt-1 max-w-md text-[12px] text-muted">
+          Launch the built-in Storefront Playground, auto-detect local databases, or drop a{" "}
+          <span className="font-mono">.parquet</span>, <span className="font-mono">.csv</span>,{" "}
+          <span className="font-mono">.json</span>, <span className="font-mono">.sqlite</span>, or{" "}
+          <span className="font-mono">.duckdb</span> file here.
         </div>
       </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius)] bg-primary px-4 text-[12.5px] font-medium text-white shadow-[var(--shadow-soft)] hover:bg-primary-hover"
-      >
-        <IconPlus size={12} />
-        Create your first connection
-      </button>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button
+          onClick={onPlayground}
+          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius)] bg-primary px-4 text-[12.5px] font-medium text-white shadow-[var(--shadow-soft)] hover:bg-primary-hover"
+        >
+          Launch Playground DB
+        </button>
+        <button
+          onClick={onDiscover}
+          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius)] border border-border bg-bg px-3.5 text-[12.5px] text-text shadow-[var(--shadow-soft)] hover:bg-surface"
+        >
+          <IconSearch size={12} className="text-muted" />
+          Auto-Detect &amp; Import
+        </button>
+        <button
+          onClick={onCreate}
+          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius)] border border-border bg-bg px-3.5 text-[12.5px] text-text shadow-[var(--shadow-soft)] hover:bg-surface"
+        >
+          <IconPlus size={12} />
+          Create Connection
+        </button>
+      </div>
     </div>
   );
 }

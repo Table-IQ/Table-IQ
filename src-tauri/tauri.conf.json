@@ -106,6 +106,45 @@
         "mimeType": "application/sql",
         "role": "Editor",
         "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "parquet"
+        ],
+        "name": "Parquet file",
+        "description": "Parquet file inspected in Gridbolt via DuckDB",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "csv"
+        ],
+        "name": "CSV dataset",
+        "description": "CSV dataset inspected in Gridbolt via DuckDB",
+        "mimeType": "text/csv",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "sqlite",
+          "sqlite3",
+          "db"
+        ],
+        "name": "SQLite database",
+        "description": "SQLite database opened in Gridbolt",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "duckdb"
+        ],
+        "name": "DuckDB database",
+        "description": "DuckDB database opened in Gridbolt",
+        "role": "Editor",
+        "rank": "Alternate"
       }
     ]
   }
