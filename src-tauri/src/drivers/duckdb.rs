@@ -23,7 +23,7 @@ use super::{
     build_insert_sql, build_keyset, build_order_by, build_where_clause, exec, CancelToken, Change,
     ChangesResult, ColumnDetail, ColumnFilter, ColumnInfo, ColsPk, DResult, DriverError, EditSpec,
     ForeignKey, IndexInfo, MetaCache, ObjectInfo, ObjectKind, QueryError, RowCount, SchemaInfo,
-    SchemaModel, SortKey, SqlDriver, StmtOutput, TableStat, TableStructure,
+    SchemaModel, SortKey, SqlDriver, StmtOutput, TabSession, TableStat, TableStructure,
 };
 
 fn db(e: ::duckdb::Error) -> DriverError {
@@ -309,10 +309,90 @@ impl DuckDriver {
     }
 }
 
+struct DuckTabSession {
+    conn: Arc<Mutex<Option<Connection>>>,
+    in_tx: Arc<std::sync::atomic::AtomicBool>,
+}
+
+#[async_trait]
+impl TabSession for DuckTabSession {
+    async fn run_statements(
+        &self,
+        stmts: &[String],
+        cap: usize,
+        _token: &CancelToken,
+    ) -> DResult<Vec<StmtOutput>> {
+        let stmts = stmts.to_vec();
+        let conn = self.conn.clone();
+        let in_tx = self.in_tx.clone();
+        let log = CURRENT.try_with(Arc::clone).ok();
+        tokio::task::spawn_blocking(move || {
+            let run = || {
+                let guard = crate::lk(&conn);
+                let c = guard.as_ref().ok_or_else(|| DriverError::Db("Tab session is closed".into()))?;
+                let mut outs: Vec<StmtOutput> = Vec::with_capacity(stmts.len());
+                for stmt in &stmts {
+                    let start = std::time::Instant::now();
+                    match run_one(c, stmt, cap) {
+                        Ok(o) => outs.push(o),
+                        Err(e) => {
+                            outs.push(StmtOutput {
+                                exec_ms: start.elapsed().as_millis() as u64,
+                                error: Some(QueryError { message: e.to_string(), line: None, position: None }),
+                                ..Default::default()
+                            });
+                            break;
+                        }
+                    }
+                }
+                let prev = in_tx.load(std::sync::atomic::Ordering::Relaxed);
+                in_tx.store(exec::next_tx_state(prev, &stmts, &outs), std::sync::atomic::Ordering::Relaxed);
+                Ok(outs)
+            };
+            match log {
+                Some(log) => CURRENT.sync_scope(log, run),
+                None => run(),
+            }
+        })
+        .await
+        .map_err(|e| DriverError::Db(e.to_string()))?
+    }
+
+    fn in_transaction(&self) -> bool {
+        self.in_tx.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    async fn cancel(&self, _token: &CancelToken) -> DResult<()> {
+        Err(DriverError::NotImplemented)
+    }
+
+    async fn close(&self) {
+        let conn = self.conn.clone();
+        let in_tx = self.in_tx.clone();
+        let _ = tokio::task::spawn_blocking(move || {
+            let maybe = crate::lk(&conn).take();
+            if let Some(c) = maybe {
+                if in_tx.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                    let _ = c.execute_batch("ROLLBACK");
+                }
+            }
+        })
+        .await;
+    }
+}
+
 #[async_trait]
 impl SqlDriver for DuckDriver {
     fn agent_access(&self) -> Result<(), String> {
         Ok(())
+    }
+
+    async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+        let clone = crate::lk(&self.conn).try_clone().map_err(db)?;
+        Ok(Arc::new(DuckTabSession {
+            conn: Arc::new(Mutex::new(Some(clone))),
+            in_tx: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        }))
     }
 
     /// Each run gets its own connection, so `BEGIN`/`SET` stay inside it and die with it.
@@ -736,5 +816,49 @@ mod tests {
         assert_eq!(binds, vec![Some("7".into())]);
         let (sql, _) = change_sql("main", "t", &Change::Insert { values: vec![] });
         assert_eq!(sql, "INSERT INTO \"main\".\"t\" DEFAULT VALUES");
+    }
+
+    #[tokio::test]
+    async fn tab_session_preserves_temp_tables_and_transactions_isolated() {
+        use super::DuckDriver;
+        use crate::drivers::{CancelToken, SqlDriver};
+
+        let drv = DuckDriver::connect(":memory:").await.expect("connect");
+        drv.run_script("CREATE TABLE items (id INT, name VARCHAR)").await.unwrap();
+
+        let tab1 = drv.open_tab_session().await.expect("open tab1");
+        let tab2 = drv.open_tab_session().await.expect("open tab2");
+        let tok = CancelToken::new();
+
+        // Temp table survives across runs on tab1 and is hidden from tab2.
+        let r1 = tab1.run_statements(&["CREATE TEMP TABLE tmp_ids (id INT)".into()], 100, &tok).await.unwrap();
+        assert!(r1[0].error.is_none());
+        tab1.run_statements(&["INSERT INTO tmp_ids VALUES (7)".into()], 100, &tok).await.unwrap();
+        let q1 = tab1.run_statements(&["SELECT id FROM tmp_ids".into()], 100, &tok).await.unwrap();
+        assert_eq!(q1[0].row_count, 1);
+        let q2 = tab2.run_statements(&["SELECT id FROM tmp_ids".into()], 100, &tok).await.unwrap();
+        assert!(q2[0].error.is_some(), "temp table must not leak to another tab");
+
+        // BEGIN / INSERT / ROLLBACK / COMMIT lifecycle.
+        tab1.run_statements(&["BEGIN TRANSACTION".into(), "INSERT INTO items VALUES (1, 'rolled')".into()], 100, &tok).await.unwrap();
+        assert!(tab1.in_transaction());
+        tab1.run_statements(&["ROLLBACK".into()], 100, &tok).await.unwrap();
+        assert!(!tab1.in_transaction());
+        let after_rb = tab2.run_statements(&["SELECT name FROM items WHERE name = 'rolled'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_rb[0].row_count, 0);
+
+        tab1.run_statements(&["BEGIN TRANSACTION".into(), "INSERT INTO items VALUES (2, 'kept')".into()], 100, &tok).await.unwrap();
+        tab1.run_statements(&["COMMIT".into()], 100, &tok).await.unwrap();
+        assert!(!tab1.in_transaction());
+        let after_commit = tab2.run_statements(&["SELECT name FROM items WHERE name = 'kept'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_commit[0].row_count, 1);
+
+        tab1.run_statements(&["BEGIN TRANSACTION".into(), "INSERT INTO items VALUES (3, 'orphan')".into()], 100, &tok).await.unwrap();
+        assert!(tab1.in_transaction());
+        tab1.close().await;
+        assert!(!tab1.in_transaction());
+        let after_close = tab2.run_statements(&["SELECT name FROM items WHERE name = 'orphan'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_close[0].row_count, 0);
+        tab2.close().await;
     }
 }

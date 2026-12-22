@@ -14,7 +14,7 @@ use super::{
     ChangesResult, ColumnDetail,
     ColumnFilter, ColumnInfo, DResult, DriverError, EditSpec, FilterOp, ForeignKey, IndexInfo,
     ObjectInfo, ObjectKind, QueryError, RowCount, SchemaInfo, SchemaModel, SortKey, SqlDriver,
-    StmtOutput, TableStat, TableStructure, TriggerInfo, EXACT_COUNT_MAX,
+    StmtOutput, TabSession, TableStat, TableStructure, TriggerInfo, EXACT_COUNT_MAX,
 };
 
 use std::collections::HashMap;
@@ -688,8 +688,101 @@ fn text_rows_to_batch(cols: &[String], rows: &[MySqlRow]) -> DResult<RecordBatch
     RecordBatch::try_new(Arc::new(Schema::new(fields)), arrays).map_err(|e| DriverError::Db(e.to_string()))
 }
 
+struct MySqlTabSession {
+    opts: sqlx::mysql::MySqlConnectOptions,
+    cancel_pool: Pool<MySql>,
+    conn: tokio::sync::Mutex<Option<sqlx::MySqlConnection>>,
+    in_tx: std::sync::atomic::AtomicBool,
+}
+
+#[async_trait]
+impl TabSession for MySqlTabSession {
+    async fn run_statements(
+        &self,
+        stmts: &[String],
+        cap: usize,
+        token: &CancelToken,
+    ) -> DResult<Vec<StmtOutput>> {
+        let mut guard = self.conn.lock().await;
+        if guard.is_none() {
+            *guard = Some(sqlx::ConnectOptions::connect(&self.opts).await.map_err(db)?);
+        }
+        let conn = guard.as_mut().expect("opened above");
+        let cid = match connection_id(conn).await {
+            Ok(id) => id,
+            Err(e) => {
+                *guard = None;
+                self.in_tx.store(false, std::sync::atomic::Ordering::Relaxed);
+                return Err(e);
+            }
+        };
+        token.set_backend_id(cid as i64);
+        if token.is_cancelled() {
+            return Err(DriverError::Cancelled);
+        }
+        match exec::run_sqlx_persistent::<MySql, _, _, _>(
+            conn,
+            stmts,
+            cap,
+            mysql_cell,
+            MySqlQueryResult::rows_affected,
+            mysql_stmt_err,
+        )
+        .await
+        {
+            Ok((outs, _)) => {
+                let prev = self.in_tx.load(std::sync::atomic::Ordering::Relaxed);
+                self.in_tx.store(exec::next_tx_state(prev, stmts, &outs), std::sync::atomic::Ordering::Relaxed);
+                Ok(outs)
+            }
+            Err(e) => {
+                if matches!(e, DriverError::Db(_)) {
+                    *guard = None;
+                    self.in_tx.store(false, std::sync::atomic::Ordering::Relaxed);
+                }
+                Err(e)
+            }
+        }
+    }
+
+    fn in_transaction(&self) -> bool {
+        self.in_tx.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    async fn cancel(&self, token: &CancelToken) -> DResult<()> {
+        let Some(cid) = token.backend_id() else {
+            return Ok(());
+        };
+        sqlx::raw_sql(&kill_query_sql(cid as u64))
+            .execute(&self.cancel_pool)
+            .await
+            .map_err(db)?;
+        Ok(())
+    }
+
+    async fn close(&self) {
+        let maybe_conn = self.conn.lock().await.take();
+        if let Some(mut conn) = maybe_conn {
+            if self.in_tx.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                let _ = conn.execute("ROLLBACK").await;
+            }
+            let _ = sqlx::Connection::close(conn).await;
+        }
+    }
+}
+
 #[async_trait]
 impl SqlDriver for MySqlDriver {
+    async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+        let opts = (*self.pool.connect_options()).clone();
+        let conn = sqlx::ConnectOptions::connect(&opts).await.map_err(db)?;
+        Ok(Arc::new(MySqlTabSession {
+            opts,
+            cancel_pool: self.cancel_pool.clone(),
+            conn: tokio::sync::Mutex::new(Some(conn)),
+            in_tx: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
     fn product(&self) -> Option<String> {
         crate::profiles::session_profile("mysql", self.saved.as_deref(), self.detected.as_deref())
     }

@@ -365,6 +365,10 @@ jobs:
 
   website:
     needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/deploy-website.yml
     secrets: inherit
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ConnectionRail } from "./ConnectionRail";
 import { NEXT_THEME, ThemeToggle } from "./ThemeToggle";
 import { useTheme } from "../theme/ThemeProvider";
@@ -23,7 +23,9 @@ import { WorkspaceOverview } from "./WorkspaceOverview";
 import { SqlLogPanel } from "./SqlLogPanel";
 import { Lobby } from "./Lobby";
 import { useSettingsUi } from "./Settings";
-import { startMcpProposalsSync } from "../state/mcpProposalsStore";
+import { startMcpProposalsSync, useMcpProposals } from "../state/mcpProposalsStore";
+import { inspectorVisibleForTab } from "../lib/inspectorLayout";
+import { deriveMcpShield } from "../lib/mcpShield";
 import { Inspector } from "./Inspector";
 import { ContextMenu, type ContextMenuItem } from "./ui/ContextMenu";
 import { ResizeHandle, clampWidth } from "./ui/ResizeHandle";
@@ -70,10 +72,14 @@ import {
   listDatabases,
   listObjects,
   listSavedQueries,
+  mcpGetConfig,
+  mcpStatus,
   setConnectionLostHandler,
   type ConnConfig,
   type Engine,
   type ExportFormat,
+  type McpConfig,
+  type McpStatus,
   type ObjectInfo,
   type SavedQuery,
 } from "../lib/commands";
@@ -189,7 +195,55 @@ export function MainShell() {
     error: string | null;
   }>({ loading: false, items: [], error: null });
   const [showSidebar, setShowSidebar] = useState(true);
-  const [showInspector, setShowInspector] = useState(true);
+  const [showInspector, setShowInspectorRaw] = useState(false);
+  const tableInspectorWantedRef = useRef(true);
+  const setShowInspector = useCallback((action: boolean | ((prev: boolean) => boolean)) => {
+    setShowInspectorRaw((prev) => {
+      const next = typeof action === "function" ? action(prev) : action;
+      const st = useTabs.getState();
+      const cur = st.tabs.find((t) => t.key === st.activeKey);
+      if (cur?.kind === "table") tableInspectorWantedRef.current = next;
+      return next;
+    });
+  }, []);
+  const activeTabKind = tabs.find((t) => t.key === activeKey)?.kind;
+  useEffect(() => {
+    setShowInspectorRaw(inspectorVisibleForTab(activeTabKind, tableInspectorWantedRef.current));
+  }, [activeTabKind]);
+
+  // Live MCP Shield state shown in the TitleBar.
+  const [mcpState, setMcpState] = useState<{ status: McpStatus | null; config: McpConfig | null }>({
+    status: null,
+    config: null,
+  });
+  const mcpProposalCount = useMcpProposals((s) => s.proposals.length);
+  useEffect(() => {
+    let alive = true;
+    const refresh = () => {
+      void Promise.all([mcpStatus().catch(() => null), mcpGetConfig().catch(() => null)]).then(
+        ([status, config]) => {
+          if (alive) setMcpState({ status, config });
+        },
+      );
+    };
+    refresh();
+    window.addEventListener("tiq:mcp-changed", refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener("tiq:mcp-changed", refresh);
+    };
+  }, [active?.id]);
+  const mcpShield = deriveMcpShield(mcpState.status, mcpState.config, active?.id ?? null, mcpProposalCount);
+
+  const onToggleAi = useCallback(() => {
+    const st = useTabs.getState();
+    const cur = st.tabs.find((t) => t.key === st.activeKey);
+    if (cur?.kind === "query") {
+      window.dispatchEvent(new CustomEvent("tiq:ai-drawer", { detail: { tabKey: cur.key } }));
+    } else {
+      void tabGuard.openQuery(undefined, undefined, { openAi: true });
+    }
+  }, []);
   // Per-pane widths are persisted in localStorage so the user's drag survives
   // a relaunch (TablePlus parity). Default to the CSS token values used before
   // resizing landed; clamps protect against pathological window sizes.
@@ -426,6 +480,7 @@ export function MainShell() {
     activeConnId: active?.id,
     openDbPicker,
     cancelAllQueries,
+    onToggleAi,
     setShowPalette,
     setShowConnPicker,
     setShowSidebar,
@@ -497,6 +552,7 @@ export function MainShell() {
     setShowBackup,
     setShowRestore,
     cancelAllQueries,
+    onToggleAi,
   });
 
   // Until this connection's tabs are hydrated the tab store may still hold the
@@ -703,6 +759,7 @@ export function MainShell() {
                 initialSql={t.sql}
                 engine={active.engine as Engine}
                 active={t.key === activeKey}
+                openAi={t.openAi}
               />
             </ErrorBoundary>
           </div>
@@ -872,6 +929,7 @@ export function MainShell() {
         items={titlebarItems}
         canBackup={supportsBackup(engine, active.caps)}
         canRestore={supportsRestore(engine, active.database, active.caps)}
+        mcpShield={mcpShield}
         onToggleSidebar={() => setShowSidebar((v) => !v)}
         onToggleInspector={() => setShowInspector((v) => !v)}
         onOpenConnection={() => setShowConnPicker(true)}
@@ -1553,10 +1611,10 @@ function HelpMenu({ onTour, onClose }: { onTour: () => void; onClose: () => void
       <div className="px-3 py-1 text-[10px] uppercase tracking-wider text-muted">Shortcuts</div>
       <div className="px-3 pb-2 text-[11px] text-muted">
         <kbd className="tiq-kbd">⌘K</kbd> palette · <kbd className="tiq-kbd">⌘T</kbd> new query<br />
-        <kbd className="tiq-kbd">⌘W</kbd> close tab · <kbd className="tiq-kbd">⌘↵</kbd> run query<br />
-        <kbd className="tiq-kbd">⌘[</kbd> sidebar · <kbd className="tiq-kbd">⌘]</kbd> inspector<br />
-        <kbd className="tiq-kbd">⌥⌘1</kbd> data · <kbd className="tiq-kbd">⌥⌘2</kbd> structure<br />
-        <kbd className="tiq-kbd">⌘⇧\</kbd> workspace overview
+        <kbd className="tiq-kbd">⌘I</kbd> AI SQL · <kbd className="tiq-kbd">⌘W</kbd> close tab<br />
+        <kbd className="tiq-kbd">⌘↵</kbd> run query · <kbd className="tiq-kbd">⌘[</kbd> sidebar<br />
+        <kbd className="tiq-kbd">⌘]</kbd> inspector · <kbd className="tiq-kbd">⌥⌘1</kbd> data<br />
+        <kbd className="tiq-kbd">⌥⌘2</kbd> structure · <kbd className="tiq-kbd">⌘⇧\</kbd> overview
       </div>
     </div>
   );

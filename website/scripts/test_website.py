@@ -2,18 +2,22 @@
 from pathlib import Path
 import json
 import html
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import urlsplit
 
 
 class WebsiteChecks(unittest.TestCase):
     def setUp(self):
         if not (Path(__file__).resolve().parent.parent / "out/index.html").is_file():
             self.skipTest("run `npm run build` first")
+        self.site_url = os.environ.get("NEXT_PUBLIC_SITE_URL", "https://gridbolt.github.io/gridbolt").rstrip("/")
+        self.base_path = urlsplit(self.site_url).path.rstrip("/")
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
         self.site = Path(self.scratch.name) / "website"
@@ -55,23 +59,27 @@ class WebsiteChecks(unittest.TestCase):
         (self.site / "out/img/hero-light.jpg").unlink()
         result = self.run_script("validate.py")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("missing local file: /img/hero-light.jpg", result.stderr)
+        expected = f"missing local file: {self.base_path}/img/hero-light.jpg"
+        self.assertIn(expected, result.stderr)
 
     def test_broken_anchor_fails(self):
-        self.change("index.html", 'href="/#demo"', 'href="/#missing-feature"')
+        demo_href = f'href="{self.base_path}/#demo"'
+        missing_href = f'href="{self.base_path}/#missing-feature"'
+        self.change("index.html", demo_href, missing_href)
         result = self.run_script("validate.py")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("missing anchor: /#missing-feature", result.stderr)
+        self.assertIn(f"missing anchor: {self.base_path}/#missing-feature", result.stderr)
 
     def test_wrong_sitemap_fails(self):
-        self.change("sitemap.xml", "/license</loc>", "/missing</loc>")
+        self.change("sitemap.xml", "/license/</loc>", "/missing/</loc>")
         result = self.run_script("validate.py")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("sitemap URLs must match", result.stderr)
 
     def test_indexable_pages_have_direct_canonicals_and_markdown_alternates(self):
         for path in (self.site / "out").rglob("*.html"):
-            if path.name in ("404.html", "_not-found.html"):
+            rel = path.relative_to(self.site / "out")
+            if path.name in ("404.html", "_not-found.html") or rel.parts[0] in ("_not-found", "404"):
                 continue
             source = path.read_text()
             self.assertNotIn("noindex", source)
@@ -84,8 +92,8 @@ class WebsiteChecks(unittest.TestCase):
     def test_generated_markdown_preserves_sql_and_faq_answers(self):
         result = self.run_script("seo.py")
         self.assertEqual(result.returncode, 0, result.stderr)
-        guide = self.site / "out/guides/postgres-investigation.html"
-        markdown = guide.with_suffix(".md").read_text()
+        guide = self.site / "out/guides/postgres-investigation/index.html"
+        markdown = (self.site / "out/guides/postgres-investigation.md").read_text()
         for code in re.findall(r'<pre><code[^>]*>(.*?)</code></pre>', guide.read_text(), re.S):
             self.assertIn(html.unescape(code), markdown)
         self.change("index.html", ">What is Gridbolt?<svg", ">What does Gridbolt do?<svg")

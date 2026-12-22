@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the built site in out/: HTML, JSON-LD, canonicals, sitemap and local asset/link references."""
 import json
+import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -8,9 +9,19 @@ import re
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
-SITE = "https://tableiq.ideolyst.com"
+SITE = os.environ.get("NEXT_PUBLIC_SITE_URL", "https://gridbolt.github.io/gridbolt").rstrip("/")
+BASE_PATH = urlsplit(SITE).path.rstrip("/")
 DIST = Path(__file__).resolve().parent.parent / (sys.argv[1] if len(sys.argv) > 1 else "out")
 ERROR_PAGES = {"404.html", "_not-found.html"}
+
+
+def md_target(path):
+    relative = path.relative_to(DIST)
+    if relative == Path("index.html"):
+        return DIST / "index.md"
+    if relative.name == "index.html":
+        return DIST / (relative.parent.as_posix() + ".md")
+    return path.with_suffix(".md")
 
 
 class Page(HTMLParser):
@@ -45,26 +56,35 @@ class Page(HTMLParser):
 def main():
     pages = {}
     for path in sorted(DIST.rglob("*.html")):
-        if any(part.startswith(".") for part in path.relative_to(DIST).parts) or path.name in ERROR_PAGES:
+        rel = path.relative_to(DIST)
+        if any(part.startswith(".") for part in rel.parts) or path.name in ERROR_PAGES or rel.parts[0] in ("_not-found", "404"):
             continue
         source = path.read_text()
         pages[path] = Page(source)
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)
         if not blocks:
-            raise ValueError(f"{path.relative_to(DIST)}: missing JSON-LD")
+            raise ValueError(f"{rel}: missing JSON-LD")
         for block in blocks:
             graph = json.loads(block)
             if graph.get("@context") != "https://schema.org" or not graph.get("@graph"):
-                raise ValueError(f"{path.relative_to(DIST)}: invalid JSON-LD graph")
+                raise ValueError(f"{rel}: invalid JSON-LD graph")
 
     def check_reference(owner, reference):
-        url = urlsplit(urljoin(f"{SITE}/{owner.relative_to(DIST)}", reference))
+        owner_url = f"{SITE}/{owner.relative_to(DIST).as_posix()}"
+        url = urlsplit(urljoin(owner_url, reference))
         if url.scheme not in ("http", "https") or url.netloc != urlsplit(SITE).netloc:
             return
-        target = (DIST / unquote(url.path).lstrip("/")).resolve()
+        req_path = unquote(url.path)
+        if BASE_PATH:
+            if req_path == BASE_PATH:
+                req_path = "/"
+            elif req_path.startswith(BASE_PATH + "/"):
+                req_path = req_path[len(BASE_PATH):]
+            else:
+                raise ValueError(f"{owner.relative_to(DIST)}: missing basePath '{BASE_PATH}': {reference}")
+        target = (DIST / req_path.lstrip("/")).resolve()
         if not target.is_relative_to(DIST.resolve()):
             raise ValueError(f"{owner.relative_to(DIST)}: path outside site: {reference}")
-        # Cloudflare serves /page from page.html before a same-named directory (Next keeps RSC data there).
         if not target.suffix and target.with_suffix(".html").is_file():
             target = target.with_suffix(".html")
         elif target.is_dir():
@@ -77,13 +97,13 @@ def main():
 
     for path, page in pages.items():
         if len(page.canonical) != 1 or check_reference(path, page.canonical[0]) != path:
-            raise ValueError(f"{path.name}: canonical must identify this page")
+            raise ValueError(f"{path.relative_to(DIST)}: canonical must identify this page")
         if page.canonical[0].endswith(".html") or page.meta.get("og:url") != page.canonical[0]:
-            raise ValueError(f"{path.name}: use the direct canonical URL in metadata")
+            raise ValueError(f"{path.relative_to(DIST)}: use the direct canonical URL in metadata")
         if "noindex" in page.meta.get("robots", ""):
-            raise ValueError(f"{path.name}: public HTML must be indexable")
-        if len(page.markdown) != 1 or check_reference(path, page.markdown[0]) != path.with_suffix(".md"):
-            raise ValueError(f"{path.name}: missing Markdown alternate")
+            raise ValueError(f"{path.relative_to(DIST)}: public HTML must be indexable")
+        if len(page.markdown) != 1 or check_reference(path, page.markdown[0]) != md_target(path):
+            raise ValueError(f"{path.relative_to(DIST)}: missing Markdown alternate")
         for reference in page.references:
             check_reference(path, reference)
     for path in DIST.rglob("*.css"):

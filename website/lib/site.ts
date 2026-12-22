@@ -1,6 +1,20 @@
 // Canonical source for brand, availability, metadata and FAQ data across pages and JSON-LD.
-// TODO(Phase 5): switch SITE to "https://gridbolt.dev" once Cloudflare DNS is wired (keep in sync with scripts/seo.py and scripts/validate.py).
-export const SITE = "https://tableiq.ideolyst.com";
+// Default targets free GitHub Pages; set NEXT_PUBLIC_SITE_URL=https://gridbolt.dev when attaching a custom domain.
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://gridbolt.github.io/gridbolt").replace(/\/$/, "");
+export const BASE_PATH = (() => {
+  try {
+    const p = new URL(SITE).pathname.replace(/\/$/, "");
+    return p === "/" ? "" : p;
+  } catch {
+    return "";
+  }
+})();
+/** Prefix a root-relative public asset/URL path with `BASE_PATH` for raw HTML tags (`<img>`, `<source>`, `<video>`, `<link>`, raw `<a>`). Do NOT use on Next.js `<Link>`, which applies `basePath` automatically. */
+export function pub(path: string): string {
+  if (!BASE_PATH || !path.startsWith("/") || path.startsWith("//")) return path;
+  if (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`)) return path;
+  return `${BASE_PATH}${path}`;
+}
 export const GITHUB = "https://github.com/gridbolt/gridbolt";
 export const CREATOR_URL = "https://github.com/RudreshNarwal";
 export const CREATOR_NAME = "Rudresh Narwal";
@@ -19,7 +33,7 @@ export const DOWNLOAD_URL = PREVIEW.dmgUrl || PREVIEW.releaseUrl;
 export const PLATFORM_STATUS = "Apple Silicon release live (27 MB DMG) · Linux & Windows installers under test · Signed Universal macOS in v0.9.0.";
 
 export const DEMOS = [
-  { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: "/video/tableiq-argo-mcp-56s.mp4", poster: "/video/tableiq-argo-poster.png", captions: "/video/tableiq-argo.vtt", duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },
+  { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: pub("/video/tableiq-argo-mcp-56s.mp4"), poster: pub("/video/tableiq-argo-poster.png"), captions: pub("/video/tableiq-argo.vtt"), duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },
 ];
 
 export const TITLE = "Gridbolt | Multi-Database Workbench & AI-Agent Firewall";

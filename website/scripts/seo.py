@@ -6,7 +6,7 @@ usage: python3 scripts/seo.py [--check] [--dir out]
 Runs automatically after `npm run build`. Next.js owns metadata, JSON-LD, sitemap and robots;
 this script only exports the public HTML as text so answer engines read exactly what visitors see.
 """
-import argparse, html, json, pathlib, re
+import argparse, html, json, os, pathlib, re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
@@ -17,7 +17,7 @@ parser.add_argument("--dir", default="out", help="built site directory")
 args = parser.parse_args()
 stale = []
 
-SITE = "https://tableiq.ideolyst.com"
+SITE = os.environ.get("NEXT_PUBLIC_SITE_URL", "https://gridbolt.github.io/gridbolt").rstrip("/")
 dist = pathlib.Path(__file__).resolve().parent.parent / args.dir
 
 def save(path, content):
@@ -34,7 +34,20 @@ def text(fragment):
 
 def page_url(path):
     relative = path.relative_to(dist)
-    return SITE + "/" + ("" if relative == pathlib.Path("index.html") else relative.with_suffix("").as_posix())
+    if relative == pathlib.Path("index.html"):
+        return SITE + "/"
+    if relative.name == "index.html":
+        return SITE + "/" + relative.parent.as_posix() + "/"
+    return SITE + "/" + relative.with_suffix("").as_posix() + "/"
+
+
+def md_target(path):
+    relative = path.relative_to(dist)
+    if relative == pathlib.Path("index.html"):
+        return dist / "index.md"
+    if relative.name == "index.html":
+        return dist / (relative.parent.as_posix() + ".md")
+    return path.with_suffix(".md")
 
 def metadata(source):
     title = text(re.search(r"<title>(.*?)</title>", source, re.S)[1])
@@ -210,17 +223,15 @@ class Markdown(HTMLParser):
 
 
 exports = []
-headers = ["# Static assets served by Cloudflare Workers.", "/img/*", "  Cache-Control: public, max-age=604800", "", "/fonts/*", "  Cache-Control: public, max-age=604800", "", "/video/*", "  Accept-Ranges: bytes", ""]
-for path in [home, *sorted((dist / "guides").glob("*.html")), dist / "license.html", dist / "launch-films.html"]:
+for path in [home, *sorted((dist / "guides").glob("*/index.html")), dist / "license/index.html", dist / "launch-films/index.html"]:
     url = page_url(path)
     reader = Markdown(url)
     reader.feed(path.read_text())
     markdown = f"Canonical page: {url}\n\n" + reader.render()
-    target = path.with_suffix(".md")
+    target = md_target(path)
     save(target, markdown)
     title, _ = metadata(path.read_text())
     exports.append((title, target, markdown))
-    headers.extend(["/" + target.relative_to(dist).as_posix(), "  Content-Type: text/markdown; charset=utf-8", "  X-Robots-Tag: noindex, follow", f'  Link: <{url}>; rel="canonical"', ""])
 
 availability = text(re.search(r'id="download".*?<p[^>]*>(.*?)</p>', home.read_text(), re.S)[1])
 llms = f"# Gridbolt\n\n> {faq[0]['acceptedAnswer']['text']}\n\n## Availability\n\n{availability}\n\n## Documentation\n\n"
@@ -230,9 +241,6 @@ llms += f"- [Engine support]({SITE}/#engine-list): supported engines and Beta la
 llms += "\n## Permissions and privacy\n\n" + next(item["acceptedAnswer"]["text"] for item in faq if item["name"] == "Does my data leave my machine?") + "\n"
 save(dist / "llms.txt", llms)
 save(dist / "llms-full.txt", "# Gridbolt public reference\n\n" + "\n\n---\n\n".join(markdown for _, _, markdown in exports))
-for name in ("llms.txt", "llms-full.txt", "indexnow-key.txt"):
-    headers.extend(["/" + name, "  Content-Type: text/plain; charset=utf-8", "  X-Robots-Tag: noindex, follow", ""])
-save(dist / "_headers", "\n".join(headers))
 # IndexNow uses a public ownership-verification file, not a private credential.
 key = (dist / "indexnow-key.txt").read_text().strip()
 assert re.fullmatch(r"[a-f0-9]{32}", key), "Invalid public IndexNow verification key"

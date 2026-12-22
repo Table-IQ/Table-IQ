@@ -1,12 +1,13 @@
+import Link from "next/link";
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
-import { DEMOS, DOWNLOAD_URL, GITHUB } from "@/lib/site";
+import { DEMOS, DOWNLOAD_URL, GITHUB, pub } from "@/lib/site";
 
 const CLIENT_DEMO = {
   title: "Gridbolt everyday database workflow",
-  src: "/video/tableiq-launch-walkthrough-v5.mp4",
-  poster: "/video/tableiq-launch-walkthrough-v5-poster.jpg",
-  captions: "/video/tableiq-launch-walkthrough-v5.vtt",
+  src: pub("/video/tableiq-launch-walkthrough-v5.mp4"),
+  poster: pub("/video/tableiq-launch-walkthrough-v5-poster.jpg"),
+  captions: pub("/video/tableiq-launch-walkthrough-v5.vtt"),
 };
 
 type FilmProps = { title: string; src: string; poster: string; captions: string };
@@ -31,7 +32,7 @@ export function Demo() {
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
         <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>
-        <a href="/launch-films/" className="underline underline-offset-4">All demo cuts</a>
+        <Link href="/launch-films" className="underline underline-offset-4">All demo cuts</Link>
         <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline underline-offset-4">Share feedback</a>
       </div>
     </SectionShell>

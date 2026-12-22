@@ -98,6 +98,58 @@ pub fn touches_session(stmt: &str) -> bool {
     )
 }
 
+/// True when `stmt` is `ROLLBACK [WORK | TRANSACTION] TO [SAVEPOINT] <name>` (leaves the outer transaction open).
+pub fn is_rollback_to_savepoint(stmt: &str) -> bool {
+    let mut s = stmt;
+    let mut tokens: Vec<String> = Vec::new();
+    while tokens.len() < 4 {
+        loop {
+            s = s.trim_start();
+            if let Some(rest) = s.strip_prefix("--") {
+                s = rest.find('\n').map_or("", |i| &rest[i + 1..]);
+            } else if let Some(rest) = s.strip_prefix("/*") {
+                s = rest.find("*/").map_or("", |i| &rest[i + 2..]);
+            } else {
+                break;
+            }
+        }
+        let len = s.find(|c: char| !(c.is_alphanumeric() || c == '_')).unwrap_or(s.len());
+        if len == 0 {
+            break;
+        }
+        tokens.push(s[..len].to_uppercase());
+        s = &s[len..];
+    }
+    if tokens.first().map(String::as_str) != Some("ROLLBACK") {
+        return false;
+    }
+    let idx = match tokens.get(1).map(String::as_str) {
+        Some("WORK" | "TRANSACTION") => 2,
+        _ => 1,
+    };
+    tokens.get(idx).map(String::as_str) == Some("TO")
+}
+
+/// Compute whether a persistent per-tab session remains inside an open transaction after running
+/// `stmts` with outcomes `outs`. Stops at the first errored statement, preserving the current
+/// transaction state (an error inside an open transaction keeps it open / aborted until explicit
+/// `ROLLBACK` or `COMMIT`).
+pub fn next_tx_state(prev_in_tx: bool, stmts: &[String], outs: &[StmtOutput]) -> bool {
+    let mut in_tx = prev_in_tx;
+    for (stmt, out) in stmts.iter().zip(outs.iter()) {
+        if out.error.is_some() {
+            break;
+        }
+        match first_keyword(stmt).as_str() {
+            "BEGIN" | "START" => in_tx = true,
+            "COMMIT" | "END" => in_tx = false,
+            "ROLLBACK" if !is_rollback_to_savepoint(stmt) => in_tx = false,
+            _ => {}
+        }
+    }
+    in_tx
+}
+
 /// True when `stmts` opened a transaction it never closed (so the server will roll it back).
 pub fn left_open(stmts: &[String]) -> bool {
     stmts.iter().fold(false, |open, s| match first_keyword(s).as_str() {
@@ -172,6 +224,46 @@ where
     A: Fn(&DB::QueryResult) -> u64,
     E: Fn(sqlx::Error, &str) -> Result<QueryError, DriverError>,
 {
+    run_sqlx_inner::<DB, C, A, E>(conn, stmts, cap, cell, affected, classify, false).await
+}
+
+/// Variant of [`run_sqlx`] for persistent per-tab SQL sessions: drains every stream cleanly
+/// (so `TEMP TABLE`, `SET`, and open transactions stay healthy on the same connection) and does
+/// not append the auto-rollback notice for an open `BEGIN`.
+pub async fn run_sqlx_persistent<DB, C, A, E>(
+    conn: &mut DB::Connection,
+    stmts: &[String],
+    cap: usize,
+    cell: C,
+    affected: A,
+    classify: E,
+) -> Result<(Vec<StmtOutput>, bool), DriverError>
+where
+    DB: sqlx::Database,
+    for<'a> &'a mut DB::Connection: sqlx::Executor<'a, Database = DB>,
+    C: Fn(&DB::Row, usize) -> Result<Option<String>, sqlx::Error>,
+    A: Fn(&DB::QueryResult) -> u64,
+    E: Fn(sqlx::Error, &str) -> Result<QueryError, DriverError>,
+{
+    run_sqlx_inner::<DB, C, A, E>(conn, stmts, cap, cell, affected, classify, true).await
+}
+
+async fn run_sqlx_inner<DB, C, A, E>(
+    conn: &mut DB::Connection,
+    stmts: &[String],
+    cap: usize,
+    cell: C,
+    affected: A,
+    classify: E,
+    persistent: bool,
+) -> Result<(Vec<StmtOutput>, bool), DriverError>
+where
+    DB: sqlx::Database,
+    for<'a> &'a mut DB::Connection: sqlx::Executor<'a, Database = DB>,
+    C: Fn(&DB::Row, usize) -> Result<Option<String>, sqlx::Error>,
+    A: Fn(&DB::QueryResult) -> u64,
+    E: Fn(sqlx::Error, &str) -> Result<QueryError, DriverError>,
+{
     use futures_util::StreamExt;
     use sqlx::{Column, Executor, Row, Statement, TypeInfo};
 
@@ -188,7 +280,7 @@ where
         // the connection, so stopping early loses nothing — the ROLLBACK is skipped and the
         // connection closed, which rolls back just the same.
         let only_rollback_after = stmts[si + 1..].iter().all(|s| first_keyword(s) == "ROLLBACK");
-        let stop_at_cap = only_rollback_after && read_only(stmt);
+        let stop_at_cap = !persistent && only_rollback_after && read_only(stmt);
         let mut stopped = false;
         let start = std::time::Instant::now();
         let (mut names, mut types): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
@@ -292,7 +384,7 @@ where
         }
     }
     // An unterminated BEGIN dies with the connection (which `reset` closes), so say so.
-    if left_open(&stmts[..outs.len()]) {
+    if !persistent && left_open(&stmts[..outs.len()]) {
         if let Some(last) = outs.last_mut() {
             let tx = "Transaction was not committed and has been rolled back";
             last.notice = Some(match last.notice.take() {
@@ -399,5 +491,32 @@ mod tests {
         assert!(!left_open(&v(&["BEGIN", "ROLLBACK"])));
         assert!(!left_open(&v(&["SELECT 1"])));
         assert!(left_open(&v(&["BEGIN", "COMMIT", "START TRANSACTION"])));
+    }
+
+    #[test]
+    fn rollback_to_savepoint_and_next_tx_state() {
+        assert!(is_rollback_to_savepoint("ROLLBACK TO sp1"));
+        assert!(is_rollback_to_savepoint("rollback work to savepoint sp1"));
+        assert!(is_rollback_to_savepoint("/* c */ ROLLBACK TRANSACTION TO sp1"));
+        assert!(!is_rollback_to_savepoint("ROLLBACK"));
+        assert!(!is_rollback_to_savepoint("ROLLBACK WORK"));
+
+        let v = |xs: &[&str]| -> Vec<String> { xs.iter().map(|s| s.to_string()).collect() };
+        let ok = |n: usize| -> Vec<StmtOutput> { (0..n).map(|_| StmtOutput::default()).collect() };
+        let err_last = vec![
+            StmtOutput::default(),
+            StmtOutput {
+                error: Some(QueryError { message: "boom".into(), line: None, position: None }),
+                ..Default::default()
+            },
+        ];
+
+        assert!(next_tx_state(false, &v(&["BEGIN", "SELECT 1"]), &ok(2)));
+        assert!(next_tx_state(false, &v(&["BEGIN", "BAD SQL"]), &err_last));
+        assert!(!next_tx_state(false, &v(&["SELECT 1", "BAD SQL"]), &err_last));
+        assert!(next_tx_state(true, &v(&["ROLLBACK TO sp1"]), &ok(1)));
+        assert!(!next_tx_state(true, &v(&["ROLLBACK"]), &ok(1)));
+        assert!(!next_tx_state(true, &v(&["COMMIT"]), &ok(1)));
+        assert!(!next_tx_state(true, &v(&["END"]), &ok(1)));
     }
 }

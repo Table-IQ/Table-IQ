@@ -899,6 +899,7 @@ export interface StatementResultMeta {
   execMs: number;
   error: { message: string; line: number | null; position: number | null } | null;
   notice: string | null;
+  inTransaction?: boolean;
 }
 
 /** RowKey round-trip payload (mirrors Rust EditSpec). */
@@ -918,6 +919,7 @@ export async function runQuery(
   id: string,
   statements: string[],
   queryId?: string,
+  tabKey?: string,
 ): Promise<StatementResultMeta[]> {
   if (!inTauri()) {
     return [
@@ -936,6 +938,7 @@ export async function runQuery(
         execMs: 3,
         error: null,
         notice: null,
+        inTransaction: false,
       },
     ];
   }
@@ -951,8 +954,9 @@ export async function runQuery(
       exec_ms: number;
       error: { message: string; line: number | null; position: number | null } | null;
       notice: string | null;
+      in_transaction?: boolean;
     }[]
-  >("run_query", { id, statements, queryId });
+  >("run_query", { id, statements, queryId, tabKey });
   return out.map((m) => ({
     index: m.index,
     resultId: m.result_id,
@@ -964,7 +968,14 @@ export async function runQuery(
     execMs: m.exec_ms,
     error: m.error,
     notice: m.notice,
+    inTransaction: m.in_transaction ?? false,
   }));
+}
+
+/** Close and release a query tab's dedicated pinned SQL session (rolls back any open transaction). */
+export async function resetTabSession(id: string, tabKey: string): Promise<void> {
+  if (!inTauri()) return;
+  await invoke("reset_tab_session", { id, tabKey });
 }
 
 /** Cancel an in-flight query (server-side) by the same `queryId` passed to runQuery. */

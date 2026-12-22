@@ -3,6 +3,7 @@ import type { ConnConfig } from "../lib/commands";
 import { isReadOnlyEngine } from "../lib/profiles";
 import { envTone, pillSegments, type PillSegments } from "../lib/connEnv";
 import { isMacPlatform } from "../lib/shortcut";
+import type { McpShieldState } from "../lib/mcpShield";
 import { useStaged } from "../state/stagedStore";
 import { useMcpProposals } from "../state/mcpProposalsStore";
 import { recordMcpFirewallEvent } from "../lib/starToast";
@@ -51,6 +52,8 @@ export interface TitleBarProps {
   items: TitleBarItem[];
   canBackup: boolean;
   canRestore: boolean;
+  /** Optional live MCP firewall shield summary shown in G3. */
+  mcpShield?: McpShieldState;
   onToggleSidebar(): void;
   onToggleInspector(): void;
   /** ⌘O picker. */
@@ -261,8 +264,29 @@ export function TitleBar(p: TitleBarProps) {
         />
         <CapsuleButton icon={<IconErd {...ICON} />} label="ERD" onClick={p.onOpenErd} />
         <CapsuleButton
-          icon={<span className="whitespace-nowrap text-xs font-medium">MCP Activity</span>}
+          icon={
+            p.mcpShield ? (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium">
+                <span
+                  aria-hidden
+                  className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
+                    p.mcpShield.mode === "off"
+                      ? "bg-muted"
+                      : p.mcpShield.mode === "writes" || p.mcpShield.pendingCount > 0
+                        ? "bg-warn"
+                        : p.mcpShield.mode === "staged"
+                          ? "bg-primary"
+                          : "bg-ok"
+                  }`}
+                />
+                <span>{p.mcpShield.label}</span>
+              </span>
+            ) : (
+              <span className="whitespace-nowrap text-xs font-medium">MCP Activity</span>
+            )
+          }
           label="MCP Activity"
+          title={p.mcpShield?.title}
           onClick={p.onOpenMcpActivity}
         />
         <CapsuleDivider />
@@ -294,7 +318,7 @@ export function TitleBar(p: TitleBarProps) {
       <div
         data-testid="conn-capsule"
         title={pillText(seg)}
-        className="tiq-no-drag flex h-9 min-w-24 flex-1 items-center gap-2 overflow-hidden rounded-full border px-2 font-mono text-[12px] min-[1180px]:px-4"
+        className="tiq-no-drag flex h-9 min-w-36 flex-1 items-center gap-1.5 overflow-hidden rounded-full border px-2 font-mono text-[12px] min-[1180px]:gap-2 min-[1180px]:px-4"
         style={{
           background: `var(--env-${tone})`,
           color: `var(--env-${tone}-text)`,
@@ -317,26 +341,28 @@ export function TitleBar(p: TitleBarProps) {
           </>
         ) : (
           <>
-            <span className="shrink-0">{seg.engine}</span>
+            <span className="hidden shrink-0 min-[980px]:inline">{seg.engine}</span>
             {seg.ssl && (
-              <>
+              <span className="hidden shrink-0 items-center gap-1.5 min-[1240px]:inline-flex">
                 <Sep>:</Sep>
-                <span className="shrink-0">SSL</span>
-              </>
+                <span>SSL</span>
+              </span>
             )}
             {seg.ssh && (
-              <>
+              <span className="hidden shrink-0 items-center gap-1.5 min-[1240px]:inline-flex">
                 <Sep>:</Sep>
-                <span className="shrink-0">SSH</span>
-              </>
+                <span>SSH</span>
+              </span>
             )}
-            <Sep>:</Sep>
+            <span className="hidden min-[980px]:inline">
+              <Sep>:</Sep>
+            </span>
             {p.cfg.color && <ColorDot color={p.cfg.color} size={7} />}
             <button
               type="button"
               onClick={p.onOpenConnection}
               title="Open connection (⌘O)"
-              className="min-w-0 shrink truncate rounded-md px-1 hover:bg-text/8"
+              className="min-w-[4.5rem] shrink truncate rounded-md px-1 font-medium hover:bg-text/8"
             >
               {seg.connection}
             </button>
@@ -344,7 +370,7 @@ export function TitleBar(p: TitleBarProps) {
               <>
                 <Sep>:</Sep>
                 {p.fileEngine ? (
-                  <span data-testid="breadcrumb-db" className="min-w-0 shrink-[2] truncate">
+                  <span data-testid="breadcrumb-db" className="min-w-[3.5rem] shrink-[2] truncate">
                     {seg.database}
                   </span>
                 ) : (
@@ -353,7 +379,7 @@ export function TitleBar(p: TitleBarProps) {
                     data-testid="breadcrumb-db"
                     onClick={p.onOpenDatabase}
                     title="Open database (⌘D)"
-                    className="min-w-0 shrink-[2] truncate rounded-md px-1 hover:bg-text/8"
+                    className="min-w-[3.5rem] shrink-[2] truncate rounded-md px-1 hover:bg-text/8"
                   >
                     {seg.database}
                   </button>
@@ -363,7 +389,7 @@ export function TitleBar(p: TitleBarProps) {
             {seg.object && (
               <>
                 <Sep>:</Sep>
-                <span className="min-w-0 shrink-[3] truncate">{seg.object}</span>
+                <span className="min-w-[4rem] shrink-[3] truncate">{seg.object}</span>
               </>
             )}
           </>

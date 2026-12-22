@@ -1043,6 +1043,13 @@ pub trait SqlDriver: Send + Sync {
     /// lets go when its last `Arc` drops).
     async fn close(&self) {}
 
+    /// Open a dedicated, persistent connection for a single query tab (outside the browse pool)
+    /// so `BEGIN`/`COMMIT`/`ROLLBACK`, `SET search_path`, and `CREATE TEMP TABLE` survive across
+    /// runs. Default: unsupported (falls back to pooled stateless `run_statements`).
+    async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+        Err(DriverError::NotImplemented)
+    }
+
     /// The session's profile id: the saved one when known, else what the server reports.
     fn product(&self) -> Option<String> {
         None
@@ -1066,6 +1073,16 @@ pub trait SqlDriver: Send + Sync {
     fn literals_safe(&self) -> bool {
         true
     }
+}
+
+/// Dedicated per-tab SQL connection kept outside the browse pool so transactions, temp tables,
+/// and session settings survive across `Run` presses in the same tab.
+#[async_trait]
+pub trait TabSession: Send + Sync {
+    async fn run_statements(&self, stmts: &[String], cap: usize, token: &CancelToken) -> DResult<Vec<StmtOutput>>;
+    fn in_transaction(&self) -> bool;
+    async fn cancel(&self, token: &CancelToken) -> DResult<()>;
+    async fn close(&self);
 }
 
 /// What a document `find` asks for. Every JSON field is a MongoDB Extended JSON *object*

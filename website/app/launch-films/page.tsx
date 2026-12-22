@@ -1,12 +1,13 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/blocks/json-ld";
 import { Film } from "@/components/sections/demo";
 import { pageMeta } from "@/lib/meta";
-import { APP_ID, GITHUB, SITE, graph } from "@/lib/site";
+import { APP_ID, GITHUB, SITE, graph, pub } from "@/lib/site";
 
 const DESCRIPTION = "Watch the two Gridbolt walkthrough recordings: the everyday database client flow and the local MCP agent investigation.";
 export const metadata = pageMeta("/launch-films", "Gridbolt demo films", DESCRIPTION);
 const schema = graph({
-  "@type": "WebPage", name: "Gridbolt demo films", url: `${SITE}/launch-films`,
+  "@type": "WebPage", name: "Gridbolt demo films", url: `${SITE}/launch-films/`,
   description: DESCRIPTION, about: { "@id": APP_ID },
 });
 
@@ -17,9 +18,9 @@ const FILMS = [
     duration: "75 seconds",
     description: "Follow real table and schema navigation, SQL entry, manual Run, optional BYOK AI, and live MCP Activity.",
     maker: "HyperFrames + Argo capture",
-    src: "/video/tableiq-launch-walkthrough-v5.mp4",
-    poster: "/video/tableiq-launch-walkthrough-v5-poster.jpg",
-    captions: "/video/tableiq-launch-walkthrough-v5.vtt",
+    src: pub("/video/tableiq-launch-walkthrough-v5.mp4"),
+    poster: pub("/video/tableiq-launch-walkthrough-v5-poster.jpg"),
+    captions: pub("/video/tableiq-launch-walkthrough-v5.vtt"),
   },
   {
     id: "mcp",
@@ -27,9 +28,9 @@ const FILMS = [
     duration: "56 seconds",
     description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually.",
     maker: "Argo capture",
-    src: "/video/tableiq-argo-mcp-56s.mp4",
-    poster: "/video/tableiq-argo-poster.png",
-    captions: "/video/tableiq-argo.vtt",
+    src: pub("/video/tableiq-argo-mcp-56s.mp4"),
+    poster: pub("/video/tableiq-argo-poster.png"),
+    captions: pub("/video/tableiq-argo.vtt"),
   },
 ];
 
@@ -38,7 +39,7 @@ export default function LaunchFilmsPage() {
     <div className="mx-auto max-w-site px-gutter pt-14 pb-24 md:pt-24">
       <JsonLd data={schema} />
       <div className="max-w-3xl">
-        <a href="/" className="text-sm text-muted underline underline-offset-4">Gridbolt home</a>
+        <Link href="/" className="text-sm text-muted underline underline-offset-4">Gridbolt home</Link>
         <h1 className="mt-6 text-section font-medium text-balance">Gridbolt in motion.</h1>
         <p className="mt-6 text-lead text-ink-2">Recorded from preview builds (TableIQ v0.8.15–0.8.17) on synthetic data. Updated v0.9.0 demos ship with the cross-platform release.</p>
         <nav aria-label="Choose a launch film" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">

@@ -1,6 +1,7 @@
 import { ProductShot } from "@/components/blocks/product-shot";
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { pub } from "@/lib/site";
 
 export function Proof() {
   return (
@@ -19,7 +20,7 @@ export function Proof() {
           In-memory ring of the last 1,000 calls with redacted SQL (capped at 4 KiB). No full result sets retained.
         </figcaption>
       </figure>
-      <a href="/video/tableiq-argo-mcp-56s.mp4" className="mt-6 inline-flex min-h-11 items-center font-semibold text-signal underline decoration-rule underline-offset-4 hover:text-ink">Watch the 56-second MCP walkthrough</a>
+      <a href={pub("/video/tableiq-argo-mcp-56s.mp4")} className="mt-6 inline-flex min-h-11 items-center font-semibold text-signal underline decoration-rule underline-offset-4 hover:text-ink">Watch the 56-second MCP walkthrough</a>
     </SectionShell>
   );
 }

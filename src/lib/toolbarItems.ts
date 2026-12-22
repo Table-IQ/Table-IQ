@@ -32,7 +32,7 @@ export const TOOLBAR_ITEMS = [
 export type ToolbarId = (typeof TOOLBAR_ITEMS)[number]["id"];
 
 /** Items hidden until the user opts in from Settings → Toolbar. */
-export const DEFAULT_HIDDEN_TOOLBAR_IDS: string[] = ["workspace-overview", "metrics"];
+export const DEFAULT_HIDDEN_TOOLBAR_IDS: string[] = ["help", "workspace-overview", "sql-log", "metrics"];
 
 export const DEFAULT_TOOLBAR_PREF: ToolbarPref = {
   order: TOOLBAR_ITEMS.map((i) => i.id),

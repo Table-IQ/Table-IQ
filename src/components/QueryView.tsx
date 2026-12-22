@@ -13,6 +13,7 @@ import { oneLine } from "../lib/history";
 import { explainUnavailable } from "../lib/profiles";
 import { schemaModelToCompletionMap } from "../lib/schemaCompletion";
 import { dialectFor, type SqlDialect } from "../lib/sqlSplit";
+import { titleFromPrompt, titleFromSql } from "../lib/queryTabTitle";
 import {
   explainStatement,
   resultTabs,
@@ -32,6 +33,7 @@ import {
   downloadText,
   explainQuery,
   exportResult,
+  resetTabSession,
   runQuery,
   type Engine,
   type ExportFormat,
@@ -91,6 +93,7 @@ export function QueryView({
   initialSql,
   engine,
   active,
+  openAi,
 }: {
   connId: string;
   /** Tab identity — the SQL is persisted back onto this tab. */
@@ -99,6 +102,8 @@ export function QueryView({
   engine?: Engine;
   /** False while this tab is mounted but hidden: no window-level shortcuts. */
   active: boolean;
+  /** One-shot flag set when ⌘I opens a fresh query tab with the AI drawer focused. */
+  openAi?: boolean;
 }) {
   const sqlRef = useRef(initialSql ?? STARTER_SQL);
   const editorRef = useRef<SqlEditorHandle>(null);
@@ -129,9 +134,14 @@ export function QueryView({
     return () => observer.disconnect();
   }, []);
   const [drawer, setDrawer] = useState<"none" | "chart" | "plugins" | "diff" | "ai">("none");
+  const [inTx, setInTx] = useState(false);
+  const [hasPinnedRun, setHasPinnedRun] = useState(false);
+  const aiInputRef = useRef<HTMLInputElement>(null);
   const recordResult = useResults((s) => s.record);
   const recentCount = useResults((s) => s.recents.length);
   const setTabSql = useTabs((s) => s.setTabSql);
+  const setTabTitle = useTabs((s) => s.setTabTitle);
+  const consumeOpenAi = useTabs((s) => s.consumeOpenAi);
   const schemaModel = useConnections((s) => s.schema);
   // The live session's word: a product without multi-statement transactions has no "Run in tx".
   const canRunInTx = useConnections((s) => s.active?.caps?.transactions !== false);
@@ -179,6 +189,28 @@ export function QueryView({
   const [aiBusy, setAiBusy] = useState(false);
   const [egress, setEgress] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openAi) return;
+    setDrawer("ai");
+    consumeOpenAi(tabKey);
+  }, [openAi, tabKey, consumeOpenAi]);
+
+  useEffect(() => {
+    const onToggleAi = (e: Event) => {
+      const detail = (e as CustomEvent<{ tabKey?: string }>).detail;
+      if (detail?.tabKey !== tabKey) return;
+      setDrawer((d) => (d === "ai" ? "none" : "ai"));
+    };
+    window.addEventListener("tiq:ai-drawer", onToggleAi);
+    return () => window.removeEventListener("tiq:ai-drawer", onToggleAi);
+  }, [tabKey]);
+
+  useEffect(() => {
+    if (drawer === "ai" && active) {
+      aiInputRef.current?.focus();
+    }
+  }, [drawer, active]);
 
   const tabs = useMemo(() => resultTabs(run?.metas ?? []), [run]);
   const selectedMeta = useMemo(() => {
@@ -230,9 +262,14 @@ export function QueryView({
           connId,
           items.map((i) => i.text),
           queryId,
+          tabKey,
         );
         if (seq !== runSeq.current) return; // stale completion — a newer run owns the pane
         setRun({ id: seq, items, metas, doc });
+        setHasPinnedRun(true);
+        setInTx(metas[metas.length - 1]?.inTransaction ?? false);
+        const suggestedTitle = titleFromSql(items[0]?.text ?? "");
+        if (suggestedTitle) setTabTitle(tabKey, suggestedTitle, { onlyIfDefault: true });
         const next = resultTabs(metas);
         setSelectedKey(next.length ? next[0].resultId : MESSAGES_KEY);
         for (const t of next) {
@@ -258,7 +295,7 @@ export function QueryView({
         }
       }
     },
-    [connId, recordResult],
+    [connId, recordResult, setTabTitle, tabKey],
   );
 
   // ⌘↵ — the selection, or the statement under the cursor.
@@ -358,14 +395,17 @@ export function QueryView({
     setAiBusy(true);
     setError(null);
     try {
-      setEditorText(await aiGenerateSql(connId, aiPrompt));
+      const generated = await aiGenerateSql(connId, aiPrompt);
+      setEditorText(generated);
+      const suggested = titleFromPrompt(aiPrompt) ?? titleFromSql(generated);
+      if (suggested) setTabTitle(tabKey, suggested, { onlyIfDefault: true });
     } catch (e) {
       setError(`AI: ${e}`);
     } finally {
       aiRequestInFlight.current = false;
       setAiBusy(false);
     }
-  }, [connId, aiPrompt, setEditorText]);
+  }, [connId, aiPrompt, setEditorText, setTabTitle, tabKey]);
 
   const aiAction = useCallback(
     async (kind: "explain" | "optimize" | "fix") => {
@@ -431,6 +471,40 @@ export function QueryView({
         )}
         <ToolbarButton label="Run all" shortcut="⇧⌘↵" onClick={runAll} disabled={running} />
         {canRunInTx && <ToolbarButton label="Run in tx" onClick={runInTx} disabled={running} />}
+        {inTx && (
+          <>
+            <span
+              data-testid="tab-tx-pill"
+              className="inline-flex h-5 items-center rounded-full border border-warn/50 bg-warn/15 px-2 font-mono text-[10px] font-medium uppercase tracking-wide text-warn"
+            >
+              In Transaction
+            </span>
+            <ToolbarButton
+              label="Commit"
+              onClick={() => void runItems([{ text: "COMMIT;" }])}
+              disabled={running}
+            />
+            <ToolbarButton
+              label="Rollback"
+              onClick={() => void runItems([{ text: "ROLLBACK;" }])}
+              disabled={running}
+            />
+          </>
+        )}
+        {(hasPinnedRun || inTx) && (
+          <ToolbarButton
+            label="Reset session"
+            onClick={() => {
+              void resetTabSession(connId, tabKey)
+                .then(() => {
+                  setInTx(false);
+                  setHasPinnedRun(false);
+                })
+                .catch((e) => setError(`Reset session: ${e}`));
+            }}
+            disabled={running}
+          />
+        )}
         {engine !== "sqlserver" && engine !== "duckdb" && (
           <ToolbarButton label="Explain" onClick={() => void explain()} disabled={running} />
         )}
@@ -458,6 +532,7 @@ export function QueryView({
         <ToolbarButton
           icon={<IconAi size={12} />}
           label="AI"
+          shortcut="⌘I"
           active={drawer === "ai"}
           onClick={() => setDrawer((d) => (d === "ai" ? "none" : "ai"))}
         />
@@ -481,9 +556,16 @@ export function QueryView({
               <IconAi size={12} /> AI
             </span>
             <input
+              ref={aiInputRef}
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && aiGenerate()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") aiGenerate();
+                else if (e.key === "Escape") {
+                  e.preventDefault();
+                  setDrawer("none");
+                }
+              }}
               placeholder="Describe the query in plain English…"
               className="min-w-0 flex-1 rounded-md border border-border bg-bg px-2 py-1 text-xs text-text placeholder:text-muted focus:border-accent focus:outline-none"
             />

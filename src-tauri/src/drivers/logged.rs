@@ -12,9 +12,30 @@ use async_trait::async_trait;
 
 use super::{
     CancelToken, Change, ChangesResult, ColumnFilter, DResult, EditSpec, ForeignKey, QueryResult, RowCount,
-    SchemaModel, SortKey, SqlDriver, StmtOutput, TableStat, TableStructure,
+    SchemaModel, SortKey, SqlDriver, StmtOutput, TabSession, TableStat, TableStructure,
 };
 use crate::sql_log::{SqlLog, CURRENT};
+
+pub struct LoggedTabSession {
+    pub inner: Arc<dyn TabSession>,
+    pub log: Arc<SqlLog>,
+}
+
+#[async_trait]
+impl TabSession for LoggedTabSession {
+    async fn run_statements(&self, stmts: &[String], cap: usize, token: &CancelToken) -> DResult<Vec<StmtOutput>> {
+        CURRENT.scope(self.log.clone(), self.inner.run_statements(stmts, cap, token)).await
+    }
+    fn in_transaction(&self) -> bool {
+        self.inner.in_transaction()
+    }
+    async fn cancel(&self, token: &CancelToken) -> DResult<()> {
+        CURRENT.scope(self.log.clone(), self.inner.cancel(token)).await
+    }
+    async fn close(&self) {
+        CURRENT.scope(self.log.clone(), self.inner.close()).await
+    }
+}
 
 pub struct Logged {
     pub inner: Arc<dyn SqlDriver>,
@@ -26,6 +47,11 @@ impl SqlDriver for Logged {
     async fn isolated_session(&self) -> DResult<Arc<dyn SqlDriver>> {
         let inner = self.inner.isolated_session().await?;
         Ok(Arc::new(Self { inner, log: self.log.clone() }))
+    }
+
+    async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+        let inner = CURRENT.scope(self.log.clone(), self.inner.open_tab_session()).await?;
+        Ok(Arc::new(LoggedTabSession { inner, log: self.log.clone() }))
     }
 
     async fn introspect(&self) -> DResult<SchemaModel> {
@@ -196,8 +222,33 @@ mod tests {
         crate::sql_log::note(name);
     }
 
+    #[derive(Default)]
+    struct RecorderTab;
+
+    #[async_trait]
+    impl TabSession for RecorderTab {
+        async fn run_statements(&self, _: &[String], _: usize, _: &CancelToken) -> DResult<Vec<StmtOutput>> {
+            rec("tab_run_statements");
+            Ok(vec![StmtOutput { row_count: 77, ..Default::default() }])
+        }
+        fn in_transaction(&self) -> bool {
+            true
+        }
+        async fn cancel(&self, _: &CancelToken) -> DResult<()> {
+            rec("tab_cancel");
+            Ok(())
+        }
+        async fn close(&self) {
+            rec("tab_close");
+        }
+    }
+
     #[async_trait]
     impl SqlDriver for Recorder {
+        async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+            rec("open_tab_session");
+            Ok(Arc::new(RecorderTab))
+        }
         async fn introspect(&self) -> DResult<SchemaModel> {
             rec("introspect");
             Ok(SchemaModel { schemas: vec![SchemaInfo { name: "introspect".into(), objects: vec![] }] })
@@ -375,6 +426,11 @@ mod tests {
         assert_eq!(ok(d.foreign_keys().await)[0].constraint, "foreign_keys");
         ok(d.describe_table("s", "t").await);
         assert_eq!(ok(d.list_databases().await), ["list_databases"]);
+        let tab = ok(d.open_tab_session().await);
+        assert!(tab.in_transaction());
+        assert_eq!(ok(tab.run_statements(&[], 1, &t).await)[0].row_count, 77);
+        ok(tab.cancel(&t).await);
+        tab.close().await;
         d.close().await;
 
         let logged: Vec<String> = log.since(0).into_iter().map(|e| e.sql).collect();
@@ -384,7 +440,8 @@ mod tests {
                 "introspect", "count_rows", "estimate_rows", "table_stats", "open_window_filtered",
                 "open_window_cancellable", "open_window", "insert_row", "run_statements",
                 "run_query", "cancel", "primary_key", "apply_edit", "delete_row", "apply_changes", "run_script",
-                "explain_json", "foreign_keys", "describe_table", "list_databases", "close",
+                "explain_json", "foreign_keys", "describe_table", "list_databases",
+                "open_tab_session", "tab_run_statements", "tab_cancel", "tab_close", "close",
             ],
             "every call ran inside the log's scope"
         );

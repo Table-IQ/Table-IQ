@@ -13,10 +13,11 @@ export interface UseShellKeymapOptions {
   activeConnId: string | undefined;
   openDbPicker: () => Promise<void>;
   cancelAllQueries: () => Promise<void>;
+  onToggleAi: () => void;
   setShowPalette: Dispatch<SetStateAction<boolean>>;
   setShowConnPicker: Dispatch<SetStateAction<boolean>>;
   setShowSidebar: Dispatch<SetStateAction<boolean>>;
-  setShowInspector: Dispatch<SetStateAction<boolean>>;
+  setShowInspector: (action: SetStateAction<boolean>) => void;
   setShowWorkspaceOverview: Dispatch<SetStateAction<boolean>>;
   setShowSqlLog: Dispatch<SetStateAction<boolean>>;
 }
@@ -46,6 +47,9 @@ export function useShellKeymap(options: UseShellKeymapOptions): void {
           break;
         case "new-query":
           void tabGuard.openQuery();
+          break;
+        case "ai-drawer":
+          options.onToggleAi();
           break;
         case "close-tab":
           if (options.activeKey) void tabGuard.close([options.activeKey]);
