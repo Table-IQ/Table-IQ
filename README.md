@@ -13,16 +13,17 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-006E8C.svg" alt="License: MIT"></a>
   <a href="#install"><img src="https://img.shields.io/badge/macOS-Apple_Silicon_(27.4_MB_DMG)-0F1115.svg" alt="macOS Apple Silicon 27.4 MB DMG"></a>
-  <a href="docs/PACKAGING.md"><img src="https://img.shields.io/badge/Linux_%26_Windows-Docker_packaging_ready-2A303A.svg" alt="Linux and Windows packaging ready"></a>
+  <a href="https://github.com/gridbolt/gridbolt/releases/latest"><img src="https://img.shields.io/badge/Platforms-macOS_%C2%B7_Windows_%C2%B7_Linux-2A303A.svg" alt="Platforms: macOS, Windows, and Linux"></a>
   <a href="docs/MCP-FIREWALL.md"><img src="https://img.shields.io/badge/MCP_Guard-17_of_43_engines-047857.svg" alt="MCP Guard: 17 of 43 engines"></a>
 </p>
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a> &nbsp;·&nbsp;
+  <a href="https://gridbolt.github.io/gridbolt/">Website</a> &nbsp;·&nbsp;
   <a href="#see-it-in-action">Demo</a> &nbsp;·&nbsp;
   <a href="#ai-agent-firewall">MCP Firewall</a> &nbsp;·&nbsp;
   <a href="#database-support-43-total">Databases</a> &nbsp;·&nbsp;
-  <a href="#benchmarks--adversarial-guard-scorecard">Benchmarks</a> &nbsp;·&nbsp;
+  <a href="#benchmarks--security-proof">Benchmarks</a> &nbsp;·&nbsp;
   <a href="docs/GTM.md">GTM &amp; Plan</a> &nbsp;·&nbsp;
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
@@ -124,8 +125,8 @@ Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker 
 
 ## Install
 
-- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Gridbolt.app v0.8.18` is `73.4 MB` on disk)* from the [latest release](https://github.com/gridbolt/gridbolt/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
-- **Linux (`.deb`, `.rpm`, `.AppImage`) & Windows (`.exe` NSIS):** Docker packaging is complete and under test — see [docs/PACKAGING.md](docs/PACKAGING.md) and the commands below.
+- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Gridbolt.app v0.8.18` is `73.4 MB` on disk)* from the **`v0.8.19` preview** on the [latest release](https://github.com/gridbolt/gridbolt/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
+- **Windows (`x64`, `.exe` NSIS) & Linux (`x86_64`, `.deb` / `.rpm` / `.AppImage`):** Download the **`v0.8.19` preview** installers from the [latest release](https://github.com/gridbolt/gridbolt/releases/latest). To reproduce or verify builds cleanly inside Docker, see [docs/PACKAGING.md](docs/PACKAGING.md) and the commands below.
 
 ---
 
