@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-006E8C.svg" alt="License: MIT"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/macOS-Apple_Silicon_(27.4_MB_DMG)-0F1115.svg" alt="macOS Apple Silicon 27.4 MB DMG"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/macOS-Apple_Silicon_(26.8_MB_DMG)-0F1115.svg" alt="macOS Apple Silicon 26.8 MB DMG"></a>
   <a href="https://github.com/gridbolt/gridbolt/releases/latest"><img src="https://img.shields.io/badge/Platforms-macOS_%C2%B7_Windows_%C2%B7_Linux-2A303A.svg" alt="Platforms: macOS, Windows, and Linux"></a>
   <a href="docs/MCP-FIREWALL.md"><img src="https://img.shields.io/badge/MCP_Guard-17_of_43_engines-047857.svg" alt="MCP Guard: 17 of 43 engines"></a>
 </p>
@@ -103,7 +103,7 @@ Cursor, Codex, Windsurf, Zed, and Claude Desktop configs: [docs/MCP-FIREWALL.md]
 
 ## Benchmarks &amp; Security Proof
 
-Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker PostgreSQL 16. Full methodology, raw JSON, and where other tools win (TablePlus idle RAM, stdio latency) live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md).
+Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker PostgreSQL 16. Full methodology, raw JSON, and where other tools win (TablePlus idle RAM, stdio latency) live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md), and the standalone repo [`gridbolt/mcp-guard-bench`](https://github.com/gridbolt/mcp-guard-bench).
 
 <p align="center">
   <picture>
@@ -127,7 +127,7 @@ Measured on **Apple M4 · 16 GB RAM · macOS 27.2.1** against disposable Docker 
 
 ## Install
 
-- **macOS (Apple Silicon):** Download the **26.1 MiB (27.4 MB)** DMG *(measured on `v0.8.17`; `Gridbolt.app v0.8.18` is `73.4 MB` on disk)* from the **`v0.8.19` preview** on the [latest release](https://github.com/gridbolt/gridbolt/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
+- **macOS (Apple Silicon):** Download the **26.8 MB** DMG (`v0.8.19` preview; historical `Gridbolt.app v0.8.18` measured `73.4 MB` on disk) from the [latest release](https://github.com/gridbolt/gridbolt/releases/latest) *(unsigned preview today; signed Universal macOS via Access Labs Private Limited Developer ID ships in `v0.9.0`)*.
 - **Windows (`x64`, `.exe` NSIS) & Linux (`x86_64`, `.deb` / `.rpm` / `.AppImage`):** Download the **`v0.8.19` preview** installers from the [latest release](https://github.com/gridbolt/gridbolt/releases/latest). To reproduce or verify builds cleanly inside Docker, see [docs/PACKAGING.md](docs/PACKAGING.md) and the commands below.
 
 ---
@@ -168,7 +168,8 @@ Live integration suites (`tests/*_live.rs`, `tests/profile_live.rs`) self-skip u
 | [docs/ENGINES.md](docs/ENGINES.md) | Full 43-engine compatibility & verification matrix |
 | [docs/MCP-FIREWALL.md](docs/MCP-FIREWALL.md) | Guard architecture, engine limits & agent setup |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Measured local benchmarks, SVG charts & reproduction guide |
-| [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md) | Standalone 601-payload adversarial MCP benchmark suite |
+| [bench/mcp-guard-bench/README.md](bench/mcp-guard-bench/README.md) | Standalone 601-payload adversarial MCP benchmark suite ([`gridbolt/mcp-guard-bench`](https://github.com/gridbolt/mcp-guard-bench)) |
+| [NETWORK.md](NETWORK.md) | Complete inventory of outbound & loopback network connections |
 | [docs/PACKAGING.md](docs/PACKAGING.md) | Docker Linux & Windows installer build/verify guide |
 | [docs/GTM.md](docs/GTM.md) | Live 14-step master status table & 3-wave launch plan |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases 1A–6 engineering roadmap |
