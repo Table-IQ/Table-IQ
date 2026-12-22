@@ -26,7 +26,7 @@ export function Problem() {
             Real native capture showing generated SQL alongside manually verified results on synthetic data.
           </figcaption>
         </figure>
-        <div className="rounded-card border border-rule bg-paper p-5 lg:col-span-12">
+        <div className="border-t border-rule pt-5 lg:col-span-12">
           <div className="grid gap-4 text-sm text-ink-2 sm:grid-cols-3 sm:gap-6">
             <div><strong className="block font-medium text-ink">Keychain BYOK</strong>Anthropic, OpenAI, Gemini &amp; OpenRouter keys stay in your OS keychain.</div>
             <div><strong className="block font-medium text-ink">Offline Ollama</strong>Run SQL generation locally on your hardware with zero egress.</div>

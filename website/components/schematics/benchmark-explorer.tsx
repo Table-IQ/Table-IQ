@@ -327,13 +327,13 @@ export function BenchmarkExplorer() {
   };
 
   return (
-    <div className={`${styles.frame} mb-8`}>
+    <div className={`${styles.frame} mb-6`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-paper-2 px-3 sm:px-5">
         <div
           role="tablist"
           aria-label="Published benchmark metrics"
           onKeyDown={handleKeyDown}
-          className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap"
+          className="grid w-full grid-cols-2 gap-1 py-1 sm:flex sm:w-auto sm:items-center sm:gap-1 sm:py-0"
         >
           {TABS.map((item, i) => {
             const selected = i === activeIndex;
@@ -350,8 +350,8 @@ export function BenchmarkExplorer() {
                 aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveIndex(i)}
-                className={`tab-indicator min-h-11 shrink-0 px-3 font-mono text-xs transition-colors ${
-                  selected ? "font-medium text-ink" : "text-muted hover:text-ink-2"
+                className={`tab-indicator min-h-10 rounded-pill px-2.5 text-center font-mono text-xs transition-colors sm:min-h-11 sm:shrink-0 sm:rounded-none sm:px-3 ${
+                  selected ? "font-medium text-ink bg-paper sm:bg-transparent" : "text-muted hover:text-ink-2"
                 }`}
               >
                 {item.label}
@@ -368,8 +368,48 @@ export function BenchmarkExplorer() {
         id={panelId}
         role="tabpanel"
         aria-labelledby={`${uid}-tab-${tab.id}`}
-        className="overflow-x-auto bg-paper"
+        className="bg-paper"
       >
+        {/* Mobile stacked proportional bars — zero horizontal clipping at 390px */}
+        <div className="divide-y divide-rule/70 px-3.5 py-2 sm:hidden" role="list" aria-label={tab.ariaSummary}>
+          <p className="pb-2 font-mono text-[10px] uppercase tracking-wider text-muted">{tab.direction}</p>
+          {tab.rows.map((row) => {
+            const palette = BAR_FILL[row.tone];
+            const pct = Math.max(2, (row.value / tab.max) * 100);
+            const highlightName = row.tone === "signal" || row.tone === "ok";
+            return (
+              <div key={row.name} role="listitem" className="py-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold" style={{ color: highlightName ? palette.text : "var(--ink)" }}>
+                      {row.name}
+                    </span>{" "}
+                    <span className="font-mono text-[10px] text-muted">{row.sub}</span>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs font-semibold tabular-nums" style={{ color: palette.text }}>
+                    {row.readout}
+                  </span>
+                </div>
+                <div aria-hidden="true" className="mt-1.5 h-2.5 w-full overflow-hidden rounded-[3px] border border-rule bg-paper-2">
+                  <div
+                    className="h-full rounded-[2px]"
+                    style={{ width: `${pct}%`, backgroundColor: palette.fill, opacity: palette.opacity }}
+                  />
+                </div>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-mono text-[10px] text-muted">{row.detail}</span>
+                  {row.badge ? (
+                    <span className="rounded-[4px] border border-ok bg-paper-2 px-1.5 py-px font-mono text-[9px] font-semibold text-ok">
+                      {row.badge}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto sm:block">
         <div className="min-w-[600px]">
         <svg
           viewBox={`0 0 840 ${svgHeight}`}
@@ -546,6 +586,7 @@ export function BenchmarkExplorer() {
             })}
           </g>
         </svg>
+        </div>
         </div>
       </div>
 

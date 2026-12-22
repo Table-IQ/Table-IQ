@@ -21,7 +21,7 @@
   --band: #f5f5f5;
   --band-ink: #202124;
   --band-muted: #45484d;
-  --gutter: 64px;
+  --gutter: 40px;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -45,7 +45,7 @@
   --band-muted: #b1c0d2;
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; } }
-@media (max-width: 40rem) { :root { --gutter: 20px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; } }
 
 @theme inline {
   --color-paper: var(--paper);
@@ -71,10 +71,10 @@
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
 
-  --text-display: clamp(2.4rem, 3.4vw + 0.7rem, 4.1rem);
+  --text-display: clamp(2.15rem, 3vw + 0.65rem, 3.55rem);
   --text-display--line-height: 1.03;
   --text-display--letter-spacing: -0.035em;
-  --text-section: clamp(2rem, 2.4vw + 0.9rem, 3.25rem);
+  --text-section: clamp(1.75rem, 2vw + 0.85rem, 2.75rem);
   --text-section--line-height: 1.05;
   --text-section--letter-spacing: -0.03em;
   --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.55rem);
@@ -85,7 +85,7 @@
   --radius-card: 10px;
   --radius-md: 6px;
   --radius-pill: 4px;
-  --container-site: 1440px;
+  --container-site: 1240px;
   --container-prose: 72ch;
   --spacing-gutter: var(--gutter);
 

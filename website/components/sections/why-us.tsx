@@ -35,7 +35,7 @@ export function WhyUs() {
           </div>
         </Reveal>
         <ArrowPipeline />
-        <div className="mt-10 grid grid-cols-2 gap-5 sm:gap-8 md:mt-14 lg:grid-cols-4">
+        <div className="mt-7 grid grid-cols-2 gap-5 sm:gap-8 md:mt-9 lg:grid-cols-4">
           {STATS.map((stat) => (
             <div key={stat.label} className="border-t border-rule pt-5">
               <p className="text-section font-medium text-ink tabular-nums">{stat.value}</p>

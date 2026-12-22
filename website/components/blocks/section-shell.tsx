@@ -11,7 +11,7 @@ const surfaces = {
 export function SectionShell({ id, surface = "paper", children, tight = false, label }: { id?: string; surface?: keyof typeof surfaces; children: ReactNode; tight?: boolean; label?: string }) {
   return (
     <section id={id} aria-labelledby={label} className={`${surfaces[surface]} scroll-mt-16`}>
-      <div className={`mx-auto max-w-site px-gutter ${tight ? "py-16 md:py-24" : "py-20 md:py-32"}`}>{children}</div>
+      <div className={`mx-auto max-w-site px-gutter ${tight ? "py-8 md:py-12" : "py-12 md:py-16"}`}>{children}</div>
     </section>
   );
 }
