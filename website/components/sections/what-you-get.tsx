@@ -105,17 +105,17 @@ const TOOLKIT_ITEMS: { title: string; body: string; icon: ReactNode }[] = [
 
 export function WhatYouGet() {
   return (
-    <SectionShell id="features" label="features-title">
+    <SectionShell id="features" surface="paper-2" label="features-title">
       <SectionHeading id="features-title" title={<>Query fast.<br />Stage safely. Commit.</>}>
         Built for everyday SQL velocity — calm density, keyboard shortcuts, and explicit transaction control.
       </SectionHeading>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-4">
+        <dl className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           {POINTS.map((p) => (
             <div key={p.title} className="border-t border-rule pt-4">
-              <dt className="flex items-center justify-between gap-3 text-title font-medium">
+              <dt className="flex items-center justify-between gap-3 text-base font-medium text-ink">
                 <span>{p.title}</span>
-                <kbd className="shrink-0 rounded-pill border border-rule bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2">
+                <kbd className="shrink-0 rounded-pill border border-rule bg-paper px-1.5 py-0.5 font-mono text-xs font-medium text-ink-2">
                   {p.shortcut}
                 </kbd>
               </dt>
@@ -127,14 +127,14 @@ export function WhatYouGet() {
           <ScreenTabs screens={SCREENS} initial="query" />
         </div>
       </div>
-      <div className="mt-8 border-t border-rule pt-7">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-semibold uppercase tracking-widest text-muted font-mono">Production toolkit</h3>
-          <p className="text-xs text-muted">Native Rust utilities — zero Chromium or JVM bloat.</p>
+      <div className="mt-12 border-t border-rule pt-8 md:mt-16 md:pt-12">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-base font-medium text-ink">Production toolkit</h3>
+          <p className="text-sm text-muted">Native Rust utilities — zero Chromium or JVM bloat.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="divide-y divide-rule overflow-hidden rounded-card border border-rule bg-paper sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent lg:grid-cols-4">
           {TOOLKIT_ITEMS.map((item) => (
-            <div key={item.title} className="rounded-card border border-rule bg-paper-2 p-3.5">
+            <div key={item.title} className="px-4 py-3 sm:rounded-card sm:border sm:border-rule sm:bg-paper sm:p-4">
               <div className="flex items-center gap-2">
                 <svg
                   aria-hidden="true"
@@ -148,9 +148,9 @@ export function WhatYouGet() {
                 >
                   {item.icon}
                 </svg>
-                <h4 className="text-xs font-semibold text-ink sm:text-sm">{item.title}</h4>
+                <h4 className="text-sm font-medium text-ink">{item.title}</h4>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{item.body}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{item.body}</p>
             </div>
           ))}
         </div>

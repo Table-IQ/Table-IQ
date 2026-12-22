@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/blocks/brand-logo";
+import { SmartDownload } from "@/components/motion/smart-download";
 import { ThemeToggle } from "@/components/motion/theme-toggle";
-import { DOWNLOAD_URL, GITHUB, pub } from "@/lib/site";
+import { GITHUB, pub } from "@/lib/site";
 
 const NAVIGATION = [
   { href: "/#firewall", label: "Firewall" },
@@ -34,18 +35,16 @@ export function Header() {
 
   return (
     <header className="site-header sticky top-0 z-50 border-b border-rule/80 bg-paper/95 backdrop-blur-xl">
-      <div className="header-bar mx-auto flex min-h-14 max-w-site items-center justify-between gap-2 px-gutter py-1.5 md:min-h-[60px] md:gap-6">
+      <div className="header-bar mx-auto flex min-h-16 max-w-site items-center justify-between gap-2 px-gutter py-2 md:gap-6">
         <Link href="/" aria-label="Gridbolt home" aria-current={current("/")} className="header-brand shrink-0 rounded-lg [&_img]:h-auto [&_img]:w-32 md:[&_img]:w-36"><BrandLogo /></Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {NAVIGATION.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="header-link inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink aria-[current=page]:text-ink">{item.label}</Link>
+            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="header-link inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink aria-[current=page]:text-ink">{item.label}</Link>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <a href={GITHUB} className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink sm:inline-flex">GitHub</a>
-          <a href={DOWNLOAD_URL} className="header-download inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-ink px-3 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:scale-[.98] md:px-4">
-            <span className="sm:hidden">Download</span><span className="hidden sm:inline">Download</span>
-          </a>
+          <a href={GITHUB} className="hidden min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink sm:inline-flex">GitHub</a>
+          <SmartDownload variant="compact" />
           <ThemeToggle />
           <button type="button" data-needs-js aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(true)} className="menu-toggle grid size-11 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink lg:hidden">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -70,12 +69,12 @@ export function Header() {
           </nav>
           <div className="mt-auto grid gap-4">
             <p className="text-sm text-muted">MIT Open Source. Built by Rudresh Narwal.</p>
-            <a href={DOWNLOAD_URL} className="flex min-h-12 items-center justify-center rounded-lg bg-ink px-4 text-base font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink">Download Gridbolt</a>
+            <SmartDownload variant="block" showCaption={false} onNavigate={() => setMenuOpen(false)} />
             <a href={GITHUB} className="inline-flex min-h-11 items-center justify-center text-sm text-ink-2 underline underline-offset-4">Star on GitHub</a>
           </div>
         </div>
       </dialog>
-      <noscript><nav aria-label="Navigation" className="mx-auto mt-2 flex max-w-6xl flex-wrap justify-center gap-4 text-sm lg:hidden">{NAVIGATION.map((item) => <a key={item.href} href={pub(item.href)}>{item.label}</a>)}</nav></noscript>
+      <noscript><nav aria-label="Navigation" className="mx-auto flex max-w-site flex-wrap justify-center gap-4 px-gutter pb-2 text-sm lg:hidden">{NAVIGATION.map((item) => <a key={item.href} href={pub(item.href)}>{item.label}</a>)}</nav></noscript>
     </header>
   );
 }

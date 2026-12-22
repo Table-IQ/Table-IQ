@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import {
   type FirewallScenarioId,
   FirewallTopologySvg,
@@ -71,7 +71,7 @@ const SCENARIOS: Scenario[] = [
   {
     id: "staged",
     agent: "Codex / Claude Code · MCP (shipped)",
-    tab: "Staged ⌘S Approval",
+    tab: "Staged ⌘S",
     verdict: "STAGED",
     badge: "AWAITING HUMAN ⌘S",
     sql: "BEGIN;\nUPDATE \"public\".\"orders\"\nSET \"status\" = 'shipped'\nWHERE \"id\" = 104;\nCOMMIT;",
@@ -90,6 +90,18 @@ export function FirewallSimulator() {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const baseId = useId();
   const current = SCENARIOS[active];
+
+  // Safari before v26 does not auto-open closed <details> ancestors on #guides fragment jumps.
+  useEffect(() => {
+    const openGuides = () => {
+      if (window.location.hash !== "#guides") return;
+      const details = document.getElementById("guides")?.closest("details");
+      if (details) details.open = true;
+    };
+    openGuides();
+    window.addEventListener("hashchange", openGuides);
+    return () => window.removeEventListener("hashchange", openGuides);
+  }, []);
 
   function focusTab(nextIdx: number) {
     const wrapped = (nextIdx + SCENARIOS.length) % SCENARIOS.length;
@@ -119,7 +131,7 @@ export function FirewallSimulator() {
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-[10px] border border-rule bg-paper">
+    <div className="min-w-0 overflow-hidden rounded-card border border-rule bg-paper">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-paper-2 px-3 py-2.5 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-block size-2 shrink-0 rounded-full bg-signal" aria-hidden="true" />
@@ -130,7 +142,7 @@ export function FirewallSimulator() {
         <div
           role="tablist"
           aria-label="Firewall scenarios"
-          className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto"
+          className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-1"
         >
           {SCENARIOS.map((s, idx) => {
             const isSelected = active === idx;
@@ -148,7 +160,7 @@ export function FirewallSimulator() {
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActive(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                className={`tab-indicator shrink-0 whitespace-nowrap rounded-[4px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`tab-indicator whitespace-nowrap rounded-pill px-2.5 py-2 text-center text-xs font-medium transition-colors sm:shrink-0 sm:py-1.5 ${
                   isSelected
                     ? "bg-paper text-ink"
                     : "text-ink-2 hover:text-ink"
@@ -182,13 +194,13 @@ export function FirewallSimulator() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs text-muted">{current.agent}</span>
                 <span
-                  className={`inline-flex items-center gap-2 rounded-[4px] border px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide ${current.borderClass} ${current.bgClass} ${current.toneClass}`}
+                  className={`inline-flex items-center gap-2 rounded-pill border px-2.5 py-1 font-mono text-xs font-semibold tracking-wide ${current.borderClass} ${current.bgClass} ${current.toneClass}`}
                 >
                   {current.verdict} · {current.badge}
                 </span>
               </div>
 
-              <pre className="overflow-x-auto rounded-[6px] border border-rule bg-paper-2 p-4 font-mono text-xs leading-relaxed text-ink sm:text-sm">
+              <pre className="overflow-x-auto rounded-md border border-rule bg-paper-2 p-4 font-mono text-xs leading-relaxed text-ink sm:text-sm">
                 <code>{current.sql}</code>
               </pre>
 

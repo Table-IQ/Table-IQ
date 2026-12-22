@@ -15,43 +15,45 @@ const ROWS = [
 
 export function Comparison() {
   return (
-    <SectionShell id="compare" surface="paper-2" label="compare-title">
+    <SectionShell id="compare" surface="paper" label="compare-title">
       <SectionHeading id="compare-title" title="How Gridbolt stacks up.">
         Built for developers tired of tab paywalls, JVM bloat, and giving AI coding agents unchecked database credentials.
       </SectionHeading>
       <BenchmarkExplorer />
-      <p className="mb-3 text-sm text-muted lg:hidden">Swipe horizontally to compare all four clients.</p>
-      <div
-        className="compare-table-wrap rounded-card border border-rule bg-paper"
-        role="region"
-        aria-labelledby="compare-table-caption"
-        tabIndex={0}
-      >
-        <table className="w-full min-w-[54rem] border-collapse text-left text-sm">
-          <caption id="compare-table-caption" className="sr-only">
-            Feature and architecture comparison of Gridbolt, TablePlus, DBeaver, and Tabularis
-          </caption>
-          <thead className="bg-paper-3">
-            <tr>
-              <th scope="col" className="sticky left-0 w-[18%] bg-paper-3 px-3.5 py-2.5 font-medium" style={{ zIndex: 3 }}>Dimension</th>
-              <th scope="col" className="w-[24%] bg-paper-3 px-3.5 py-2.5 font-semibold text-signal">Gridbolt</th>
-              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">TablePlus</th>
-              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">DBeaver</th>
-              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">Tabularis</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ROWS.map((row) => (
-              <tr key={row.label} className="border-t border-rule">
-                <th scope="row" className="bg-paper-2 px-3.5 py-2.5 align-top font-medium text-ink">{row.label}</th>
-                <td className="bg-paper px-3.5 py-2.5 align-top font-medium text-ink">{row.gridbolt}</td>
-                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.tableplus}</td>
-                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.dbeaver}</td>
-                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.tabularis}</td>
+      <div className="mt-8">
+        <p className="mb-2 text-xs text-muted lg:hidden">Swipe horizontally to compare all four clients.</p>
+        <div
+          className="compare-table-wrap rounded-card border border-rule bg-paper"
+          role="region"
+          aria-labelledby="compare-table-caption"
+          tabIndex={0}
+        >
+          <table className="w-full min-w-[54rem] border-collapse text-left text-sm">
+            <caption id="compare-table-caption" className="sr-only">
+              Feature and architecture comparison of Gridbolt, TablePlus, DBeaver, and Tabularis
+            </caption>
+            <thead className="bg-paper-3">
+              <tr>
+                <th scope="col" className="sticky left-0 w-[18%] bg-paper-3 px-4 py-3 font-medium" style={{ zIndex: 3 }}>Dimension</th>
+                <th scope="col" className="w-[24%] bg-paper-3 px-4 py-3 font-semibold text-signal">Gridbolt</th>
+                <th scope="col" className="bg-paper-3 px-4 py-3 font-medium">TablePlus</th>
+                <th scope="col" className="bg-paper-3 px-4 py-3 font-medium">DBeaver</th>
+                <th scope="col" className="bg-paper-3 px-4 py-3 font-medium">Tabularis</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ROWS.map((row) => (
+                <tr key={row.label} className="border-t border-rule">
+                  <th scope="row" className="bg-paper-2 px-4 py-3 align-top font-medium text-ink">{row.label}</th>
+                  <td className="bg-paper px-4 py-3 align-top font-medium text-ink">{row.gridbolt}</td>
+                  <td className="bg-paper px-4 py-3 align-top text-ink-2">{row.tableplus}</td>
+                  <td className="bg-paper px-4 py-3 align-top text-ink-2">{row.dbeaver}</td>
+                  <td className="bg-paper px-4 py-3 align-top text-ink-2">{row.tabularis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <p className="mt-4 text-sm text-muted">
         See our open benchmark spec in <a href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">docs/BENCHMARKS.md</a> and exact engine compatibility in <a href={`${GITHUB}/blob/main/docs/ENGINES.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">docs/ENGINES.md</a>.

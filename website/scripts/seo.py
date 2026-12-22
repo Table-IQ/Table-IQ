@@ -223,7 +223,7 @@ class Markdown(HTMLParser):
 
 
 exports = []
-for path in [home, *sorted((dist / "guides").glob("*/index.html")), dist / "license/index.html", dist / "launch-films/index.html"]:
+for path in [home, *sorted((dist / "guides").glob("*/index.html")), dist / "license/index.html", dist / "privacy/index.html", dist / "launch-films/index.html"]:
     url = page_url(path)
     reader = Markdown(url)
     reader.feed(path.read_text())

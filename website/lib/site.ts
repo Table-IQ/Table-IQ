@@ -21,17 +21,55 @@ export const CREATOR_URL = "https://github.com/RudreshNarwal";
 export const CREATOR_NAME = "Rudresh Narwal";
 export const NAME = "Gridbolt";
 
+const SIZES: Record<string, number> = (() => {
+  try {
+    const parsed = JSON.parse(process.env.NEXT_PUBLIC_RELEASE_ASSETS || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+})();
+const mb = (file: string, fallback: number) => {
+  const raw = SIZES[file];
+  const bytes = typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? raw : fallback;
+  return `${(bytes / 1048576).toFixed(1)} MB`;
+};
+
+export type AssetKey = "macArm" | "winExe" | "winMsi" | "linuxDeb" | "linuxRpm" | "linuxAppImage";
+export type ReleaseAsset = {
+  key: AssetKey;
+  os: "mac" | "windows" | "linux";
+  label: string;
+  ext: string;
+  file: string;
+  size: string;
+  href: string;
+};
+
 // Production deploys pass NEXT_PUBLIC_PREVIEW_VERSION; literal is the fallback for local/PR builds.
 const PREVIEW_VERSION = process.env.NEXT_PUBLIC_PREVIEW_VERSION || "0.8.19";
+const dl = (file: string) => `${GITHUB}/releases/download/preview-v${PREVIEW_VERSION}/${file}`;
 export const PREVIEW = {
   version: PREVIEW_VERSION,
   tag: `preview-v${PREVIEW_VERSION}`,
   releaseUrl: `${GITHUB}/releases/tag/preview-v${PREVIEW_VERSION}`,
-  dmgUrl: `${GITHUB}/releases/download/preview-v${PREVIEW_VERSION}/Gridbolt_${PREVIEW_VERSION}_aarch64.dmg`,
   platform: "Apple Silicon macOS, Windows x64 & Linux x86_64",
 };
-export const DOWNLOAD_URL = PREVIEW.dmgUrl || PREVIEW.releaseUrl;
+export const ASSETS: ReleaseAsset[] = ([
+  { key: "macArm", os: "mac", label: "macOS · Apple Silicon", ext: ".dmg", file: `Gridbolt_${PREVIEW_VERSION}_aarch64.dmg`, size: mb(`Gridbolt_${PREVIEW_VERSION}_aarch64.dmg`, 28112006) },
+  { key: "winExe", os: "windows", label: "Windows x64 · Installer", ext: ".exe", file: `Gridbolt_${PREVIEW_VERSION}_x64-setup.exe`, size: mb(`Gridbolt_${PREVIEW_VERSION}_x64-setup.exe`, 20575972) },
+  { key: "winMsi", os: "windows", label: "Windows x64 · MSI for managed IT", ext: ".msi", file: `Gridbolt_${PREVIEW_VERSION}_x64_en-US.msi`, size: mb(`Gridbolt_${PREVIEW_VERSION}_x64_en-US.msi`, 30003200) },
+  { key: "linuxDeb", os: "linux", label: "Linux x86_64 · Debian, Ubuntu", ext: ".deb", file: `Gridbolt_${PREVIEW_VERSION}_amd64.deb`, size: mb(`Gridbolt_${PREVIEW_VERSION}_amd64.deb`, 33323284) },
+  { key: "linuxRpm", os: "linux", label: "Linux x86_64 · Fedora, RHEL, openSUSE", ext: ".rpm", file: `Gridbolt-${PREVIEW_VERSION}-1.x86_64.rpm`, size: mb(`Gridbolt-${PREVIEW_VERSION}-1.x86_64.rpm`, 33326295) },
+  { key: "linuxAppImage", os: "linux", label: "Linux x86_64 · Any distro", ext: ".AppImage", file: `Gridbolt_${PREVIEW_VERSION}_amd64.AppImage`, size: mb(`Gridbolt_${PREVIEW_VERSION}_amd64.AppImage`, 107887096) },
+] as const).map((asset) => ({ ...asset, href: dl(asset.file) }));
+export const MAC_DMG_SIZE = ASSETS[0].size;
+export const DOWNLOAD_URL = PREVIEW.releaseUrl;
 export const PLATFORM_STATUS = "Apple Silicon macOS, Windows x64 & Linux x86_64 preview live · Signed Universal macOS in v0.9.0.";
+export const OPTIN = {
+  provider: (process.env.NEXT_PUBLIC_OPTIN_PROVIDER || "") as "buttondown" | "formspree" | "supabase" | "",
+  endpoint: process.env.NEXT_PUBLIC_OPTIN_ENDPOINT || "",
+};
 
 export const DEMOS = [
   { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: pub("/video/tableiq-argo-mcp-56s.mp4"), poster: pub("/video/tableiq-argo-poster.png"), captions: pub("/video/tableiq-argo.vtt"), duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },
@@ -59,8 +97,8 @@ export const FAQ: Faq[] = [
   { q: "What is Gridbolt?", a: "Gridbolt is a fast, MIT open-source Rust and Apache Arrow database workbench. It supports PostgreSQL, MySQL, SQL Server, SQLite, DuckDB, MongoDB and Redis natively, plus 26 Postgres/MySQL-compatible products and 10 read-only HTTP analytics, search and vector engines. Its local MCP server lets coding agents query only shared connections through a fail-closed Rust guard." },
   { q: "Is Gridbolt really free and MIT licensed?", a: "Yes. Gridbolt application code is MIT licensed with no CLA required, no tab limits, no engine paywalls and no device-count caps. Third-party fonts, icons and dependencies keep their upstream notices.", link: { text: "third-party notices", href: "/license#third-party" } },
   { q: "How does the AI-agent firewall protect my database?", a: "The loopback MCP server (127.0.0.1) verifies bearer tokens in constant time, rejects browser Origin headers against DNS rebinding, enforces explicit per-connection allowlists, and runs queries through fail-closed SQL, MongoDB and Redis guards paired with engine-native read-only transactions and DuckDB configuration locks. Agent access covers 17 of 43 engines today." },
-  { q: "Which platforms are supported?", a: "Gridbolt v0.8.19 preview builds for Apple Silicon macOS (27.4 MB DMG), Windows x64 (.exe NSIS), and Linux x86_64 (.deb, .rpm, .AppImage) are live on GitHub Releases. Signed Universal macOS releases ship in v0.9.0 via Access Labs Private Limited Developer ID." },
-  { q: "Does my data leave my machine?", a: "Gridbolt connects straight to your databases or through your SSH bastion, with zero required accounts or product telemetry and credentials stored in the OS keychain. When you invoke BYOK AI or an external coding agent via MCP, the context returned to that tool follows its configured model provider's policy." },
+  { q: "Which platforms are supported?", a: `Gridbolt v${PREVIEW.version} preview builds for Apple Silicon macOS (.dmg), Windows x64 (.exe, .msi), and Linux x86_64 (.deb, .rpm, .AppImage) are live on GitHub Releases. Signed Universal macOS releases ship in v0.9.0 via Access Labs Private Limited Developer ID.` },
+  { q: "Does my data leave my machine?", a: "Gridbolt connects straight to your databases or through your SSH bastion, with zero required accounts or product telemetry and credentials stored in the OS keychain. When you invoke BYOK AI or an external coding agent via MCP, the context returned to that tool follows its configured model provider's policy. An optional, opt-out check queries api.github.com for new release versions with zero installation identity." },
   { q: "Which AI providers and coding agents work?", a: "Use built-in BYOK AI with Anthropic, OpenAI, Gemini, OpenRouter or local Ollama, and connect Claude Code, Cursor, Codex, OpenCode or Claude Desktop through the built-in loopback MCP server. No Gridbolt account or AI credit resale required." },
   { q: "Can I use it alongside TablePlus or DBeaver?", a: "Yes. Gridbolt keeps unlimited SQL/table tabs and all supported engines free. Check docs/ENGINES.md for exact per-engine capabilities, cancellation support, session semantics, Beta statuses and MCP reach before migrating production workflows.", link: { text: "Engine matrix", href: `${GITHUB}/blob/main/docs/ENGINES.md` } },
 ];

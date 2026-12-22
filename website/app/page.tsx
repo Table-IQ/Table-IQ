@@ -7,11 +7,12 @@ import { FinalCta } from "@/components/sections/final-cta";
 import { Hero } from "@/components/sections/hero";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { Problem } from "@/components/sections/problem";
+import { Updates } from "@/components/sections/updates";
 import { WhatYouGet } from "@/components/sections/what-you-get";
 import { WhyUs } from "@/components/sections/why-us";
 import { JsonLd } from "@/components/blocks/json-ld";
 import { pageMeta } from "@/lib/meta";
-import { APP_ID, APP_LINE, CREATOR_NAME, DESCRIPTION, DOWNLOAD_URL, FAQ, GITHUB, ORG, PREVIEW, SITE, TITLE, graph } from "@/lib/site";
+import { APP_ID, APP_LINE, CREATOR_NAME, DESCRIPTION, DOWNLOAD_URL, FAQ, GITHUB, MAC_DMG_SIZE, ORG, PREVIEW, SITE, TITLE, graph } from "@/lib/site";
 
 export const metadata = pageMeta("/", TITLE, DESCRIPTION);
 
@@ -62,7 +63,7 @@ const schema = graph(
       "Persistent per-tab SQL transactions (In Tx) and Rich Cell Drawer for JSON, UUIDs, and timestamps",
       "Built-in BYOK AI (Anthropic, OpenAI, Gemini, OpenRouter) and offline local Ollama with schema-only egress preview",
       "Unlimited tabs and connections under the MIT License with zero accounts, zero CLA, and zero telemetry",
-      "Native Apple Silicon macOS (27.4 MB DMG), Windows x64 (.exe), and Linux x86_64 (.deb, .rpm, .AppImage) builds",
+      `Native Apple Silicon macOS (${MAC_DMG_SIZE} DMG), Windows x64 (.exe, .msi), and Linux x86_64 (.deb, .rpm, .AppImage) builds`,
     ],
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     license: "https://opensource.org/licenses/MIT",
@@ -107,13 +108,14 @@ export default function Home() {
       <AgentIntegrations />
       <WhyUs />
       <Demo />
+      <HowItWorks />
       <WhatYouGet />
       <Comparison />
-      <HowItWorks />
       <Problem />
       <Engines />
       <FaqSection />
       <FinalCta />
+      <Updates />
     </>
   );
 }

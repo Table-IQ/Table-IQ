@@ -125,22 +125,22 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveId(clip.id)}
               onKeyDown={(e) => onTabKey(e, i)}
-              className={`group flex shrink-0 flex-col justify-center rounded-card border px-3.5 py-2.5 text-left transition-colors lg:flex-1 lg:px-4 lg:py-3.5 ${
+              className={`group flex shrink-0 flex-col justify-center rounded-card border px-4 py-3 text-left transition-colors lg:flex-1 lg:p-4 ${
                 selected
-                  ? "border-rule border-l-2 border-l-signal bg-paper text-ink"
-                  : "border-rule border-l-2 border-l-transparent bg-paper/60 text-ink-2 hover:border-ink-2/50 hover:bg-paper hover:text-ink"
+                  ? "border-signal bg-paper text-ink"
+                  : "border-rule bg-paper/60 text-ink-2 hover:border-ink-2/50 hover:bg-paper hover:text-ink"
               }`}
             >
               <span className="flex items-center justify-between gap-2 whitespace-nowrap lg:whitespace-normal">
                 <span className="flex items-center gap-2 lg:gap-2.5">
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-xs tabular-nums ${
                       selected ? "text-signal" : "text-muted"
                     }`}
                   >
                     {clip.num}
                   </span>
-                  <span className="text-xs font-medium lg:text-sm">{clip.shortLabel}</span>
+                  <span className="text-sm font-medium">{clip.shortLabel}</span>
                 </span>
                 {selected ? (
                   <span
@@ -149,7 +149,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
                   />
                 ) : null}
               </span>
-              <span className="mt-1.5 hidden pl-6 text-xs leading-relaxed text-muted lg:block">
+              <span className="mt-1.5 hidden pl-6 text-xs leading-relaxed text-muted lg:line-clamp-2">
                 {clip.caption}
               </span>
             </button>
@@ -165,7 +165,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
       >
         <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-2.5">
           <div className="min-w-0 truncate">
-            <span className="font-mono text-[11px] text-signal tabular-nums">
+            <span className="font-mono text-xs text-signal tabular-nums">
               {active.num} / 0{clips.length}
             </span>
             <span className="mx-2 text-rule" aria-hidden="true">
@@ -176,7 +176,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
           <button
             type="button"
             onClick={togglePlayback}
-            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper px-2.5 font-mono text-[11px] font-medium text-ink-2 transition-colors hover:border-ink-2 hover:text-ink"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper px-2.5 font-mono text-xs font-medium text-ink-2 transition-colors hover:border-ink-2 hover:text-ink"
           >
             {paused ? (
               <svg
@@ -218,8 +218,8 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
           </video>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-4 py-3">
-          <p className="text-xs text-ink-2">{active.caption}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-4 py-3 lg:justify-end">
+          <p className="text-xs text-ink-2 lg:hidden">{active.caption}</p>
           <div aria-hidden="true" className="flex items-center gap-1.5">
             {clips.map((c) => (
               <span
