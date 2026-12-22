@@ -22,6 +22,7 @@ export type ShellAction =
   | "close-tab"
   | "toggle-sidebar"
   | "toggle-inspector"
+  | "ai-drawer"
   | "cancel-all"
   | "workspace-overview"
   | "sql-log"
@@ -77,6 +78,7 @@ export function shortcutFor(
   if (key === "o") return "open-connection";
   if (key === "d") return "open-database";
   if (key === "t") return "new-query";
+  if (key === "i" && !e.shiftKey && !e.altKey) return "ai-drawer";
   if (key === "w") return "close-tab";
   if (e.key === "[") return "toggle-sidebar";
   if (e.key === "]") return "toggle-inspector";

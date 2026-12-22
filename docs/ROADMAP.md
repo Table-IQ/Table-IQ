@@ -30,15 +30,15 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 
 ---
 
-## Phase 2 — UX, DX & Vibe-Coder Polish _(2A DONE · 2B PENDING)_
+## Phase 2 — UX, DX & Vibe-Coder Polish _(DONE)_
 
 - [x] **1-Click Built-in Playground DB**: seeded local SQLite storefront DB (`customers`, `products`, `orders`, `order_items`, `audit_events` with FKs, JSON, and synthetic PII) launchable in 1 click from Onboarding, Empty State, and Sidebar (`src-tauri/src/playground.rs`).
 - [x] **Auto-Detect & One-Click Import**: detect running local Docker DB containers, macOS **TablePlus** (`Connections.plist`), **DBeaver** (`data-sources.json`), and `.env` `DATABASE_URL` entries (separating passwords straight to the OS keychain) via `DiscoverModal` (`src-tauri/src/discover.rs`, `src/lib/envImport.ts`).
-- [ ] **Layout & Toolbar Declutter** *(2B)*: auto-collapse right Inspector on non-table tabs (or auto-focus contextual AI/Schema); trim default top bar to 6 crisp actions + live **MCP Shield status pill**; fix narrow-window connection pill truncation.
-- [x] **1-Click "Fix with AI" on SQL Errors**: inline **Fix with AI** action directly inside `QueryResults` error banners (`QueryView.tsx`). *(Unified `⌘I` AI drawer remains in 2B.)*
+- [x] **Layout & Toolbar Declutter** *(2B)*: auto-collapse right Inspector on non-table tabs while respecting manual `⌘]` toggles (`inspectorLayout.ts`); trim default G4 bar to 3 crisp icons (`refresh-schema`, `command-palette`, `theme-toggle`) + live **MCP Shield status pill** (`mcpShield.ts`, `TitleBar.tsx`); fix narrow-window connection pill truncation with priority floors.
+- [x] **1-Click "Fix with AI" & Unified `⌘I` Drawer**: inline **Fix with AI** action inside `QueryResults` error banners, global `⌘I` / `Ctrl+I` shortcut opening/focusing the AI drawer from any view, and auto-named query tabs from AI prompt or SQL (`queryTabTitle.ts`, `tabsStore.ts`, `QueryView.tsx`).
 - [x] **Instant Local File Inspector**: drag-and-drop, file-picker, or OS file-associate `.parquet`, `.csv`, `.tsv`, `.json`, `.jsonl`, `.sqlite`, and `.duckdb` files straight into Gridbolt via read-only DuckDB views (never mutates source files; `playground.rs`, `tauri.conf.json`).
-- [ ] **Persistent Per-Tab SQL Sessions** *(2B)*: pin a dedicated connection per query tab so `BEGIN`/`COMMIT`/`ROLLBACK`, `SET search_path`, and `CREATE TEMP TABLE` survive across runs, with an explicit transaction indicator.
-- [x] **Copy Row as TypeScript Interface** *(Rich JSONB/Markdown/UUID cell drawer remains in 2B)*: `buildRowAs("typescript", ...)` infers primitive types and formats valid `export interface` blocks in **TableView → Copy row as** (`src/lib/rowFormat.ts`).
+- [x] **Persistent Per-Tab SQL Sessions** *(2B)*: dedicated per-tab connections outside the browse pool for PostgreSQL, MySQL, file-backed SQLite, and DuckDB (`TabSession` trait, `exec::run_sqlx_persistent`, `reset_tab_session`) so `BEGIN`/`COMMIT`/`ROLLBACK`, `SET search_path`, and `CREATE TEMP TABLE` survive across runs, with an explicit **`IN TRANSACTION`** pill and 1-click **Commit / Rollback / Reset session**.
+- [x] **Copy Row as TypeScript Interface & Rich Cell Drawer**: `buildRowAs("typescript", ...)` in **TableView → Copy row as** (`src/lib/rowFormat.ts`), plus JSON/JSONB Copy + Collapse controls, UUID version/variant + UUIDv7 timestamp decoding, ISO timestamp local/relative hints, and safe React Markdown Preview/Raw toggle (`cellFormat.ts`, `Inspector.tsx`).
 - [x] **1-Time Post-Wow GitHub Star Toast**: calm, non-blocking, zero-telemetry local prompt shown at most once after the user's 3rd committed `⌘S` transaction or first handled MCP proposal (`src/lib/starToast.ts`, `src/components/StarToast.tsx`).
 
 ---
@@ -67,7 +67,7 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 - [ ] Verify Windows (NSIS/MSI) and Linux (AppImage/deb) installers from the same `v0.9.0` release tag.
 - [ ] Launch **`gridbolt/homebrew-tap`** (`brew install --cask gridbolt/tap/gridbolt`) + Winget manifest + automated release updates.
 - [ ] **Short-Form Proof Clips (<15s)**: re-capture 1 crisp `<15s` (`<3.5 MB`) hero GIF (`docs/brand/gridbolt-demo.gif`) for `README.md` on signed `v0.9.0`, plus **4 focused 5–12s silent MP4/WebM micro-clips** (frame-1 dark UI, zero intro logo: 20M-row Arrow scroll, live MCP `WITH DELETE` block, `⌘S` Staged Agent Approval, multi-DB + `.parquet` drag-drop) for `website/` (`<video autoplay loop muted playsinline>`), GitHub Releases, and Wave 1–3 X/Reddit/HN posts (never commit multiple heavy GIFs to git).
-- [ ] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`) on custom domain **`https://gridbolt.dev`** (`CNAME`): set `trailingSlash: true` in `website/next.config.ts` (so `/license/index.html`, `/launch-films/index.html`, and `/guides/*/index.html` resolve without 404s), add empty `website/public/.nojekyll` (so `_next/` is served), update `website/scripts/{seo,validate}.py` for trailing-slash `index.html` paths, remove `website/wrangler.jsonc`, and update `SITE` canonical URLs across `website/` *(note: GitHub Pages uses Fastly default CDN caching and ignores Cloudflare `_headers`)*.
+- [x] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`, `trailingSlash: true`, `public/.nojekyll`, dynamic `basePath` via `NEXT_PUBLIC_SITE_URL`): live at `https://table-iq.github.io/gridbolt/` now (shifts automatically to `https://gridbolt.github.io/gridbolt/` on org rename, and flips to `https://gridbolt.dev` with a single `NEXT_PUBLIC_SITE_URL` + custom domain setting later).
 
 ---
 

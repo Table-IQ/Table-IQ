@@ -43,9 +43,9 @@ use ipc::connect::{
     apply_parquet_import, import_rows, insert_row, install_sample_plugin, kv_apply_changes, kv_command, kv_dbsize, kv_get, kv_read, kv_scan, kv_scan_page,
     list_connections, list_databases, list_objects, list_plugins, list_saved_queries,
     local_llm_available, log_client_error, open_table, parse_import, parse_parquet_preview, primary_key,
-    profile_column, query_history, query_rows, validate_widget_sql, read_onboarding_state, run_plugin_on_result, run_query,
+    profile_column, query_history, query_rows, validate_widget_sql, read_onboarding_state, reset_tab_session, run_plugin_on_result, run_query,
     run_script, save_ai_config, save_connection, save_query, delete_saved_query, sql_log,
-    clear_sql_log, switch_database, test_connection, write_onboarding_state, write_text_file, ConnState,
+    clear_sql_log, switch_database, tab_session_status, test_connection, write_onboarding_state, write_text_file, ConnState,
 };
 
 /// Every IPC command. Generic over the runtime so the QA bridge (`examples/ipc_bridge.rs`)
@@ -68,6 +68,8 @@ pub fn invoke_handler<R: tauri::Runtime>(
         count_rows_exact,
         get_table_window,
         run_query,
+        reset_tab_session,
+        tab_session_status,
         cancel_query,
         cancel_all,
         get_result_window,

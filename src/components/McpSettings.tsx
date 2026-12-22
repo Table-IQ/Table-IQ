@@ -154,6 +154,7 @@ export function McpSettings() {
       setStatus(await mcpSetConfig(next));
       setCfg(next);
       setError("");
+      window.dispatchEvent(new Event("tiq:mcp-changed"));
     } catch (e) {
       setError(String(e));
     } finally {

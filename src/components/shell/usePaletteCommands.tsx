@@ -3,6 +3,7 @@ import type { Command } from "../CommandPalette";
 import { isFileEngine } from "../ConnectionManager";
 import { useSettingsUi } from "../Settings";
 import {
+  IconAi,
   IconChip,
   IconDatabase,
   IconDiff,
@@ -44,6 +45,7 @@ export interface UsePaletteCommandsOptions {
   setShowBackup: Dispatch<SetStateAction<boolean>>;
   setShowRestore: Dispatch<SetStateAction<boolean>>;
   cancelAllQueries: () => Promise<void>;
+  onToggleAi: () => void;
 }
 
 /**
@@ -68,6 +70,7 @@ export function usePaletteCommands(options: UsePaletteCommandsOptions): Command[
     setShowBackup,
     setShowRestore,
     cancelAllQueries,
+    onToggleAi,
   } = options;
 
   return useMemo<Command[]>(() => {
@@ -166,6 +169,14 @@ export function usePaletteCommands(options: UsePaletteCommandsOptions): Command[
         icon: <IconPlus />,
         shortcut: "⌘T",
         run: () => void tabGuard.openQuery(),
+      },
+      {
+        id: "act:ai-drawer",
+        label: "AI SQL Assistant",
+        group: "Commands",
+        icon: <IconAi />,
+        shortcut: "⌘I",
+        run: onToggleAi,
       },
       {
         id: "act:table",

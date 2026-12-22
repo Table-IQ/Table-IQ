@@ -103,6 +103,21 @@ describe("tabsStore", () => {
     expect(useTabs.getState().tabs).toHaveLength(1);
     expect(useTabs.getState().activeKey).toBe("table:public.users");
   });
+
+  it("supports openAi one-shot flag and conditional auto-naming via setTabTitle", () => {
+    useTabs.getState().openQuery(undefined, undefined, { openAi: true });
+    expect(useTabs.getState().tabs[0]).toMatchObject({ title: "Query 1", openAi: true });
+    useTabs.getState().consumeOpenAi("query:1");
+    expect(useTabs.getState().tabs[0].openAi).toBe(false);
+
+    useTabs.getState().setTabTitle("query:1", "SELECT orders", { onlyIfDefault: true });
+    expect(useTabs.getState().tabs[0].title).toBe("SELECT orders");
+    // Once named, onlyIfDefault must not overwrite it.
+    useTabs.getState().setTabTitle("query:1", "SELECT users", { onlyIfDefault: true });
+    expect(useTabs.getState().tabs[0].title).toBe("SELECT orders");
+    useTabs.getState().setTabTitle("query:1", "Custom name");
+    expect(useTabs.getState().tabs[0].title).toBe("Custom name");
+  });
 });
 
 describe("viewGlyph", () => {

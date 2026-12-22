@@ -17,7 +17,7 @@ use super::{
     ChangesResult, ColumnDetail,
     ColumnFilter, ColumnInfo, DResult, DriverError, EditSpec, ForeignKey, IndexInfo,
     ObjectInfo, ObjectKind, QueryError, RowCount, SchemaInfo, SchemaModel, SortKey, SqlDriver,
-    StmtOutput, TableStat, TableStructure, TriggerInfo,
+    StmtOutput, TabSession, TableStat, TableStructure, TriggerInfo,
 };
 
 /// Unwrap `sqlx::Error::Database` to the bare server message — sqlx otherwise prefixes it with
@@ -154,11 +154,13 @@ fn timing_event_of(sql: &str) -> String {
 
 pub struct SqliteDriver {
     pool: Pool<Sqlite>,
+    is_memory: bool,
 }
 
 impl SqliteDriver {
     /// `path` is a filesystem path to the .db file (opened read/write/create).
     pub async fn connect(path: &str) -> DResult<Self> {
+        let is_memory = path == ":memory:" || path.is_empty();
         // Connect options rather than a `sqlite://{path}?mode=rwc` URL: a path containing
         // `?`, `#` or spaces would otherwise be mis-parsed as URL syntax.
         let opts = SqliteConnectOptions::new().filename(path).create_if_missing(true);
@@ -167,7 +169,7 @@ impl SqliteDriver {
             .connect_with(opts)
             .await
             .map_err(db)?;
-        Ok(Self { pool })
+        Ok(Self { pool, is_memory })
     }
 
     async fn columns_of(&self, table: &str) -> DResult<Vec<ColumnInfo>> {
@@ -269,10 +271,116 @@ fn text_rows_to_batch(cols: &[String], rows: &[SqliteRow]) -> DResult<RecordBatc
     RecordBatch::try_new(Arc::new(Schema::new(fields)), arrays).map_err(|e| DriverError::Db(e.to_string()))
 }
 
+struct SqliteTabSession {
+    opts: SqliteConnectOptions,
+    conn: tokio::sync::Mutex<Option<sqlx::SqliteConnection>>,
+    in_tx: std::sync::atomic::AtomicBool,
+}
+
+#[async_trait]
+impl TabSession for SqliteTabSession {
+    async fn run_statements(
+        &self,
+        stmts: &[String],
+        cap: usize,
+        token: &CancelToken,
+    ) -> DResult<Vec<StmtOutput>> {
+        let mut guard = self.conn.lock().await;
+        if guard.is_none() {
+            *guard = Some(sqlx::ConnectOptions::connect(&self.opts).await.map_err(db)?);
+        }
+        let conn = guard.as_mut().expect("opened above");
+        if token.is_cancelled() {
+            return Err(DriverError::Cancelled);
+        }
+        let live = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        {
+            let (t, l) = (token.clone(), live.clone());
+            conn.lock_handle().await.map_err(db)?.set_progress_handler(1000, move || {
+                !(l.load(std::sync::atomic::Ordering::Relaxed) && t.is_cancelled())
+            });
+        }
+        struct Off(Arc<std::sync::atomic::AtomicBool>);
+        impl Drop for Off {
+            fn drop(&mut self) {
+                self.0.store(false, std::sync::atomic::Ordering::Relaxed);
+            }
+        }
+        let off = Off(live);
+        let res = exec::run_sqlx_persistent::<Sqlite, _, _, _>(
+            conn,
+            stmts,
+            cap,
+            sqlite_cell,
+            SqliteQueryResult::rows_affected,
+            sqlite_stmt_err,
+        )
+        .await;
+        drop(off);
+        if let Ok(mut h) = conn.lock_handle().await {
+            h.remove_progress_handler();
+        }
+        let res = match res {
+            Ok((outs, _)) if token.is_cancelled() && outs.last().is_some_and(|o| o.error.is_some()) => {
+                Err(DriverError::Cancelled)
+            }
+            other => other,
+        };
+        match res {
+            Ok((outs, _)) => {
+                let prev = self.in_tx.load(std::sync::atomic::Ordering::Relaxed);
+                self.in_tx.store(exec::next_tx_state(prev, stmts, &outs), std::sync::atomic::Ordering::Relaxed);
+                Ok(outs)
+            }
+            Err(e) => {
+                if matches!(e, DriverError::Db(_)) {
+                    *guard = None;
+                    self.in_tx.store(false, std::sync::atomic::Ordering::Relaxed);
+                }
+                Err(e)
+            }
+        }
+    }
+
+    fn in_transaction(&self) -> bool {
+        self.in_tx.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    async fn cancel(&self, token: &CancelToken) -> DResult<()> {
+        token.mark_cancelled();
+        Ok(())
+    }
+
+    async fn close(&self) {
+        let maybe_conn = self.conn.lock().await.take();
+        if let Some(mut conn) = maybe_conn {
+            if self.in_tx.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                let _ = sqlx::query("ROLLBACK").execute(&mut conn).await;
+            }
+            let _ = sqlx::Connection::close(conn).await;
+        }
+    }
+}
+
 #[async_trait]
 impl SqlDriver for SqliteDriver {
     fn agent_access(&self) -> Result<(), String> {
         Ok(())
+    }
+
+    async fn open_tab_session(&self) -> DResult<Arc<dyn TabSession>> {
+        if self.is_memory {
+            return Err(DriverError::NotImplemented);
+        }
+        let opts = (*self.pool.connect_options())
+            .clone()
+            .busy_timeout(std::time::Duration::from_secs(5));
+        let conn = sqlx::ConnectOptions::connect(&opts).await.map_err(db)?;
+        Ok(Arc::new(SqliteTabSession {
+            opts,
+            conn: tokio::sync::Mutex::new(Some(conn)),
+            in_tx: std::sync::atomic::AtomicBool::new(false),
+        }))
     }
 
     async fn run_statements(
@@ -846,5 +954,54 @@ mod tests {
         let t = s.iter().find(|t| t.name == "t").expect("listed");
         assert!(t.bytes.is_some(), "dbstat is compiled into the bundled SQLite");
         assert!(t.rows.is_none(), "SQLite has no catalog row estimate");
+    }
+
+    #[tokio::test]
+    async fn tab_session_preserves_temp_tables_and_transactions_isolated() {
+        let tmp = tempfile::Builder::new().suffix(".db").tempfile().unwrap();
+        let drv = SqliteDriver::connect(tmp.path().to_str().unwrap()).await.expect("connect");
+        sqlx::query("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT)").execute(&drv.pool).await.unwrap();
+
+        let tab1 = drv.open_tab_session().await.expect("open tab1");
+        let tab2 = drv.open_tab_session().await.expect("open tab2");
+        let tok = CancelToken::new();
+
+        // Temp table persists across runs on tab1, invisible on tab2.
+        let r1 = tab1.run_statements(&["CREATE TEMP TABLE tmp_ids (id INT)".into()], 100, &tok).await.unwrap();
+        assert!(r1[0].error.is_none());
+        tab1.run_statements(&["INSERT INTO tmp_ids VALUES (99)".into()], 100, &tok).await.unwrap();
+        let q1 = tab1.run_statements(&["SELECT id FROM tmp_ids".into()], 100, &tok).await.unwrap();
+        assert_eq!(q1[0].row_count, 1);
+        let q2 = tab2.run_statements(&["SELECT id FROM tmp_ids".into()], 100, &tok).await.unwrap();
+        assert!(q2[0].error.is_some(), "temp table must not leak to another tab");
+
+        // BEGIN / INSERT / ROLLBACK / COMMIT lifecycle.
+        assert!(!tab1.in_transaction());
+        tab1.run_statements(&["BEGIN".into(), "INSERT INTO items (name) VALUES ('rolled')".into()], 100, &tok).await.unwrap();
+        assert!(tab1.in_transaction());
+        let seen = tab1.run_statements(&["SELECT name FROM items WHERE name = 'rolled'".into()], 100, &tok).await.unwrap();
+        assert_eq!(seen[0].row_count, 1);
+        tab1.run_statements(&["ROLLBACK".into()], 100, &tok).await.unwrap();
+        assert!(!tab1.in_transaction());
+        let after_rb = tab2.run_statements(&["SELECT name FROM items WHERE name = 'rolled'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_rb[0].row_count, 0);
+
+        tab1.run_statements(&["BEGIN".into(), "INSERT INTO items (name) VALUES ('kept')".into()], 100, &tok).await.unwrap();
+        tab1.run_statements(&["COMMIT".into()], 100, &tok).await.unwrap();
+        assert!(!tab1.in_transaction());
+        let after_commit = tab2.run_statements(&["SELECT name FROM items WHERE name = 'kept'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_commit[0].row_count, 1);
+
+        // close() rolls back uncommitted work cleanly.
+        tab1.run_statements(&["BEGIN".into(), "INSERT INTO items (name) VALUES ('orphan')".into()], 100, &tok).await.unwrap();
+        assert!(tab1.in_transaction());
+        tab1.close().await;
+        assert!(!tab1.in_transaction());
+        let after_close = tab2.run_statements(&["SELECT name FROM items WHERE name = 'orphan'".into()], 100, &tok).await.unwrap();
+        assert_eq!(after_close[0].row_count, 0);
+        tab2.close().await;
+
+        let mem = SqliteDriver::connect(":memory:").await.expect("mem connect");
+        assert!(matches!(mem.open_tab_session().await, Err(crate::drivers::DriverError::NotImplemented)));
     }
 }

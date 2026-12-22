@@ -6,6 +6,14 @@ import { readOnlyReason } from "../lib/gridEditable";
 import { logError } from "../lib/report";
 import { prettyJsonText } from "../lib/kvFormat";
 import { highlightJson } from "../lib/docView";
+import {
+  inspectTimestamp,
+  inspectUuid,
+  jsonPreviewMeta,
+  looksLikeMarkdown,
+  parseSafeMarkdown,
+  type InlineSpan,
+} from "../lib/cellFormat";
 import { Tabs } from "./ui/Panel";
 import { Chip } from "./ui/Chip";
 import { IconClose, IconKey, IconLink, IconSearch } from "./ui/Icon";
@@ -319,6 +327,15 @@ function RowDetailView({
 /** A single field — label + type over a value box that sits over the grey panel.
  *  When editable, the box is a focusable input: ⏎ / blur commits, Esc reverts.
  *  A green/red border flash confirms the save outcome (TablePlus parity). */
+function renderMdSpans(spans: InlineSpan[]) {
+  return spans.map((sp, i) => {
+    if (sp.kind === "code") return <code key={i} className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px]">{sp.text}</code>;
+    if (sp.kind === "strong") return <strong key={i} className="font-semibold">{sp.text}</strong>;
+    if (sp.kind === "em") return <em key={i}>{sp.text}</em>;
+    return <span key={i}>{sp.text}</span>;
+  });
+}
+
 export function FieldCard({
   name,
   type,
@@ -340,11 +357,23 @@ export function FieldCard({
   const displayed = useMemo(() => isJson ? prettyJsonText(original) ?? original : original, [isJson, original]);
   // NULL reads as absent; an empty string renders as an (empty) value box.
   const isNull = value == null;
+  const jsonMeta = useMemo(() => (isJson && !isNull ? jsonPreviewMeta(displayed) : null), [isJson, isNull, displayed]);
+  const uuidInfo = useMemo(() => (!isJson && !isNull ? inspectUuid(original) : null), [isJson, isNull, original]);
+  const tsInfo = useMemo(
+    () => (!isJson && !isNull && !uuidInfo ? inspectTimestamp(original, type) : null),
+    [isJson, isNull, uuidInfo, original, type],
+  );
+  const isMarkdown = useMemo(() => !isJson && !isNull && looksLikeMarkdown(original), [isJson, isNull, original]);
+  const mdBlocks = useMemo(() => (isMarkdown ? parseSafeMarkdown(original) : []), [isMarkdown, original]);
+  const [jsonCollapsed, setJsonCollapsed] = useState(false);
+  const [jsonCopied, setJsonCopied] = useState(false);
+  const [mdPreview, setMdPreview] = useState(false);
   const [draft, setDraft] = useState(displayed);
   const [editing, setEditing] = useState(false);
   const [flash, setFlash] = useState<"ok" | "err" | null>(null);
   const mounted = useRef(true);
   const flashTimer = useRef<number | undefined>(undefined);
+  const copyTimer = useRef<number | undefined>(undefined);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const cancelBlur = useRef(false);
 
@@ -374,15 +403,18 @@ export function FieldCard({
   useEffect(() => {
     setDraft(displayed);
     setEditing(false);
+    setJsonCollapsed(false);
+    setMdPreview(false);
   }, [displayed, name]);
 
-  // Cancel any pending flash timer on unmount (selection change, filter typing,
+  // Cancel any pending flash/copy timer on unmount (selection change, filter typing,
   // tab switch) so we never setState on an unmounted FieldCard.
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
       if (flashTimer.current !== undefined) window.clearTimeout(flashTimer.current);
+      if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current);
     };
   }, []);
 
@@ -421,11 +453,81 @@ export function FieldCard({
     >
       <div className="flex items-baseline gap-2 px-0.5">
         <span title={name} className="min-w-0 flex-1 truncate text-[12px] font-medium text-text">{name}</span>
+        {isJson && !isNull && (
+          <div className="flex shrink-0 items-center gap-1">
+            {jsonMeta && jsonMeta.lines > 8 && (
+              <button
+                type="button"
+                onClick={() => setJsonCollapsed((v) => !v)}
+                className="rounded px-1 text-[10px] text-muted hover:bg-surface-2 hover:text-text"
+              >
+                {jsonCollapsed ? "Expand" : "Collapse"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(displayed);
+                setJsonCopied(true);
+                if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current);
+                copyTimer.current = window.setTimeout(() => {
+                  if (mounted.current) setJsonCopied(false);
+                }, 1200);
+              }}
+              className="rounded px-1 text-[10px] text-muted hover:bg-surface-2 hover:text-text"
+            >
+              {jsonCopied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        )}
+        {isMarkdown && (
+          <button
+            type="button"
+            onClick={() => setMdPreview((v) => !v)}
+            className="shrink-0 rounded px-1 text-[10px] text-muted hover:bg-surface-2 hover:text-text"
+          >
+            {mdPreview ? "Raw" : "Preview"}
+          </button>
+        )}
         <span title={type} className="max-w-[45%] truncate font-mono text-[10px] uppercase tracking-wide text-muted">
           {type}
         </span>
       </div>
-      {editable && (!isJson || editing) ? (
+      {isMarkdown && mdPreview ? (
+        <div
+          data-testid="inspector-md-preview"
+          className="tiq-inspector-value flex flex-col gap-1.5 rounded-[var(--radius-sm)] border border-border bg-bg px-2.5 py-2 text-[12px] leading-relaxed text-text"
+        >
+          {mdBlocks.map((b, idx) => {
+            if (b.kind === "heading") {
+              const cls = b.level === 1 ? "text-[13px] font-semibold" : "text-[12px] font-semibold";
+              return <div key={idx} className={cls}>{renderMdSpans(b.spans)}</div>;
+            }
+            if (b.kind === "code") {
+              return (
+                <pre key={idx} className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-[11px] whitespace-pre-wrap">
+                  {b.text}
+                </pre>
+              );
+            }
+            if (b.kind === "ul") {
+              return (
+                <ul key={idx} className="list-disc pl-4 space-y-0.5">
+                  {b.items.map((item, j) => <li key={j}>{renderMdSpans(item)}</li>)}
+                </ul>
+              );
+            }
+            if (b.kind === "ol") {
+              return (
+                <ol key={idx} className="list-decimal pl-4 space-y-0.5">
+                  {b.items.map((item, j) => <li key={j}>{renderMdSpans(item)}</li>)}
+                </ol>
+              );
+            }
+            return <p key={idx}>{renderMdSpans(b.spans)}</p>;
+          })}
+        </div>
+      ) : editable && (!isJson || editing) ? (
         <textarea
           ref={inputRef}
           aria-label={name}
@@ -464,6 +566,8 @@ export function FieldCard({
         >
           {isNull ? (
             <span className="font-mono italic text-muted">NULL</span>
+          ) : isJson && jsonCollapsed && jsonMeta ? (
+            <span className="block font-mono text-muted">{jsonMeta.summary} · {jsonMeta.lines} lines</span>
           ) : isJson ? (
             // Shared highlighter escapes every text run before adding token spans.
             <span className="block whitespace-pre-wrap break-words font-mono" dangerouslySetInnerHTML={{ __html: highlightJson(displayed) }} />
@@ -473,6 +577,17 @@ export function FieldCard({
             </span>
           )}
         </button>
+      )}
+      {uuidInfo && (
+        <div data-testid="inspector-uuid-hint" className="px-0.5 font-mono text-[10px] text-muted">
+          UUID {uuidInfo.label} · {uuidInfo.variant}
+          {uuidInfo.embeddedIso ? ` · ${uuidInfo.embeddedIso}` : ""}
+        </div>
+      )}
+      {tsInfo && (
+        <div data-testid="inspector-ts-hint" className="px-0.5 font-mono text-[10px] text-muted">
+          {tsInfo.local} · {tsInfo.relative}
+        </div>
       )}
     </li>
   );

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isDefaultQueryTitle } from "../lib/queryTabTitle";
 
 /** A singleton tab kind opened via `openView` — one per kind per connection (tabs reset on
  *  connection switch, so "per connection" falls out of that reset for free). */
@@ -38,6 +39,8 @@ export interface Tab {
   sql?: string;
   /** Table tabs: which sub-view is showing. Defaults to "data". */
   view?: "data" | "structure";
+  /** One-shot hint: open the unified AI drawer as soon as this query tab mounts. */
+  openAi?: boolean;
 }
 
 interface TabsState {
@@ -45,8 +48,10 @@ interface TabsState {
   activeKey: string | null;
   queryCount: number;
   openTable: (schema: string, table: string, view?: Tab["view"]) => void;
-  openQuery: (sql?: string, title?: string) => void;
+  openQuery: (sql?: string, title?: string, opts?: { openAi?: boolean }) => void;
   setTabSql: (key: string, sql: string) => void;
+  setTabTitle: (key: string, title: string, opts?: { onlyIfDefault?: boolean }) => void;
+  consumeOpenAi: (key: string) => void;
   /** Open (or activate, if already open) the singleton tab for `kind`. The key IS the kind,
    *  so there is at most one tab of each kind at a time. */
   openView: (kind: ViewKind, title: string) => void;
@@ -77,7 +82,7 @@ export const useTabs = create<TabsState>((set, get) => ({
         activeKey: key,
       };
     }),
-  openQuery: (sql, title) =>
+  openQuery: (sql, title, opts) =>
     set((s) => {
       const n = s.queryCount + 1;
       const key = `query:${n}`;
@@ -85,8 +90,10 @@ export const useTabs = create<TabsState>((set, get) => ({
       // React would otherwise pass the click event in as `sql`.
       const text = typeof sql === "string" ? sql : undefined;
       const label = typeof title === "string" && title.trim() ? title : `Query ${n}`;
+      const tab: Tab = { key, kind: "query", title: label, sql: text };
+      if (opts?.openAi) tab.openAi = true;
       return {
-        tabs: [...s.tabs, { key, kind: "query", title: label, sql: text }],
+        tabs: [...s.tabs, tab],
         activeKey: key,
         queryCount: n,
       };
@@ -94,6 +101,22 @@ export const useTabs = create<TabsState>((set, get) => ({
   setTabSql: (key, sql) =>
     set((s) => ({
       tabs: s.tabs.map((t) => (t.key === key ? { ...t, sql } : t)),
+    })),
+  setTabTitle: (key, title, opts) =>
+    set((s) => {
+      const clean = title.trim();
+      if (!clean) return s;
+      return {
+        tabs: s.tabs.map((t) => {
+          if (t.key !== key) return t;
+          if (opts?.onlyIfDefault && !isDefaultQueryTitle(t.title)) return t;
+          return { ...t, title: clean };
+        }),
+      };
+    }),
+  consumeOpenAi: (key) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) => (t.key === key && t.openAi ? { ...t, openAi: false } : t)),
     })),
   openView: (kind, title) =>
     set((s) => {

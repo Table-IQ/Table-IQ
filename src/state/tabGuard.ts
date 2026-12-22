@@ -5,6 +5,7 @@ import {
   TAB_SWITCH_MESSAGE,
   useConnections,
 } from "./connectionStore";
+import { resetTabSession } from "../lib/commands";
 import { useTabs } from "./tabsStore";
 
 type TabActions = ReturnType<typeof useTabs.getState>;
@@ -40,7 +41,13 @@ export const tabGuard = {
   async close(keys: string[]) {
     const active = useTabs.getState().activeKey;
     if (active && keys.includes(active) && !(await guard("close"))) return;
-    for (const k of keys) useTabs.getState().close(k);
+    const connId = useConnections.getState().active?.id;
+    for (const k of keys) {
+      useTabs.getState().close(k);
+      if (connId && k.startsWith("query:")) {
+        void resetTabSession(connId, k).catch(() => {});
+      }
+    }
   },
   async openTable(...a: Parameters<TabActions["openTable"]>) {
     // Re-opening the table that's already active changes nothing: no prompt.

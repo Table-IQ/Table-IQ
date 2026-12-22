@@ -56,6 +56,33 @@ describe("TitleBar", () => {
     }
   });
 
+  it("renders live MCP shield status dot, label, and tooltip when provided", () => {
+    const offHtml = renderToStaticMarkup(
+      <TitleBar {...props} mcpShield={{ mode: "off", label: "MCP Off", title: "Stopped", pendingCount: 0 }} />,
+    );
+    expect(offHtml).toContain("MCP Off");
+    expect(offHtml).toContain("bg-muted");
+    expect(offHtml).toContain('title="Stopped"');
+
+    const roHtml = renderToStaticMarkup(
+      <TitleBar {...props} mcpShield={{ mode: "readonly", label: "MCP Read-Only", title: "Guard active", pendingCount: 0 }} />,
+    );
+    expect(roHtml).toContain("MCP Read-Only");
+    expect(roHtml).toContain("bg-ok");
+
+    const stagedHtml = renderToStaticMarkup(
+      <TitleBar {...props} mcpShield={{ mode: "staged", label: "MCP Staged", title: "Approval mode", pendingCount: 0 }} />,
+    );
+    expect(stagedHtml).toContain("MCP Staged");
+    expect(stagedHtml).toContain("bg-primary");
+
+    const pendingHtml = renderToStaticMarkup(
+      <TitleBar {...props} mcpShield={{ mode: "staged", label: "MCP · 2 pending", title: "2 pending", pendingCount: 2 }} />,
+    );
+    expect(pendingHtml).toContain("MCP · 2 pending");
+    expect(pendingHtml).toContain("bg-warn");
+  });
+
   it("disables staged-edit actions when nothing is staged and hides ⌘D for file engines", () => {
     const html = renderToStaticMarkup(<TitleBar {...props} fileEngine cfg={{ ...props.cfg, engine: "sqlite", database: "/x/shop.db" }} />);
     expect(html).not.toContain('aria-label="Open database"');

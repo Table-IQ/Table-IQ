@@ -56,6 +56,13 @@ describe("shortcutFor", () => {
     expect(shortcutFor(keyEvent({ key: "t" }), false)).toBe("new-query");
   });
 
+  it("⌘I opens/toggles the unified AI drawer (but not ⌘⇧I or ⌥⌘I)", () => {
+    expect(shortcutFor(keyEvent({ key: "i" }), false)).toBe("ai-drawer");
+    expect(shortcutFor(keyEvent({ key: "I" }), false)).toBe("ai-drawer");
+    expect(shortcutFor(keyEvent({ key: "i", shiftKey: true }), false)).toBeNull();
+    expect(shortcutFor(keyEvent({ key: "i", altKey: true }), false)).toBeNull();
+  });
+
   it("⌘W closes the active tab", () => {
     expect(shortcutFor(keyEvent({ key: "w" }), false)).toBe("close-tab");
   });

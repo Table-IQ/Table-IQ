@@ -20,7 +20,7 @@ use crate::drivers::{
     postgres::PgDriver, sqlite::SqliteDriver, sqlserver::SqlServerDriver, CancelToken, Change,
     AggResult, ChangesResult, ColumnFilter, DocChange, DocChangesResult, DocIndex, DocumentDriver, DriverError, EditSpec, FindOpts,
     KeyInfo, KeyPage, KvChange, KvChangesResult, KvDriver, KvRead, KvReadOpts, KvReply, KvValue, SchemaModel,
-    SortKey, SqlDriver, validate_filters,
+    SortKey, SqlDriver, TabSession, validate_filters,
 };
 use crate::sql_log::SqlLog;
 use crate::ssh::tunnel::{RemoteTarget, Tunnel};
@@ -75,6 +75,7 @@ impl ResultStore {
 pub struct ConnState {
     store: Mutex<ConnStore>,
     sessions: Mutex<HashMap<String, Arc<dyn SqlDriver>>>,
+    tab_sessions: Mutex<HashMap<(String, String), Arc<dyn TabSession>>>,
     kv_sessions: Mutex<HashMap<String, Arc<dyn KvDriver>>>,
     doc_sessions: Mutex<HashMap<String, Arc<dyn DocumentDriver>>>,
     results: Mutex<ResultStore>,
@@ -240,6 +241,7 @@ impl ConnState {
         Self {
             store: Mutex::new(ConnStore::load()),
             sessions: Mutex::new(HashMap::new()),
+            tab_sessions: Mutex::new(HashMap::new()),
             kv_sessions: Mutex::new(HashMap::new()),
             doc_sessions: Mutex::new(HashMap::new()),
             results: Mutex::new(ResultStore::default()),
@@ -265,6 +267,7 @@ impl ConnState {
         Self {
             store: Mutex::new(store),
             sessions: Mutex::new(HashMap::new()),
+            tab_sessions: Mutex::new(HashMap::new()),
             kv_sessions: Mutex::new(HashMap::new()),
             doc_sessions: Mutex::new(HashMap::new()),
             results: Mutex::new(ResultStore::default()),
@@ -319,6 +322,12 @@ impl ConnState {
             .get(id)
             .cloned()
             .ok_or_else(|| "not connected (or not a document connection)".to_string())
+    }
+
+    pub(crate) fn drain_tab_sessions_for(&self, conn_id: &str) -> Vec<Arc<dyn TabSession>> {
+        let mut map = lk(&self.tab_sessions);
+        let keys: Vec<(String, String)> = map.keys().filter(|(cid, _)| cid == conn_id).cloned().collect();
+        keys.into_iter().filter_map(|k| map.remove(&k)).collect()
     }
 }
 
@@ -474,6 +483,16 @@ pub fn delete_connection(state: State<ConnState>, id: String) -> Result<(), Stri
     lk(&state.sessions).remove(&id);
     lk(&state.kv_sessions).remove(&id);
     lk(&state.doc_sessions).remove(&id);
+    let drained_tabs = state.drain_tab_sessions_for(&id);
+    if !drained_tabs.is_empty() {
+        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+            handle.spawn(async move {
+                for s in drained_tabs {
+                    s.close().await;
+                }
+            });
+        }
+    }
     lk(&state.tunnels).remove(&id);
     lk(&state.results).purge(&id);
     lk(&state.sql_logs).remove(&id);
@@ -628,6 +647,16 @@ pub fn disconnect(state: State<ConnState>, id: String) {
     lk(&state.sessions).remove(&id);
     lk(&state.kv_sessions).remove(&id);
     lk(&state.doc_sessions).remove(&id);
+    let drained_tabs = state.drain_tab_sessions_for(&id);
+    if !drained_tabs.is_empty() {
+        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+            handle.spawn(async move {
+                for s in drained_tabs {
+                    s.close().await;
+                }
+            });
+        }
+    }
     // Dropping the Tunnel aborts its listener task and disconnects the SSH session.
     lk(&state.tunnels).remove(&id);
     lk(&state.results).purge(&id);
@@ -805,6 +834,10 @@ pub(crate) async fn switch_inner(state: &ConnState, id: String, database: String
     };
 
     // Swap: drop whatever the old session was, then install the new one.
+    let old_tabs = state.drain_tab_sessions_for(&id);
+    for s in old_tabs {
+        s.close().await;
+    }
     lk(&state.sessions).remove(&id);
     lk(&state.kv_sessions).remove(&id);
     lk(&state.doc_sessions).remove(&id);
@@ -1319,9 +1352,47 @@ pub struct StatementResultMeta {
     pub exec_ms: u64,
     pub error: Option<crate::drivers::QueryError>,
     pub notice: Option<String>,
+    pub in_transaction: bool,
 }
 
-/// Run `statements` as written, one at a time, on one pinned connection. Returns one meta per
+#[derive(Serialize)]
+pub struct TabSessionStatus {
+    pub pinned: bool,
+    pub in_transaction: bool,
+}
+
+const MAX_TAB_SESSIONS_PER_CONN: usize = 32;
+
+/// Close and drop a query tab's dedicated pinned SQL session (rolling back any open transaction).
+#[tauri::command]
+pub async fn reset_tab_session(
+    state: State<'_, ConnState>,
+    id: String,
+    tab_key: String,
+) -> Result<(), String> {
+    let maybe = lk(&state.tab_sessions).remove(&(id, tab_key));
+    if let Some(sess) = maybe {
+        sess.close().await;
+    }
+    Ok(())
+}
+
+/// Inspect whether `tab_key` holds a dedicated pinned session and whether a transaction is open.
+#[tauri::command]
+pub fn tab_session_status(
+    state: State<'_, ConnState>,
+    id: String,
+    tab_key: String,
+) -> Result<TabSessionStatus, String> {
+    let sess = lk(&state.tab_sessions).get(&(id, tab_key)).cloned();
+    Ok(TabSessionStatus {
+        pinned: sess.is_some(),
+        in_transaction: sess.is_some_and(|s| s.in_transaction()),
+    })
+}
+
+/// Run `statements` as written, one at a time, on one pinned connection (or the tab's dedicated
+/// persistent session when `tab_key` is supplied and the engine supports it). Returns one meta per
 /// statement **executed** — execution stops at the first failing statement, so the array can be
 /// shorter than `statements`, with the failure carried in the last entry's `error`.
 #[tauri::command]
@@ -1330,8 +1401,59 @@ pub async fn run_query(
     id: String,
     statements: Vec<String>,
     query_id: Option<String>,
+    tab_key: Option<String>,
 ) -> Result<Vec<StatementResultMeta>, String> {
     let drv = state.session(&id)?;
+    let pinned_key = tab_key
+        .map(|k| k.trim().to_string())
+        .filter(|k| !k.is_empty());
+    let tab_session = match pinned_key {
+        Some(tk) => {
+            let map_key = (id.clone(), tk);
+            let existing = lk(&state.tab_sessions).get(&map_key).cloned();
+            if let Some(sess) = existing {
+                Some(sess)
+            } else {
+                match drv.open_tab_session().await {
+                    Ok(opened) => {
+                        enum InsertOutcome {
+                            Inserted(Arc<dyn TabSession>),
+                            Existing(Arc<dyn TabSession>),
+                            LimitReached,
+                        }
+                        let outcome = {
+                            let mut map = lk(&state.tab_sessions);
+                            if let Some(existing) = map.get(&map_key).cloned() {
+                                InsertOutcome::Existing(existing)
+                            } else if map.keys().filter(|(cid, _)| cid == &id).count() >= MAX_TAB_SESSIONS_PER_CONN {
+                                InsertOutcome::LimitReached
+                            } else {
+                                map.insert(map_key, opened.clone());
+                                InsertOutcome::Inserted(opened.clone())
+                            }
+                        };
+                        match outcome {
+                            InsertOutcome::Inserted(sess) => Some(sess),
+                            InsertOutcome::Existing(sess) => {
+                                opened.close().await;
+                                Some(sess)
+                            }
+                            InsertOutcome::LimitReached => {
+                                opened.close().await;
+                                return Err(format!(
+                                    "Too many open pinned SQL sessions for this connection (max {MAX_TAB_SESSIONS_PER_CONN}). Close or reset unused query tabs."
+                                ));
+                            }
+                        }
+                    }
+                    Err(DriverError::NotImplemented) => None,
+                    Err(e) => return Err(e.to_string()),
+                }
+            }
+        }
+        None => None,
+    };
+
     // Register a cancel token before the (possibly long) run so `cancel_query` can find it.
     // Namespaced by connection so an empty/duplicate client `query_id` can't collide with
     // another connection's, and so `cancel_all` can find every token for this connection.
@@ -1339,7 +1461,16 @@ pub async fn run_query(
     let query_id = query_id.unwrap_or_default();
     let key = ckey(&id, &query_id);
     lk(&state.cancels).insert(key.clone(), token.clone());
-    let res = drv.run_statements(&statements, QUERY_CAP, &token).await;
+    let (res, in_transaction) = match &tab_session {
+        Some(sess) => {
+            let r = sess.run_statements(&statements, QUERY_CAP, &token).await;
+            (r, sess.in_transaction())
+        }
+        None => {
+            let r = drv.run_statements(&statements, QUERY_CAP, &token).await;
+            (r, false)
+        }
+    };
     lk(&state.cancels).remove(&key);
     // User SQL may have been DDL; don't page a table with a stale column list.
     drv.forget_meta();
@@ -1388,6 +1519,7 @@ pub async fn run_query(
                 exec_ms: o.exec_ms,
                 error: o.error,
                 notice: o.notice,
+                in_transaction,
             }
         })
         .collect())
