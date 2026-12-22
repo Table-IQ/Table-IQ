@@ -1,7 +1,8 @@
 import { ProductShot } from "@/components/blocks/product-shot";
+import { HeroConduitSvg } from "@/components/schematics/hero-conduit-svg";
 import { Button } from "@/components/ui/button";
 import { ENGINE_STRIP, ENGINE_TOTAL } from "@/lib/engines";
-import { CREATOR_NAME, CREATOR_URL, DOWNLOAD_URL, GITHUB } from "@/lib/site";
+import { CREATOR_NAME, CREATOR_URL, DOWNLOAD_URL, GITHUB, PREVIEW } from "@/lib/site";
 
 export function Hero() {
   const moreCount = ENGINE_TOTAL - ENGINE_STRIP.length;
@@ -11,20 +12,21 @@ export function Hero() {
         <div className="mx-auto max-w-4xl text-center">
           <p className="hero-rise mb-4 inline-flex items-center gap-2 rounded-[4px] border border-rule bg-paper-2 px-3 py-1 font-mono text-xs text-ink-2">
             <span className="inline-block size-1.5 rounded-full bg-signal" aria-hidden="true" />
-            MIT Open Source · 27 MB Apple Silicon DMG
+            MIT Open Source · v{PREVIEW.version} · macOS, Windows &amp; Linux
           </p>
-          <h1 id="hero-title" className="hero-rise text-display font-medium text-balance text-ink">
+          <h1 id="hero-title" className="hero-rise mx-auto max-w-3xl text-display font-medium text-balance text-ink">
             The database workbench with a firewall for your coding agents.
           </h1>
-          <p className="hero-rise-2 mx-auto mt-5 max-w-3xl text-lead text-ink-2">
-            Postgres, MySQL, SQL Server, SQLite, DuckDB, MongoDB and Redis natively — plus 26 compatible products and 10 search, analytics and vector engines in one window. Agents reach only the connections you share, through a fail-closed Rust guard.
+          <p className="hero-rise-2 mx-auto mt-5 max-w-[640px] text-lead text-ink-2">
+            PostgreSQL, MySQL, SQL Server, SQLite, DuckDB, MongoDB and Redis natively — plus 26 compatible products and 10 HTTP search, analytics and vector engines in one window. Agents reach only the connections you share, behind a fail-closed Rust guard.
           </p>
           <div className="hero-rise-2 mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Button href={DOWNLOAD_URL}>Download for Apple Silicon</Button>
-            <Button href={GITHUB} variant="secondary">View on GitHub</Button>
+            <Button href={DOWNLOAD_URL}>Download v{PREVIEW.version}</Button>
+            <Button href={PREVIEW.releaseUrl} variant="secondary">All Platforms</Button>
+            <Button href={GITHUB} variant="text">View on GitHub</Button>
           </div>
           <p className="hero-rise-2 mx-auto mt-3.5 text-xs text-muted">
-            Built by <a href={CREATOR_URL} className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">{CREATOR_NAME}</a> · Linux &amp; Windows installers under test · Signed Universal macOS in v0.9.0
+            Built by <a href={CREATOR_URL} className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">{CREATOR_NAME}</a> · Apple Silicon, Windows x64 &amp; Linux x86_64 live · Signed Universal macOS in v0.9.0
           </p>
           <div className="hero-rise-2 mt-6 flex flex-wrap items-center justify-center gap-2">
             {ENGINE_STRIP.map((e) => (
@@ -49,6 +51,7 @@ export function Hero() {
         </div>
         <div className="hero-rise-3 mt-9 md:mt-11">
           <figure className="rounded-[10px] border border-rule bg-paper-2 p-1.5 shadow-2xl">
+            <HeroConduitSvg />
             <ProductShot
               name="hero"
               priority
@@ -59,7 +62,7 @@ export function Hero() {
               alt="Gridbolt interface showing an orders table, schema sidebar, Apache Arrow data grid and table inspector"
             />
             <figcaption className="mt-2.5 text-center text-xs text-muted">
-              27 MB download (Apple Silicon v0.8.17). Windows, Linux and signed Universal macOS ship in v0.9.0.
+              Gridbolt v{PREVIEW.version} preview (27.4 MB Apple Silicon DMG; Windows &amp; Linux installers on Releases). Signed Universal macOS ships in v0.9.0.
             </figcaption>
           </figure>
         </div>

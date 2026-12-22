@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { DemoCinema, type DemoClip } from "@/components/motion/demo-cinema";
 import { DEMOS, DOWNLOAD_URL, GITHUB, pub } from "@/lib/site";
 
 const CLIENT_DEMO = {
@@ -22,9 +23,11 @@ export function Film({ title, src, poster, captions }: FilmProps) {
   );
 }
 
-const MICRO_CLIPS = [
+const MICRO_CLIPS: DemoClip[] = [
   {
     id: "playground",
+    num: "01",
+    shortLabel: "Playground & In-Tx",
     title: "Playground DB, Rich Cell Drawer & In-Tx Sessions",
     caption: "Inspect JSON/timestamps in one click, then run BEGIN … SELECT inside a pinned tab transaction.",
     webm: pub("/video/clips/01-playground-rich-inspector.webm"),
@@ -32,6 +35,8 @@ const MICRO_CLIPS = [
   },
   {
     id: "mcp-block",
+    num: "02",
+    shortLabel: "MCP Firewall & Masking",
     title: "Fail-Closed MCP Firewall & PII Masking",
     caption: "2 cols masked on a benign read; WITH DELETE and DROP TABLE smuggling blocked live in Activity.",
     webm: pub("/video/clips/02-mcp-block-live.webm"),
@@ -39,6 +44,8 @@ const MICRO_CLIPS = [
   },
   {
     id: "staged",
+    num: "03",
+    shortLabel: "Staged ⌘S Approval",
     title: "Staged Agent Write Approval Queue",
     caption: "Agent UPDATE pauses with a non-executing EXPLAIN preview until you approve or reject.",
     webm: pub("/video/clips/03-staged-agent-approval.webm"),
@@ -46,6 +53,8 @@ const MICRO_CLIPS = [
   },
   {
     id: "parquet",
+    num: "04",
+    shortLabel: "Local DuckDB Parquet",
     title: "Instant Local Parquet Inspector (DuckDB)",
     caption: "Browse 2,500-row .parquet views read-only and switch between SQLite & DuckDB in one window.",
     webm: pub("/video/clips/04-local-parquet-inspector.webm"),
@@ -59,21 +68,20 @@ export function Demo() {
       <SectionHeading id="demo-title" title="See Gridbolt live in seconds.">
         Real desktop captures from Gridbolt — Playground DB, live MCP firewall blocks, staged agent approvals, and local Parquet inspection on synthetic data.
       </SectionHeading>
-      <div className="mb-10 grid gap-5 md:grid-cols-2">
-        {MICRO_CLIPS.map((clip) => (
-          <figure key={clip.id} className="overflow-hidden rounded-card border border-rule bg-paper">
-            <video autoPlay loop muted playsInline preload="metadata" className="aspect-[16/9.5] w-full bg-paper-3 object-cover" aria-label={clip.title}>
-              <source src={clip.webm} type="video/webm" />
-              <source src={clip.mp4} type="video/mp4" />
-            </video>
-            <figcaption className="border-t border-rule px-4 py-3">
-              <p className="text-sm font-medium text-ink">{clip.title}</p>
-              <p className="mt-1 text-xs text-ink-2">{clip.caption}</p>
-            </figcaption>
-          </figure>
-        ))}
+      <DemoCinema clips={MICRO_CLIPS} />
+      <div className="mt-8 overflow-hidden rounded-card border border-rule bg-paper">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-paper-2 px-4 py-2.5">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-muted">
+            Full walkthrough recording
+          </span>
+          <span className="font-mono text-[11px] text-ink-2">
+            Narrated desktop capture · Captions enabled
+          </span>
+        </div>
+        <div className="p-3 md:p-4">
+          <Film {...CLIENT_DEMO} />
+        </div>
       </div>
-      <Film {...CLIENT_DEMO} />
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
         <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>

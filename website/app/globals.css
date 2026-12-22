@@ -89,9 +89,9 @@
   --container-prose: 72ch;
   --spacing-gutter: var(--gutter);
 
-  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 220ms;
-  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -103,7 +103,12 @@
   kbd { @apply rounded-pill border border-rule px-1 py-px; }
   html:not(.js) [data-needs-js] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+    html { scroll-behavior: auto; }
+    .hero-rise, .hero-rise-2, .hero-rise-3, .trace-row, .mobile-menu[open] .menu-link {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 }
 
@@ -143,6 +148,35 @@ html.motion .trace-row { opacity: 0; animation: trace-safety 0.3s 4s forwards; }
 html.js .screen-panel:not([data-active]) { display: none; }
 html.js .screen-panel { margin-bottom: 0; }
 .dot-field { background-image: radial-gradient(var(--rule) 1px, transparent 1.2px); background-size: 14px 14px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+
+/* Accessible active tab underline (never color alone; survives forced-colors mode). */
+.tab-indicator {
+  position: relative;
+}
+.tab-indicator[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0;
+  border-block-end: 2px solid var(--signal);
+}
+
+/* Responsive comparison table container & sticky headers */
+.compare-table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.compare-table-wrap thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+.compare-table-wrap tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--paper-2);
+}
 
 .header-bar { box-shadow: 0 8px 32px rgb(0 0 0 / 0.06); }
 .header-link[aria-current="page"] { background: var(--paper-2); }

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   icons: { icon: { url: pub("/favicon.svg"), type: "image/svg+xml" }, apple: pub("/apple-touch-icon.png") },
 };
 
-export const viewport: Viewport = { colorScheme: "dark light", themeColor: "#0c1a2b" };
+export const viewport: Viewport = { colorScheme: "dark light", themeColor: "#0f1115" };
 
 const HEAD = `(()=>{var r=document.documentElement,t="dark";try{if(localStorage.getItem("gridbolt-theme")==="light"||localStorage.getItem("tableiq-theme")==="light")t="light"}catch(e){}r.dataset.theme=t;r.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("motion");document.addEventListener("DOMContentLoaded",function(){if(t==="light")document.querySelectorAll("source[data-theme-source='dark']").forEach(function(s){s.media="not all"})})})()`;
 
