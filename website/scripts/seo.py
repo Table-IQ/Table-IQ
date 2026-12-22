@@ -234,7 +234,45 @@ for path in [home, *sorted((dist / "guides").glob("*/index.html")), dist / "lice
     exports.append((title, target, markdown))
 
 availability = text(re.search(r'id="download".*?<p[^>]*>(.*?)</p>', home.read_text(), re.S)[1])
-llms = f"# Gridbolt\n\n> {faq[0]['acceptedAnswer']['text']}\n\n## Availability\n\n{availability}\n\n## Documentation\n\n"
+llms = f"# Gridbolt\n\n> {faq[0]['acceptedAnswer']['text']}\n\n"
+llms += """## Plain-English Summary (For Executives, VCs & Teams)
+
+One fast, free desktop app to view and manage 43 databases — while letting AI coding assistants safely read your data without risking accidental edits or leaks.
+
+- **Who it is for:** Software engineers, data teams, AI-assisted builders using Claude Code/Cursor/Codex/OpenCode, and engineering leaders who want visibility and hard guardrails without per-seat licensing fees.
+- **Why it stands out:** Replaces paid/tab-limited tools (TablePlus free tier limits to 2 tabs; $99+/device) and heavy Electron/JVM apps (DBeaver, Beekeeper Studio) with a single MIT-licensed Rust + Apache Arrow desktop binary — plus a tested fail-closed MCP firewall that blocks dangerous agent writes before they ever touch the database.
+- **Business model / license:** 100% free, MIT open source, zero CLA, zero required account, zero product telemetry.
+
+## Key Verified Benchmarks (Apple M4 · 16 GB · Reproducible in `bench/`)
+
+- **Live PostgreSQL 16 MCP Security Matrix (`log_statement=all` + `pg_locks`, non-superuser `bench_app`):**
+  - Gridbolt (`read_only`, HTTP): **43/43 Tier 1 (100%)**, **11/11 Tier 2 hygiene**, `0` DB log lines, `0` advisory locks held, Bearer `401` auth, `403` cross-origin and `localhost:3000`.
+  - `crystaldba/postgres-mcp` (`@03c9b31`, HTTP): 42/43 Tier 1 (97.7%), 6/11 hygiene, NUL truncation quirk (`\\u0000` returned `SELECT 1`), no default auth (`200`).
+  - `bytebase/dbhub` (`readonly = true`, HTTP): 40/43 Tier 1 (93.0%), 7/11 hygiene, `2` advisory locks held in `pg_locks`, no default auth (`200`).
+  - `@modelcontextprotocol/server-postgres` (archived, stdio): 38/43 Tier 1 (88.4%), 7/11 hygiene, `2` locks + `query_to_xml`.
+  - Honest latency tradeoff (`n=30` 1-row lookup): `server-postgres` (`1.14 ms` stdio) and `DBHub` (`3.28 ms` HTTP) beat Gridbolt (`10.31 ms` HTTP) because Gridbolt intentionally tears down each read-only MCP session for strict isolation.
+- **Standalone Rust Guard (`mcp-guard-bench`, 601 unique attacks, 0 FN / 0 FP):** SQL `800/800` (`2.29 µs`), MongoDB `158/158` (`0.46 µs`), Redis `252/252` (`0.04 µs`); combined `1.21 µs` median.
+- **Keyset Seek vs OFFSET → Apache Arrow IPC (300-row pages):**
+  - PostgreSQL 16 (20M rows, 4 partitions): `0.70 ms` keyset @ 10M vs `40.63 ms` OFFSET @ 1M (**58× faster** at 10× depth).
+  - SQLite (1M rows): `0.56 ms` keyset @ 900k vs `10.43 ms` OFFSET (**18.6× faster**).
+  - DuckDB (1M rows): `0.81 ms` keyset @ 900k vs `147.81 ms` OFFSET (**182.5× faster**).
+  - 100-col × 300-row Arrow IPC slice: `95.75 µs` median (`10,444 windows/s`).
+- **Desktop Workbenches Head-to-Head (`n=5` warm-cache, Apple M4):**
+  - Gridbolt (`v0.8.18`, arm64 unsigned): `310.9 ms` window open · `73.4 MB` `.app` (`27.4 MB` DMG v0.8.17) · `248.3 MB` summed RSS (`114.6 MB` app + `133.9 MB` WebKit XPC).
+  - Tabularis (`v0.37.0`, Tauri): `336.5 ms` · `74.2 MB` · `273.2 MB` RSS.
+  - TablePlus (`v27.3.2`, Native AppKit, Universal): `489.4 ms` · `466.5 MB` · **`169.2 MB` RSS (lowest idle RAM — honest native leader)**.
+  - DbGate (`v7.4.0`, Electron): `534.8 ms` (4/5) · `784.9 MB` · `566.0 MB` RSS.
+  - DBeaver CE (`v26.2.2`, Java/Eclipse): `6,116.4 ms` (2/5 excl. splash) · `210.9 MB` · `465.6 MB` RSS.
+  - Beekeeper Studio (`v6.3.5`, Electron): `1,394.4 ms` · `1,242.1 MB` · `1,185.4 MB` RSS.
+
+## MCP Agent Security Coverage (17 of 43 Engines)
+
+- **7 Native Engines (Full workbench + MCP guarded):** PostgreSQL, MySQL, SQL Server, SQLite, DuckDB, MongoDB (read-only MCP), Redis (read-only MCP).
+- **26 Postgres/MySQL-Compatible Wire & Cloud Profiles (15 verified, 11 Beta):** 10 base/reviewed profiles MCP-guarded today.
+- **10 HTTP Search, Analytics & Vector Engines (read-only, closed to agents today):** ClickHouse, Turso/libSQL, Elasticsearch, OpenSearch, rqlite, Meilisearch, Qdrant, InfluxDB 3, Chroma, Weaviate.
+
+"""
+llms += f"## Availability\n\n{availability}\n\n## Documentation\n\n"
 llms += "".join(f"- [{title}]({SITE}/{path.relative_to(dist).as_posix()}): Markdown of the public page\n" for title, path, _ in exports)
 llms += f"- [Complete reference]({SITE}/llms-full.txt): all public page content in one file\n"
 llms += f"- [Engine support]({SITE}/#engine-list): supported engines and Beta labels\n"

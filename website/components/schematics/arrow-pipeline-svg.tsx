@@ -171,8 +171,12 @@ export function ArrowPipelineSvg() {
         id={panelId}
         role="tabpanel"
         aria-labelledby={`${uid}-tab-${engine.id}`}
-        className="bg-paper"
+        className="overflow-x-auto bg-paper"
       >
+        <div className="border-b border-rule px-4 py-1.5 font-mono text-[11px] text-muted sm:hidden">
+          Swipe pipeline →
+        </div>
+        <div className="min-w-[640px]">
         <svg
           viewBox="0 0 920 256"
           className={styles.svg}
@@ -442,6 +446,7 @@ export function ArrowPipelineSvg() {
             {engine.offsetMs.toFixed(2)} ms
           </text>
         </svg>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 border-t border-rule bg-paper-2 px-4 py-2.5 font-mono text-[11px] leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between sm:px-5">

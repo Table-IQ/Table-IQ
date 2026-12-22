@@ -38,7 +38,7 @@ function ClientEngineMark({ engine }: { engine: EngineItem }) {
     return (
       <span
         aria-hidden="true"
-        className="grid size-7 shrink-0 place-items-center rounded-pill text-[11px] font-semibold text-pearl"
+        className="grid size-4 shrink-0 place-items-center rounded-[3px] text-[9px] font-semibold text-pearl"
         style={{ background: engine.color }}
       >
         {engine.monogram}
@@ -46,14 +46,14 @@ function ClientEngineMark({ engine }: { engine: EngineItem }) {
     );
   }
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-pearl">
+    <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-pearl">
       <img
         src={engine.src}
         alt=""
-        width={20}
-        height={20}
+        width={12}
+        height={12}
         loading="lazy"
-        className="size-5 object-contain"
+        className="size-3 object-contain"
       />
     </span>
   );
@@ -94,11 +94,11 @@ export function EngineExplorer({
       <EngineHubSvg activeTier={activeTier} onSelectTier={handleTierSelect} total={total} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
-        <div role="group" aria-label="Filter supported engines" className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Filter supported engines" className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`min-h-9 rounded-pill border px-3 font-mono text-xs font-medium transition-colors ${
+            className={`min-h-9 shrink-0 whitespace-nowrap rounded-pill border px-3 font-mono text-xs font-medium transition-colors ${
               filter === "all"
                 ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
                 : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
@@ -113,7 +113,7 @@ export function EngineExplorer({
                 key={g.title}
                 type="button"
                 onClick={() => setFilter(filter === g.title ? "all" : g.title)}
-                className={`min-h-9 rounded-pill border px-3 text-xs font-medium transition-colors ${
+                className={`min-h-9 shrink-0 whitespace-nowrap rounded-pill border px-3 text-xs font-medium transition-colors ${
                   active
                     ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
                     : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
@@ -154,14 +154,14 @@ export function EngineExplorer({
                   {g.engines.length}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-muted">{g.note}</p>
-              <ul className="mt-4 divide-y divide-rule/60">
+              <p className="mt-1 text-xs text-muted">{g.note}</p>
+              <ul className="mt-3.5 flex flex-wrap gap-1.5">
                 {g.engines.map((e) => (
-                  <li key={e.label} className="flex items-center gap-3 py-2 text-sm text-ink-2">
+                  <li key={e.label} className="inline-flex items-center gap-1.5 rounded-[6px] border border-rule bg-paper-2 px-2 py-1 text-xs text-ink-2">
                     <ClientEngineMark engine={e} />
-                    <span className="min-w-0 truncate">{e.label}</span>
+                    <span>{e.label}</span>
                     {e.beta ? (
-                      <span className="ml-auto shrink-0 rounded-pill border border-rule px-1.5 py-px font-mono text-[10px] text-muted">
+                      <span className="rounded-pill border border-rule bg-paper px-1 py-px font-mono text-[9px] text-muted">
                         Beta
                       </span>
                     ) : null}

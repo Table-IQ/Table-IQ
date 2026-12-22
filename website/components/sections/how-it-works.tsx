@@ -5,15 +5,15 @@ import { WorkflowCards, type WorkflowStep } from "@/components/schematics/workfl
 const STEPS: WorkflowStep[] = [
   {
     title: "Connect in seconds",
-    body: "Paste a connection URL, import directly from TablePlus or DBeaver, spin up a 1-click Playground DB, open a local SQLite or DuckDB file, or tunnel over SSH with host-key verification.",
+    body: "Paste a URL, import from TablePlus or DBeaver, launch a Playground DB, or tunnel over SSH.",
   },
   {
     title: "Browse & write SQL",
-    body: "Open all the tabs you need with zero paywalls, keep transactions pinned with In Tx sessions, inspect JSON and timestamps in the Rich Cell Drawer, and jump anywhere with ⌘K.",
+    body: "Unlimited tabs, pinned In Tx sessions, Rich Cell Drawer for JSON, and instant ⌘K jump.",
   },
   {
     title: "Review edits & agent calls",
-    body: "Stage grid changes into an explicit BEGIN … COMMIT preview (⌘S). Share chosen connections over loopback MCP with read-only defaults, PII masking, and live Activity visibility.",
+    body: "Preview BEGIN … COMMIT diffs (⌘S). Share databases over MCP with read-only defaults & PII masking.",
   },
 ];
 

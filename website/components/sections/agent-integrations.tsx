@@ -61,10 +61,10 @@ export function AgentIntegrations() {
             <SectionHeading wide id="firewall-title" title="Let AI agents query. Refuse what you didn't allow.">
               Connect Claude Code, Cursor, Codex, OpenCode or Claude Desktop over loopback MCP. Shared connections sit behind a Rust guard written for each protocol.
             </SectionHeading>
-            <ul className="space-y-3 text-sm text-ink-2">
-              <li className="flex gap-2.5"><span className="font-mono text-signal">01</span><span><strong className="text-ink">Fail-closed SQL guard:</strong> blocks multi-statement smuggling, data-modifying CTEs, OS escapes, full-width SQL Server procs, and DuckDB external file access (800/800 SQL checks; 1.21 µs median across 601 attacks, 0 FP on 307 benign controls).</span></li>
-              <li className="flex gap-2.5"><span className="font-mono text-signal">02</span><span><strong className="text-ink">NoSQL locked read-only:</strong> MongoDB (158/158) and Redis (252/252) expose strictly read-only MCP tools with zero arbitrary command execution.</span></li>
-              <li className="flex gap-2.5"><span className="font-mono text-signal">03</span><span><strong className="text-ink">Agent access today:</strong> 17 of 43 engines (all 7 native engines + 10 reviewed/base profiles). HTTP search, analytics and vector engines stay closed to agents today.</span></li>
+            <ul className="space-y-2.5 text-sm text-ink-2">
+              <li className="flex gap-2.5"><span className="font-mono text-signal">01</span><span><strong className="text-ink">Fail-closed SQL guard:</strong> blocks write smuggling, OS escapes, and file reads before the DB.</span></li>
+              <li className="flex gap-2.5"><span className="font-mono text-signal">02</span><span><strong className="text-ink">NoSQL locked read-only:</strong> MongoDB &amp; Redis expose read-only tools — zero raw commands.</span></li>
+              <li className="flex gap-2.5"><span className="font-mono text-signal">03</span><span><strong className="text-ink">17 of 43 engines open:</strong> 7 native + 10 reviewed profiles; HTTP engines stay closed today.</span></li>
             </ul>
             <AgentConnectTabs />
             <p className="mt-4 text-sm text-muted">

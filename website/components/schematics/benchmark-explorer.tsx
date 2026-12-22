@@ -549,14 +549,22 @@ export function BenchmarkExplorer() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-rule bg-paper-2 px-4 py-3 text-xs leading-relaxed text-ink-2 sm:flex-row sm:items-start sm:justify-between sm:px-5">
-        <p className="max-w-[78ch]">{tab.caveat}</p>
-        <a
-          href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`}
-          className="shrink-0 font-mono text-[11px] text-ink underline decoration-rule underline-offset-4 hover:decoration-signal"
-        >
-          docs/BENCHMARKS.md ↗
-        </a>
+      <div className="border-t border-rule bg-paper-2 px-4 py-3 text-xs leading-relaxed text-ink-2 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-[11px] text-muted">Apple M4 · 16 GB · reproducible raw JSON</p>
+          <a
+            href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`}
+            className="shrink-0 font-mono text-[11px] text-ink underline decoration-rule underline-offset-4 hover:decoration-signal"
+          >
+            docs/BENCHMARKS.md ↗
+          </a>
+        </div>
+        <details className="mt-2">
+          <summary className="cursor-pointer font-mono text-[11px] text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+            Methodology &amp; honest caveats
+          </summary>
+          <p className="mt-2 max-w-[78ch] text-xs leading-relaxed text-ink-2">{tab.caveat}</p>
+        </details>
       </div>
     </div>
   );

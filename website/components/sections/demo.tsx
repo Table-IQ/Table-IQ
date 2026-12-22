@@ -69,19 +69,15 @@ export function Demo() {
         Real desktop captures from Gridbolt — Playground DB, live MCP firewall blocks, staged agent approvals, and local Parquet inspection on synthetic data.
       </SectionHeading>
       <DemoCinema clips={MICRO_CLIPS} />
-      <div className="mt-8 overflow-hidden rounded-card border border-rule bg-paper">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-paper-2 px-4 py-2.5">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-muted">
-            Full walkthrough recording
-          </span>
-          <span className="font-mono text-[11px] text-ink-2">
-            Narrated desktop capture · Captions enabled
-          </span>
-        </div>
-        <div className="p-3 md:p-4">
+      <details className="group mt-6 overflow-hidden rounded-card border border-rule bg-paper">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 bg-paper-2 px-4 py-3 text-sm font-medium text-ink marker:content-none [&::-webkit-details-marker]:hidden">
+          <span>Watch full narrated walkthrough <span className="ml-1 font-mono text-[11px] font-normal text-muted">(captions enabled)</span></span>
+          <span aria-hidden="true" className="text-xl text-muted transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <div className="border-t border-rule p-3 md:p-4">
           <Film {...CLIENT_DEMO} />
         </div>
-      </div>
+      </details>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
         <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>

@@ -26,13 +26,12 @@ export function Problem() {
             Real native capture showing generated SQL alongside manually verified results on synthetic data.
           </figcaption>
         </figure>
-        <div className="rounded-card border border-rule bg-paper p-5 md:p-6 lg:col-span-12">
-          <h3 className="text-base font-medium text-ink">Five providers out of the box</h3>
-          <ol className="mt-4 grid list-decimal gap-4 pl-5 text-sm text-ink-2 md:grid-cols-3 md:gap-8">
-            <li>Anthropic, OpenAI, Google Gemini, or OpenRouter with keys stored in your OS keychain.</li>
-            <li>Local Ollama for fully offline SQL generation and explanation on your own hardware.</li>
-            <li>Egress preview shows the exact schema card sent before every prompt — zero row values or credentials included.</li>
-          </ol>
+        <div className="rounded-card border border-rule bg-paper p-5 lg:col-span-12">
+          <div className="grid gap-4 text-sm text-ink-2 sm:grid-cols-3 sm:gap-6">
+            <div><strong className="block font-medium text-ink">Keychain BYOK</strong>Anthropic, OpenAI, Gemini &amp; OpenRouter keys stay in your OS keychain.</div>
+            <div><strong className="block font-medium text-ink">Offline Ollama</strong>Run SQL generation locally on your hardware with zero egress.</div>
+            <div><strong className="block font-medium text-ink">Schema-only preview</strong>Inspect the exact schema card sent — zero row values or credentials.</div>
+          </div>
         </div>
       </div>
     </SectionShell>

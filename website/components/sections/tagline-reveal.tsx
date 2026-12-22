@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 type Word = { text: string; accent: boolean };
 
 const SEGMENTS: { text: string; accent?: boolean }[] = [
-  { text: "One native Rust workbench for forty-three engines. Every query streamed over " },
-  { text: "Apache Arrow.", accent: true },
-  { text: " Every AI coding agent locked behind a " },
-  { text: "fail-closed local firewall.", accent: true },
+  { text: "Every team database in one fast app. Every AI coding agent kept " },
+  { text: "strictly read-only until a human approves.", accent: true },
+  { text: " Free, open source, and " },
+  { text: "zero data leaving your machine.", accent: true },
 ];
 
 const WORDS: Word[] = SEGMENTS.flatMap((seg) =>
@@ -103,7 +103,7 @@ export function TaglineReveal() {
     <section
       ref={sectionRef}
       aria-label="Gridbolt overview"
-      className="border-t border-rule bg-paper py-20 md:py-28"
+      className="border-t border-rule bg-paper py-12 md:py-24"
     >
       <div className="mx-auto max-w-site px-gutter">
         <div className="max-w-4xl">

@@ -22,10 +22,7 @@ export function WhyUs() {
           </h2>
           <div className="space-y-4 text-lead text-ink-2">
             <p>
-              Native Rust drivers talk straight to your database, pack rows into Apache Arrow RecordBatches, and push raw IPC bytes to a canvas-rendered grid. No Electron runtime, no JVM startup tax, no base64 JSON bottleneck.
-            </p>
-            <p>
-              Every database engine, unlimited tabs, SSH tunnels, staged edits, BYOK AI, and the adversarial MCP firewall stay completely free under the MIT License.
+              Native Rust and Apache Arrow replace Electron and JVM overhead — opening in 311 ms with zero tab paywalls, completely free under MIT.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Button href={`${GITHUB}/blob/main/docs/BENCHMARKS.md`} variant="secondary">
@@ -38,7 +35,7 @@ export function WhyUs() {
           </div>
         </Reveal>
         <ArrowPipeline />
-        <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-5 sm:gap-8 md:mt-14 lg:grid-cols-4">
           {STATS.map((stat) => (
             <div key={stat.label} className="border-t border-rule pt-5">
               <p className="text-section font-medium text-ink tabular-nums">{stat.value}</p>
