@@ -11,9 +11,10 @@ const SCREENS = [
 ];
 
 const POINTS = [
-  { title: "Fast SQL workbench", body: "Multi-statement execution, saved queries, masked SQL history, column profiling, and instant exports." },
-  { title: "Atomic staged edits", body: "Stage inserts, updates, and deletes across rows; review the exact SQL and commit inside one transaction." },
-  { title: "Visual schema & ERD", body: "Inspect columns, indexes, triggers, and clickable foreign-key diagrams without leaving your keyboard." },
+  { title: "Fast SQL workbench", shortcut: "⌘↵", body: "Multi-statement execution, saved queries, masked SQL history, column profiling, and instant exports." },
+  { title: "Keyboard-first jump", shortcut: "⌘K", body: "Open tables, switch databases, run saved queries, and trigger actions without touching the mouse." },
+  { title: "Atomic staged edits", shortcut: "⌘S", body: "Stage inserts, updates, and deletes across rows; review the exact SQL and commit inside one transaction." },
+  { title: "Visual schema & ERD", shortcut: "⌘I", body: "Inspect columns, indexes, triggers, and clickable foreign-key diagrams from one inspector." },
 ];
 
 export function WhatYouGet() {
@@ -23,10 +24,15 @@ export function WhatYouGet() {
         Built for everyday SQL velocity — calm density, keyboard shortcuts, and explicit transaction control.
       </SectionHeading>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <dl className="space-y-8 lg:col-span-4">
+        <dl className="space-y-6 lg:col-span-4">
           {POINTS.map((p) => (
             <div key={p.title} className="border-t border-rule pt-5">
-              <dt className="text-title font-medium">{p.title}</dt>
+              <dt className="flex items-center justify-between gap-3 text-title font-medium">
+                <span>{p.title}</span>
+                <kbd className="shrink-0 rounded-pill border border-rule bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2">
+                  {p.shortcut}
+                </kbd>
+              </dt>
               <dd className="mt-2 text-ink-2">{p.body}</dd>
             </div>
           ))}

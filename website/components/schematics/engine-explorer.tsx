@@ -1,0 +1,177 @@
+"use client";
+
+import { useState } from "react";
+import { EngineHubSvg, type EngineTier } from "./engine-hub-svg";
+
+// Plain serializable shapes so client components never import `@/lib/engines` (which uses `node:fs`).
+export type EngineItem = {
+  label: string;
+  src?: string;
+  monogram?: string;
+  color?: string;
+  beta: boolean;
+};
+
+export type EngineGroupData = {
+  title: string;
+  note: string;
+  engines: EngineItem[];
+};
+
+const GROUP_TIER: Record<string, Exclude<EngineTier, "all">> = {
+  "Full SQL client": "native",
+  "Document and key-value": "native",
+  "Postgres compatible": "profiles",
+  "MySQL compatible": "profiles",
+  "Managed cloud": "profiles",
+  "Search, analytics and vector": "http",
+};
+
+const TIER_NOTES: Partial<Record<EngineTier, string>> = {
+  native: "Showing Full SQL client & Document/KV groups (7 native engines + MariaDB profile).",
+  profiles: "Showing Postgres compatible, MySQL compatible & Managed cloud (MariaDB is listed under Full SQL client).",
+  http: "Showing Search, analytics and vector engines (read-only over HTTP, closed to agents today).",
+};
+
+function ClientEngineMark({ engine }: { engine: EngineItem }) {
+  if (!engine.src) {
+    return (
+      <span
+        aria-hidden="true"
+        className="grid size-7 shrink-0 place-items-center rounded-pill text-[11px] font-semibold text-pearl"
+        style={{ background: engine.color }}
+      >
+        {engine.monogram}
+      </span>
+    );
+  }
+  return (
+    <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-pearl">
+      <img
+        src={engine.src}
+        alt=""
+        width={20}
+        height={20}
+        loading="lazy"
+        className="size-5 object-contain"
+      />
+    </span>
+  );
+}
+
+export function EngineExplorer({
+  groups,
+  total,
+}: {
+  groups: EngineGroupData[];
+  total: number;
+}) {
+  const [filter, setFilter] = useState<string>("all");
+
+  const activeTier: EngineTier =
+    filter === "all"
+      ? "all"
+      : filter.startsWith("tier:")
+        ? (filter.slice(5) as EngineTier)
+        : (GROUP_TIER[filter] ?? "all");
+
+  function handleTierSelect(tier: EngineTier) {
+    setFilter(tier === "all" ? "all" : `tier:${tier}`);
+  }
+
+  function isGroupVisible(title: string) {
+    if (filter === "all") return true;
+    if (filter.startsWith("tier:")) {
+      return GROUP_TIER[title] === filter.slice(5);
+    }
+    return title === filter;
+  }
+
+  const tierNote = filter.startsWith("tier:") ? TIER_NOTES[activeTier] : undefined;
+
+  return (
+    <div className="mt-8 space-y-6">
+      <EngineHubSvg activeTier={activeTier} onSelectTier={handleTierSelect} total={total} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <div role="group" aria-label="Filter supported engines" className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFilter("all")}
+            className={`min-h-9 rounded-pill border px-3 font-mono text-xs font-medium transition-colors ${
+              filter === "all"
+                ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
+                : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
+            }`}
+          >
+            All {total}
+          </button>
+          {groups.map((g) => {
+            const active = filter === g.title || (filter.startsWith("tier:") && GROUP_TIER[g.title] === filter.slice(5));
+            return (
+              <button
+                key={g.title}
+                type="button"
+                onClick={() => setFilter(filter === g.title ? "all" : g.title)}
+                className={`min-h-9 rounded-pill border px-3 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
+                    : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
+                }`}
+              >
+                {g.title}
+                <span className="ml-1.5 font-mono text-[11px] text-muted tabular-nums">
+                  {g.engines.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="shrink-0 rounded-pill border border-ok/50 bg-paper-2 px-3 py-1.5 font-mono text-xs font-medium text-ok tabular-nums">
+          MCP: 17 / {total}
+        </span>
+      </div>
+
+      {tierNote ? (
+        <p className="font-mono text-xs text-muted">{tierNote}</p>
+      ) : null}
+
+      {/* All 6 groups stay in SSR HTML inside #engine-list so crawlers and seo.py index all 43 engines. */}
+      <div id="engine-list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {groups.map((g) => {
+          const visible = isGroupVisible(g.title);
+          return (
+            <section
+              key={g.title}
+              hidden={!visible}
+              aria-label={g.title}
+              className="rounded-card border border-rule bg-paper p-5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-semibold text-ink">{g.title}</h3>
+                <span className="shrink-0 rounded-pill border border-rule bg-paper-2 px-2 py-0.5 font-mono text-[11px] text-muted tabular-nums">
+                  {g.engines.length}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-muted">{g.note}</p>
+              <ul className="mt-4 divide-y divide-rule/60">
+                {g.engines.map((e) => (
+                  <li key={e.label} className="flex items-center gap-3 py-2 text-sm text-ink-2">
+                    <ClientEngineMark engine={e} />
+                    <span className="min-w-0 truncate">{e.label}</span>
+                    {e.beta ? (
+                      <span className="ml-auto shrink-0 rounded-pill border border-rule px-1.5 py-px font-mono text-[10px] text-muted">
+                        Beta
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

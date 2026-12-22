@@ -1,5 +1,5 @@
 "use client";
-import { m, useAnimate, useReducedMotion } from "motion/react";
+import { useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { DUR, EASE } from "./tokens";
 
@@ -35,7 +35,12 @@ export function ScreenTabs({ screens, initial }: { screens: Screen[]; initial: s
 
   return (
     <div ref={scope}>
-      <div role="tablist" aria-label="Gridbolt screens" data-needs-js className="mb-6 inline-flex flex-wrap gap-1 rounded-card border border-rule bg-paper-2 p-1">
+      <div
+        role="tablist"
+        aria-label="Gridbolt screens"
+        data-needs-js
+        className="mb-6 flex flex-nowrap gap-1 overflow-x-auto border-b border-rule"
+      >
         {screens.map((s, i) => {
           const selected = s.id === active;
           return (
@@ -52,10 +57,11 @@ export function ScreenTabs({ screens, initial }: { screens: Screen[]; initial: s
               tabIndex={selected ? 0 : -1}
               onClick={() => select(s.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`relative min-h-11 rounded-pill px-4 text-sm font-medium transition-colors ${selected ? "text-accent-ink" : "text-ink-2 hover:text-ink"}`}
+              className={`tab-indicator min-h-11 shrink-0 whitespace-nowrap px-4 text-sm font-medium transition-colors ${
+                selected ? "text-ink" : "text-muted hover:text-ink-2"
+              }`}
             >
-              {selected ? <m.span layoutId="screen-indicator" transition={{ duration: DUR.long, ease: EASE }} className="absolute inset-0 rounded-pill bg-accent" aria-hidden="true" /> : null}
-              <span className="relative">{s.label}</span>
+              {s.label}
             </button>
           );
         })}
