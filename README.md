@@ -39,10 +39,10 @@
 
 ## See It in Action
 
-Browse a table, run a query, then watch a coding agent's read-only MCP calls land in the live **MCP Activity** tab — real app footage, synthetic data.
+Browse `customers` with the Rich Cell Drawer, run `BEGIN; SELECT …` inside a persistent **`IN TX`** tab, watch **`2 cols masked`** PII redaction and live `WITH DELETE` / `DROP TABLE` blocks in **MCP Activity**, then approve an **`Agent Proposal`** with its non-executing `EXPLAIN` preview — real app footage, synthetic data (`538 KB`, `12.9 s`).
 
 <p align="center">
-  <img src="docs/brand/gridbolt-demo.gif" alt="Gridbolt demo: browsing an orders table, running a SQL query that returns two rows, and the MCP Activity tab listing an agent's list_connections, list_tables, describe_table and run_query calls" width="100%">
+  <img src="docs/brand/gridbolt-demo.gif" alt="Gridbolt demo: browsing the Storefront Playground customers table with Rich Cell Drawer, running a query inside a persistent IN TX tab, viewing 2 cols masked PII redaction and blocked WITH DELETE and DROP TABLE calls in MCP Activity, and approving a staged Agent Proposal UPDATE with EXPLAIN preview" width="100%">
 </p>
 
 Staged edits commit as one atomic transaction you review first:

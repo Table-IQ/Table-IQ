@@ -1,6 +1,6 @@
 [package]
 name = "gridbolt"
-version = "0.8.18"
+version = "0.8.19"
 description = "Gridbolt — Fast, MIT open-source Rust + Arrow database workbench & fail-closed AI-agent firewall"
 authors = ["Rudresh Narwal"]
 edition = "2021"

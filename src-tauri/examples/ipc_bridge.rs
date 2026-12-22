@@ -26,6 +26,7 @@ fn main() {
     ctx.config_mut().identifier = gridbolt_lib::appdir::app_dir().to_string_lossy().into_owned();
     let app = mock_builder()
         .manage(gridbolt_lib::ipc::connect::ConnState::new())
+        .manage(gridbolt_lib::sql_files::OpenedSqlFiles::default())
         .invoke_handler(gridbolt_lib::invoke_handler())
         .build(ctx)
         .expect("build mock app");

@@ -54,6 +54,11 @@ export function setConnectionLostHandler(fn: ((connId?: string) => void) | null)
 // delete — at http://localhost/__ipc/ instead of the app's own backend.
 const BRIDGE = import.meta.env.DEV && import.meta.env.VITE_IPC_BRIDGE === "1";
 
+/** True only in dev mode when talking to the local `ipc_bridge` QA harness over HTTP. */
+export function isIpcBridge(): boolean {
+  return BRIDGE;
+}
+
 async function bridgeInvoke<T>(cmd: string, args?: unknown): Promise<T> {
   const res = await fetch("/__ipc/" + cmd, {
     method: "POST",

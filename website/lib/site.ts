@@ -15,22 +15,23 @@ export function pub(path: string): string {
   if (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`)) return path;
   return `${BASE_PATH}${path}`;
 }
-export const GITHUB = "https://github.com/gridbolt/gridbolt";
+const GITHUB_REPO = (process.env.NEXT_PUBLIC_GITHUB_REPO || "gridbolt/gridbolt").replace(/^\/|\/$/g, "");
+export const GITHUB = `https://github.com/${GITHUB_REPO}`;
 export const CREATOR_URL = "https://github.com/RudreshNarwal";
 export const CREATOR_NAME = "Rudresh Narwal";
 export const NAME = "Gridbolt";
 
 // Production deploys pass NEXT_PUBLIC_PREVIEW_VERSION; literal is the fallback for local/PR builds.
-const PREVIEW_VERSION = process.env.NEXT_PUBLIC_PREVIEW_VERSION || "0.8.17";
+const PREVIEW_VERSION = process.env.NEXT_PUBLIC_PREVIEW_VERSION || "0.8.19";
 export const PREVIEW = {
   version: PREVIEW_VERSION,
   tag: `preview-v${PREVIEW_VERSION}`,
   releaseUrl: `${GITHUB}/releases/tag/preview-v${PREVIEW_VERSION}`,
-  dmgUrl: `${GITHUB}/releases/download/preview-v${PREVIEW_VERSION}/TableIQ_${PREVIEW_VERSION}_aarch64.dmg`,
-  platform: "Apple Silicon macOS (live)",
+  dmgUrl: `${GITHUB}/releases/download/preview-v${PREVIEW_VERSION}/Gridbolt_${PREVIEW_VERSION}_aarch64.dmg`,
+  platform: "Apple Silicon macOS, Windows x64 & Linux x86_64",
 };
 export const DOWNLOAD_URL = PREVIEW.dmgUrl || PREVIEW.releaseUrl;
-export const PLATFORM_STATUS = "Apple Silicon release live (27 MB DMG) · Linux & Windows installers under test · Signed Universal macOS in v0.9.0.";
+export const PLATFORM_STATUS = "Apple Silicon macOS, Windows x64 & Linux x86_64 preview live · Signed Universal macOS in v0.9.0.";
 
 export const DEMOS = [
   { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: pub("/video/tableiq-argo-mcp-56s.mp4"), poster: pub("/video/tableiq-argo-poster.png"), captions: pub("/video/tableiq-argo.vtt"), duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },

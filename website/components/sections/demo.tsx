@@ -22,12 +22,57 @@ export function Film({ title, src, poster, captions }: FilmProps) {
   );
 }
 
+const MICRO_CLIPS = [
+  {
+    id: "playground",
+    title: "Playground DB, Rich Cell Drawer & In-Tx Sessions",
+    caption: "Inspect JSON/timestamps in one click, then run BEGIN … SELECT inside a pinned tab transaction.",
+    webm: pub("/video/clips/01-playground-rich-inspector.webm"),
+    mp4: pub("/video/clips/01-playground-rich-inspector.mp4"),
+  },
+  {
+    id: "mcp-block",
+    title: "Fail-Closed MCP Firewall & PII Masking",
+    caption: "2 cols masked on a benign read; WITH DELETE and DROP TABLE smuggling blocked live in Activity.",
+    webm: pub("/video/clips/02-mcp-block-live.webm"),
+    mp4: pub("/video/clips/02-mcp-block-live.mp4"),
+  },
+  {
+    id: "staged",
+    title: "Staged Agent Write Approval Queue",
+    caption: "Agent UPDATE pauses with a non-executing EXPLAIN preview until you approve or reject.",
+    webm: pub("/video/clips/03-staged-agent-approval.webm"),
+    mp4: pub("/video/clips/03-staged-agent-approval.mp4"),
+  },
+  {
+    id: "parquet",
+    title: "Instant Local Parquet Inspector (DuckDB)",
+    caption: "Browse 2,500-row .parquet views read-only and switch between SQLite & DuckDB in one window.",
+    webm: pub("/video/clips/04-local-parquet-inspector.webm"),
+    mp4: pub("/video/clips/04-local-parquet-inspector.mp4"),
+  },
+];
+
 export function Demo() {
   return (
     <SectionShell id="demo" surface="paper-2" label="demo-title" tight>
-      <SectionHeading id="demo-title" title="See it run in 75 seconds.">
-        Inspect schemas, open unlimited tabs, run SQL, try optional BYOK AI, and inspect live MCP Activity — real desktop recordings on synthetic data.
+      <SectionHeading id="demo-title" title="See Gridbolt live in seconds.">
+        Real desktop captures from Gridbolt — Playground DB, live MCP firewall blocks, staged agent approvals, and local Parquet inspection on synthetic data.
       </SectionHeading>
+      <div className="mb-10 grid gap-5 md:grid-cols-2">
+        {MICRO_CLIPS.map((clip) => (
+          <figure key={clip.id} className="overflow-hidden rounded-card border border-rule bg-paper">
+            <video autoPlay loop muted playsInline preload="metadata" className="aspect-[16/9.5] w-full bg-paper-3 object-cover" aria-label={clip.title}>
+              <source src={clip.webm} type="video/webm" />
+              <source src={clip.mp4} type="video/mp4" />
+            </video>
+            <figcaption className="border-t border-rule px-4 py-3">
+              <p className="text-sm font-medium text-ink">{clip.title}</p>
+              <p className="mt-1 text-xs text-ink-2">{clip.caption}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
       <Film {...CLIENT_DEMO} />
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
