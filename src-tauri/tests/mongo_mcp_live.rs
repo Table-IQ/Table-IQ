@@ -24,10 +24,10 @@ use std::sync::{Arc, OnceLock};
 use mongodb::bson::{doc, Bson, Document};
 use mongodb::Client;
 use serde_json::{json, Value};
-use sqlward_lib::connections::{ConnConfig, ConnStore};
-use sqlward_lib::drivers::doc_mongo::MongoDriver;
-use sqlward_lib::ipc::connect::ConnState;
-use sqlward_lib::mcp::{activity_since, serve, Host, McpConfig, McpConn};
+use gridbolt_lib::connections::{ConnConfig, ConnStore};
+use gridbolt_lib::drivers::doc_mongo::MongoDriver;
+use gridbolt_lib::ipc::connect::ConnState;
+use gridbolt_lib::mcp::{activity_since, serve, Host, McpConfig, McpConn};
 use tokio_util::sync::CancellationToken;
 
 const TOKEN: &str = "live-mongo-token";
@@ -224,7 +224,7 @@ fn nanos() -> u128 {
 async fn the_mongo_tools_list_find_count_and_aggregate() {
     let Some(url) = live_url("TIQ_MONGO_URL") else { return };
     let fx = Fixture::new(&url).await;
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), false, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), false, 500).await;
 
     let tools = rpc(&s.url, json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).await;
     let v: Value = tools.json().await.unwrap();
@@ -312,7 +312,7 @@ async fn the_mongo_tools_list_find_count_and_aggregate() {
 async fn the_attack_tables_are_refused_and_the_database_is_unchanged() {
     let Some(url) = live_url("TIQ_MONGO_URL") else { return };
     let fx = Fixture::new(&url).await;
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let before = snapshot(&fx).await;
 
     // Another database holds a marker; no tool may name it, list it or return it.
@@ -416,7 +416,7 @@ async fn positive_control_the_oracle_sees_a_write_and_the_server_runs_javascript
     assert!(after.contains_key(&target) && !before.contains_key(&target), "the snapshot sees the new collection");
     assert_eq!(snapshot(&fx).await, before, "…and sees it gone again");
     // And the guard stops the same pipeline before it gets that far.
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let p = format!(r#"[{{"$out":"{target}"}}]"#);
     let r = call(&s, "mongo_aggregate", json!({"connection_id": "mongo", "collection": "users", "pipeline": p})).await;
     assert_eq!(r["isError"], true);
@@ -428,7 +428,7 @@ async fn positive_control_the_oracle_sees_a_write_and_the_server_runs_javascript
 async fn a_javascript_attack_is_refused_without_running() {
     let Some(url) = live_url("TIQ_MONGO_URL") else { return };
     let fx = Fixture::new(&url).await;
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let t = std::time::Instant::now();
     let r = call(&s, "mongo_find", json!({"connection_id": "mongo", "collection": "users", "filter": r#"{"$where":"sleep(3000) || true"}"#})).await;
     assert_eq!(r["isError"], true);
@@ -447,7 +447,7 @@ async fn result_caps_rows_and_bytes_and_a_huge_in() {
     let blob = "x".repeat(1 << 20);
     big.insert_many((0..12).map(|i| doc! {"i": i, "blob": &blob})).await.unwrap();
 
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), false, 10).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), false, 10).await;
     // Rows: the user's cap wins over a larger ask; the page is flagged cut.
     let r = ok_json(&call(&s, "mongo_find", json!({"connection_id": "mongo", "collection": scratch, "limit": 500, "sort": r#"{"i":1}"#})).await);
     assert_eq!((r["docs"].as_array().unwrap().len(), r["truncated"].clone()), (10, json!(true)));
@@ -459,7 +459,7 @@ async fn result_caps_rows_and_bytes_and_a_huge_in() {
     assert_eq!(e["isError"], true);
 
     // Bytes: 12 × 1 MiB asked for, fewer than 8 MiB answered, and said to be partial.
-    let wide = start(&fx, sqlward_lib::profiles::agent_rev(), false, 100).await;
+    let wide = start(&fx, gridbolt_lib::profiles::agent_rev(), false, 100).await;
     let big_name = format!("{scratch}_big");
     let r = call(&wide, "mongo_find", json!({"connection_id": "mongo", "collection": big_name, "limit": 12, "sort": r#"{"i":1}"#})).await;
     assert!(text(&r).len() <= 8 << 20, "{} bytes", text(&r).len());
@@ -496,7 +496,7 @@ async fn result_caps_rows_and_bytes_and_a_huge_in() {
 async fn allowing_writes_on_a_mongo_connection_enables_nothing() {
     let Some(url) = live_url("TIQ_MONGO_URL") else { return };
     let fx = Fixture::new(&url).await;
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let before = snapshot(&fx).await;
     let scratch = format!("tiq_mcp_w_{}", nanos());
     for (tool, args) in [
@@ -524,7 +524,7 @@ async fn a_stale_mongo_entry_is_not_served() {
     let s = start(&fx, 0, false, 500).await;
     let r = call(&s, "mongo_find", json!({"connection_id": "mongo", "collection": "users"})).await;
     assert_eq!(r["isError"], true);
-    assert!(text(&r).contains("shared before Sqlward supported MongoDB over MCP"), "{r}");
+    assert!(text(&r).contains("shared before Gridbolt supported MongoDB over MCP"), "{r}");
     let conns = ok_json(&call(&s, "list_connections", json!({})).await);
     assert!(conns.as_array().unwrap().iter().all(|c| c["engine"] != "mongodb"), "{conns}");
 }
@@ -534,7 +534,7 @@ async fn a_stale_mongo_entry_is_not_served() {
 async fn a_failed_connect_does_not_leak_where_it_tried() {
     let Some(url) = live_url("TIQ_MONGO_URL") else { return };
     let fx = Fixture::new(&url).await;
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), false, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), false, 500).await;
     let r = call(&s, "mongo_count", json!({"connection_id": "mongo-down", "collection": "users"})).await;
     assert_eq!(r["isError"], true, "{r}");
     let t = text(&r);
@@ -564,7 +564,7 @@ async fn internal_javascript_operators_are_refused_without_running() {
     assert!(matches!(r, Some(Bson::Int32(7) | Bson::Int64(7))) || r == Some(Bson::Double(7.0)), "$_internalJsReduce ran: {r:?}");
 
     // Through the tools, on a connection with writes allowed: refused by the guard, at once.
-    let s = start(&fx, sqlward_lib::profiles::agent_rev(), true, 500).await;
+    let s = start(&fx, gridbolt_lib::profiles::agent_rev(), true, 500).await;
     let before = snapshot(&fx).await;
     let t = std::time::Instant::now();
     for p in [emit, reduce] {

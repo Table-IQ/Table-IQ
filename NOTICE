@@ -1,6 +1,6 @@
-Sqlward
+Gridbolt
 Copyright (c) 2026 Rudresh Narwal
 
-Sqlward-owned application code: MIT License. See LICENSE.
+Gridbolt-owned application code: MIT License. See LICENSE.
 Third-party material retains its existing licenses and notices; see LICENSE-EXCEPTIONS.md.
 Previously published releases (including earlier TableIQ tags under Apache-2.0 and AGPL-3.0-only) retain their original permissions for those tags.

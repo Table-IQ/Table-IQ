@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="border-t border-rule bg-paper">
       <div className="mx-auto grid max-w-site gap-10 px-gutter py-14 md:grid-cols-2">
         <div>
-          <Link href="/" aria-label="Sqlward home" className="inline-block"><BrandLogo /></Link>
+          <Link href="/" aria-label="Gridbolt home" className="inline-block"><BrandLogo /></Link>
           <p className="mt-4 text-ink-2">Fast Rust + Apache Arrow database workbench &amp; fail-closed AI-agent firewall.</p>
         </div>
         <div className="flex flex-col gap-6 md:items-end">

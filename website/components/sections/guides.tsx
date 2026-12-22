@@ -10,7 +10,7 @@ export function Guides() {
       </SectionHeading>
       <div className="grid gap-6 md:grid-cols-2">
         <LinkCard href="/guides/postgres-investigation" title="Investigate a Postgres data issue with your agent">
-          Connect Claude Code, inspect paid orders pending shipment, and verify the SQL inside Sqlward.
+          Connect Claude Code, inspect paid orders pending shipment, and verify the SQL inside Gridbolt.
         </LinkCard>
         <LinkCard href="/guides/mcp-permissions" title="Understand MCP permissions & engine controls">
           Connection allowlists, bearer auth, refused writes, and engine-specific read-only boundaries.

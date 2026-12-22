@@ -7,9 +7,9 @@ use common::live_url;
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
 
-use sqlward_lib::drivers::{postgres::PgDriver, SqlDriver};
-use sqlward_lib::query::ddl::Dialect;
-use sqlward_lib::query::profile::build;
+use gridbolt_lib::drivers::{postgres::PgDriver, SqlDriver};
+use gridbolt_lib::query::ddl::Dialect;
+use gridbolt_lib::query::profile::build;
 
 fn i64_cell(batch: &RecordBatch, col: &str) -> i64 {
     let idx = batch.schema().index_of(col).unwrap();

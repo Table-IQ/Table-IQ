@@ -6,7 +6,7 @@
 mod common;
 use common::live_url;
 
-use sqlward_lib::drivers::{mysql::MySqlDriver, SqlDriver};
+use gridbolt_lib::drivers::{mysql::MySqlDriver, SqlDriver};
 
 /// `Ssl_cipher` of a session opened with `?ssl-mode={mode}`; empty when the link is not encrypted.
 async fn cipher(base: &str, mode: &str) -> String {

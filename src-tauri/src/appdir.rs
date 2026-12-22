@@ -1,14 +1,16 @@
 //! The app's config directory (saved connections, query library, AI config, plugins).
-//! `SQLWARD_CONFIG_DIR` (or legacy `TIQ_CONFIG_DIR`) overrides it so QA runs (e.g. the IPC
-//! bridge) never touch real user data.
+//! `GRIDBOLT_CONFIG_DIR` (or legacy `SQLWARD_CONFIG_DIR` / `TIQ_CONFIG_DIR`) overrides it so
+//! QA runs (e.g. the IPC bridge) never touch real user data.
 
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-const APP_DIR_NAME: &str = "dev.sqlward.app";
-const LEGACY_APP_DIR_NAME: &str = "ai.rhobots.tableiq";
-const MIGRATION_SENTINEL: &str = ".migrated-from-tableiq";
+const APP_DIR_NAME: &str = "dev.gridbolt.app";
+// Checked newest-first when migrating forward non-destructively.
+const LEGACY_APP_DIR_NAMES: [&str; 2] = ["dev.sqlward.app", "ai.rhobots.tableiq"];
+const MIGRATION_SENTINEL: &str = ".migrated-from-legacy";
+const LEGACY_MIGRATION_SENTINEL: &str = ".migrated-from-tableiq";
 const LEGACY_CONFIG_FILES: &[&str] = &[
     "connections.json",
     "ai.json",
@@ -19,7 +21,8 @@ const LEGACY_CONFIG_FILES: &[&str] = &[
 ];
 
 pub fn config_dir_override() -> Option<std::ffi::OsString> {
-    std::env::var_os("SQLWARD_CONFIG_DIR")
+    std::env::var_os("GRIDBOLT_CONFIG_DIR")
+        .or_else(|| std::env::var_os("SQLWARD_CONFIG_DIR"))
         .or_else(|| std::env::var_os("TIQ_CONFIG_DIR"))
 }
 
@@ -33,23 +36,34 @@ pub fn app_dir() -> PathBuf {
     {
         static MIGRATE_ONCE: std::sync::Once = std::sync::Once::new();
         MIGRATE_ONCE.call_once(|| {
-            let legacy = base.join(LEGACY_APP_DIR_NAME);
-            if let Err(e) = migrate_legacy_dir(&legacy, &target) {
-                eprintln!("[sqlward] legacy config migration failed: {e}");
+            if let Err(e) = migrate_from_legacy_dirs(&base, &target) {
+                eprintln!("[gridbolt] legacy config migration failed: {e}");
             }
         });
     }
     target
 }
 
-/// One-time non-destructive copy from `<config>/ai.rhobots.tableiq` to `<config>/dev.sqlward.app`.
+/// One-time non-destructive copy from the newest existing legacy config dir (`dev.sqlward.app`
+/// or `ai.rhobots.tableiq`) to `<config>/dev.gridbolt.app`.
 /// Must never call `applog::log` because `applog::init()` calls `app_dir()`.
+#[cfg_attr(test, allow(dead_code))]
+fn migrate_from_legacy_dirs(base: &Path, target: &Path) -> std::io::Result<bool> {
+    for name in LEGACY_APP_DIR_NAMES {
+        let legacy = base.join(name);
+        if legacy.is_dir() {
+            return migrate_legacy_dir(&legacy, target);
+        }
+    }
+    Ok(false)
+}
+
 fn migrate_legacy_dir(legacy: &Path, target: &Path) -> std::io::Result<bool> {
     if !legacy.is_dir() {
         return Ok(false);
     }
     let sentinel = target.join(MIGRATION_SENTINEL);
-    if sentinel.exists() {
+    if sentinel.exists() || target.join(LEGACY_MIGRATION_SENTINEL).exists() {
         return Ok(false);
     }
     if target.join("connections.json").exists() {
@@ -228,7 +242,7 @@ mod tests {
     #[test]
     fn migrate_legacy_dir_copies_configs_and_plugins_into_empty_target() {
         let root = tempfile::tempdir().unwrap();
-        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let legacy = root.path().join("ai.rhobots.tableiq");
         let target = root.path().join(APP_DIR_NAME);
         std::fs::create_dir_all(legacy.join("plugins").join("nested")).unwrap();
         std::fs::create_dir_all(&target).unwrap(); // e.g. empty WebView2/Tauri dir
@@ -247,9 +261,26 @@ mod tests {
     }
 
     #[test]
+    fn migrate_from_legacy_dirs_prefers_sqlward_over_tableiq() {
+        let root = tempfile::tempdir().unwrap();
+        let sqlward = root.path().join("dev.sqlward.app");
+        let tableiq = root.path().join("ai.rhobots.tableiq");
+        let target = root.path().join(APP_DIR_NAME);
+        std::fs::create_dir_all(&sqlward).unwrap();
+        std::fs::create_dir_all(&tableiq).unwrap();
+        std::fs::write(sqlward.join("connections.json"), b"sqlward").unwrap();
+        std::fs::write(tableiq.join("connections.json"), b"tableiq").unwrap();
+
+        assert!(migrate_from_legacy_dirs(root.path(), &target).unwrap());
+        assert_eq!(std::fs::read_to_string(target.join("connections.json")).unwrap(), "sqlward");
+        assert!(sqlward.join("connections.json").exists(), "sqlward dir must remain for rollback");
+        assert!(tableiq.join("connections.json").exists(), "tableiq dir must remain for rollback");
+    }
+
+    #[test]
     fn migrate_legacy_dir_never_overwrites_existing_connections() {
         let root = tempfile::tempdir().unwrap();
-        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let legacy = root.path().join("dev.sqlward.app");
         let target = root.path().join(APP_DIR_NAME);
         std::fs::create_dir_all(&legacy).unwrap();
         std::fs::create_dir_all(&target).unwrap();
@@ -264,7 +295,7 @@ mod tests {
     #[test]
     fn migrate_legacy_dir_is_idempotent_after_sentinel() {
         let root = tempfile::tempdir().unwrap();
-        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let legacy = root.path().join("dev.sqlward.app");
         let target = root.path().join(APP_DIR_NAME);
         std::fs::create_dir_all(&legacy).unwrap();
         std::fs::write(legacy.join("connections.json"), b"old").unwrap();
@@ -280,7 +311,7 @@ mod tests {
     #[test]
     fn migrate_legacy_dir_skips_symlinks() {
         let root = tempfile::tempdir().unwrap();
-        let legacy = root.path().join(LEGACY_APP_DIR_NAME);
+        let legacy = root.path().join("dev.sqlward.app");
         let target = root.path().join(APP_DIR_NAME);
         let outside = root.path().join("outside.txt");
         std::fs::create_dir_all(legacy.join("plugins")).unwrap();

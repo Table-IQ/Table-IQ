@@ -2,7 +2,7 @@ import { logClientError } from "./commands";
 
 /**
  * Front-end error reporting. One place so a failure is never simply dropped: the console for
- * a developer with devtools open, `app_dir()/logs/sqlward.log` (via `log_client_error`) for
+ * a developer with devtools open, `app_dir()/logs/gridbolt.log` (via `log_client_error`) for
  * everyone else — a packaged desktop app has no console to read afterwards.
  */
 

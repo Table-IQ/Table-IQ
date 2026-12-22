@@ -105,15 +105,17 @@ describe("searchHitBg", () => {
 describe("theme persistence", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("writes sqlward-theme and falls back to legacy tableiq-theme", () => {
+  it("writes gridbolt-theme and falls back to legacy sqlward-theme and tableiq-theme", () => {
     const store = new Map<string, string>([["tableiq-theme", "dark"]]);
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: (k: string, v: string) => store.set(k, v),
     });
     expect(loadThemeChoice()).toBe("dark");
-    saveThemeChoice("light");
-    expect(store.get("sqlward-theme")).toBe("light");
+    store.set("sqlward-theme", "light");
     expect(loadThemeChoice()).toBe("light");
+    saveThemeChoice("dark");
+    expect(store.get("gridbolt-theme")).toBe("dark");
+    expect(loadThemeChoice()).toBe("dark");
   });
 });

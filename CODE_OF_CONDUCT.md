@@ -1,6 +1,6 @@
 # Community code of conduct
 
-Sqlward welcomes developers of all backgrounds and experience levels. Keep issues, pull requests, and discussions constructive, technical, and respectful.
+Gridbolt welcomes developers of all backgrounds and experience levels. Keep issues, pull requests, and discussions constructive, technical, and respectful.
 
 - Critique ideas, queries, and code with concrete evidence — never attack people.
 - Ask questions in good faith and respect maintainers' and contributors' time.

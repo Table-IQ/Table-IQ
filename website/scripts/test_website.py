@@ -39,7 +39,7 @@ class WebsiteChecks(unittest.TestCase):
         self.assertTrue(all(p.read_bytes() == content for p, content in before.items()))
 
     def test_stale_faq_fails_without_rewriting_then_regenerates(self):
-        self.change("index.html", ">What is Sqlward?<svg", ">What does Sqlward do?<svg")
+        self.change("index.html", ">What is Gridbolt?<svg", ">What does Gridbolt do?<svg")
         home = self.site / "out/index.html"
         before = home.read_bytes()
         result = self.run_script("seo.py", "--check")
@@ -88,11 +88,11 @@ class WebsiteChecks(unittest.TestCase):
         markdown = guide.with_suffix(".md").read_text()
         for code in re.findall(r'<pre><code[^>]*>(.*?)</code></pre>', guide.read_text(), re.S):
             self.assertIn(html.unescape(code), markdown)
-        self.change("index.html", ">What is Sqlward?<svg", ">What does Sqlward do?<svg")
+        self.change("index.html", ">What is Gridbolt?<svg", ">What does Gridbolt do?<svg")
         result = self.run_script("seo.py")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("What does Sqlward do?", (self.site / "out/index.md").read_text())
-        self.assertIn("What does Sqlward do?", (self.site / "out/llms-full.txt").read_text())
+        self.assertIn("What does Gridbolt do?", (self.site / "out/index.md").read_text())
+        self.assertIn("What does Gridbolt do?", (self.site / "out/llms-full.txt").read_text())
 
     def test_check_rejects_missing_markdown_without_creating_it(self):
         path = self.site / "out/index.md"
@@ -110,7 +110,7 @@ class WebsiteChecks(unittest.TestCase):
         graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', content, re.S)[1])["@graph"]
         faq = next(item for item in graph if item["@type"] == "FAQPage")["mainEntity"]
         self.assertEqual(len(faq), 7)
-        self.assertEqual(faq[0]["name"], "What is Sqlward?")
+        self.assertEqual(faq[0]["name"], "What is Gridbolt?")
         self.assertTrue(all(len(item["name"]) < 100 for item in faq))
         self.assertNotIn("Unrelated menu", json.dumps(faq))
 

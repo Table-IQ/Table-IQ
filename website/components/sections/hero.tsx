@@ -56,7 +56,7 @@ export function Hero() {
               sizes="(min-width: 1440px) 1312px, 92vw"
               width={2360}
               height={1475}
-              alt="Sqlward interface showing an orders table, schema sidebar, Apache Arrow data grid and table inspector"
+              alt="Gridbolt interface showing an orders table, schema sidebar, Apache Arrow data grid and table inspector"
             />
             <figcaption className="mt-2.5 text-center text-xs text-muted">
               27 MB download (Apple Silicon v0.8.17). Windows, Linux and signed Universal macOS ship in v0.9.0.

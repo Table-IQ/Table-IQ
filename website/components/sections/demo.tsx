@@ -3,7 +3,7 @@ import { SectionShell } from "@/components/blocks/section-shell";
 import { DEMOS, DOWNLOAD_URL, GITHUB } from "@/lib/site";
 
 const CLIENT_DEMO = {
-  title: "Sqlward everyday database workflow",
+  title: "Gridbolt everyday database workflow",
   src: "/video/tableiq-launch-walkthrough-v5.mp4",
   poster: "/video/tableiq-launch-walkthrough-v5-poster.jpg",
   captions: "/video/tableiq-launch-walkthrough-v5.vtt",
@@ -29,7 +29,7 @@ export function Demo() {
       </SectionHeading>
       <Film {...CLIENT_DEMO} />
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-        <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Sqlward</a>
+        <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
         <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>
         <a href="/launch-films/" className="underline underline-offset-4">All demo cuts</a>
         <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline underline-offset-4">Share feedback</a>

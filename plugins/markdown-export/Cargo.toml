@@ -3,7 +3,7 @@ name = "markdown-export"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Sqlward sample plugin: result set → Markdown table (Extism PDK)"
+description = "Gridbolt sample plugin: result set → Markdown table (Extism PDK)"
 
 [lib]
 crate-type = ["cdylib"]

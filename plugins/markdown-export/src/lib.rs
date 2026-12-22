@@ -1,4 +1,4 @@
-//! Sqlward sample plugin (Extism PDK). ABI: two exports.
+//! Gridbolt sample plugin (Extism PDK). ABI: two exports.
 //!   info()        -> JSON `{name, description, kind}`  (for the plugin list)
 //!   transform(s)  -> string  (input is a result set `{columns:[...], rows:[[...]]}`)
 //! This one renders a GitHub-flavored Markdown table.

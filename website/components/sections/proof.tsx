@@ -14,7 +14,7 @@ export function Proof() {
         <li><strong className="block font-medium text-ink">Verify outcomes.</strong> Distinguish successful reads, timeouts, and fail-closed write refusals instantly.</li>
       </ul>
       <figure className="rounded-card border border-rule bg-paper p-3 md:p-4">
-        <ProductShot name="mcp" sizes="100vw" width={2360} height={688} alt="Sqlward MCP Activity tab displaying read queries and a blocked UPDATE statement" />
+        <ProductShot name="mcp" sizes="100vw" width={2360} height={688} alt="Gridbolt MCP Activity tab displaying read queries and a blocked UPDATE statement" />
         <figcaption className="mt-4 max-w-3xl px-1 text-sm text-ink-2">
           In-memory ring of the last 1,000 calls with redacted SQL (capped at 4 KiB). No full result sets retained.
         </figcaption>

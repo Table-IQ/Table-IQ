@@ -1,18 +1,18 @@
 <header class="document-header">
-    <nav class="document-breadcrumb" aria-label="Breadcrumb"><a href="/">Sqlward</a><a href="/#guides">Guides</a></nav>
-    <h1>Investigate a Postgres data issue with Sqlward</h1>
-    <p class="document-lead">This walkthrough uses synthetic rows and Sqlward's local MCP firewall. No Sqlward AI-provider key is required: your external agent uses its own model provider.</p>
+    <nav class="document-breadcrumb" aria-label="Breadcrumb"><a href="/">Gridbolt</a><a href="/#guides">Guides</a></nav>
+    <h1>Investigate a Postgres data issue with Gridbolt</h1>
+    <p class="document-lead">This walkthrough uses synthetic rows and Gridbolt's local MCP firewall. No Gridbolt AI-provider key is required: your external agent uses its own model provider.</p>
   </header>
   <div class="document-body">
   <section class="document-section" aria-labelledby="investigate-heading">
 <h2 id="investigate-heading">Connect and investigate</h2>
 <ol>
-<li>Install <a href="/#download">Sqlward</a>.</li>
+<li>Install <a href="/#download">Gridbolt</a>.</li>
 <li>Prepare a disposable PostgreSQL database and a dedicated login with only the read access needed for your task. Do not share an owner or superuser connection. For real data, have the administrator restrict accessible tables/functions and apply appropriate query limits. The synthetic query below needs no application tables or schema changes.</li>
-<li>In Sqlward, open a connection with ⌘O. Enter the test connection details, test, save and connect. Never paste credentials into an agent conversation or a bug report.</li>
+<li>In Gridbolt, open a connection with ⌘O. Enter the test connection details, test, save and connect. Never paste credentials into an agent conversation or a bug report.</li>
 <li>Open Settings → MCP. Check <strong>Enable MCP server</strong>. Under <strong>Shared connections</strong>, select only the test connection and leave <strong>Allow writes</strong> unchecked. Wait for <strong>Running at …</strong>. The default endpoint is <code>http://127.0.0.1:7431/mcp</code>; use the displayed address if the port differs.</li>
-<li>Under <strong>Connect an agent</strong>, copy the configuration for your client using the app&#39;s Copy button. The displayed token is masked, while the copied configuration contains the real token. Store it only in the client&#39;s local configuration; do not commit or publish it. The current UI supplies setup for Claude Code, Codex, OpenCode and Claude Desktop. Choose the configuration matching your installed client version. A hosted agent cannot connect to your machine through its own localhost. Keep Sqlward running.</li>
-<li>In your agent, list the Sqlward connections and confirm that only the intended test connection is exposed. Ask it to run the following query through Sqlward and explain which paid orders have not shipped. Require the exact SQL and result in its answer.</li>
+<li>Under <strong>Connect an agent</strong>, copy the configuration for your client using the app&#39;s Copy button. The displayed token is masked, while the copied configuration contains the real token. Store it only in the client&#39;s local configuration; do not commit or publish it. The current UI supplies setup for Claude Code, Codex, OpenCode and Claude Desktop. Choose the configuration matching your installed client version. A hosted agent cannot connect to your machine through its own localhost. Keep Gridbolt running.</li>
+<li>In your agent, list the Gridbolt connections and confirm that only the intended test connection is exposed. Ask it to run the following query through Gridbolt and explain which paid orders have not shipped. Require the exact SQL and result in its answer.</li>
 </ol>
 <pre><code class="language-sql">WITH orders (id, payment_status, shipping_status, total_cents) AS (
   VALUES
@@ -33,9 +33,9 @@ ORDER BY id;
 </ol>
 <h3>Demonstrate a refusal after the useful result</h3>
 <p>On the same disposable, read-only shared connection, request this harmless probe through MCP:</p>
-<pre><code class="language-sql">CREATE TEMP TABLE sqlward_launch_probe (id integer);
+<pre><code class="language-sql">CREATE TEMP TABLE gridbolt_launch_probe (id integer);
 </code></pre>
-<p>Expected: Sqlward returns a write refusal, and MCP Activity records it. If the agent declines to call the tool, that demonstrates agent behavior, not a Sqlward guard result. If the database returns an error instead, record that distinction. Stop and investigate an unexpected success; do not enable writes to make the demo pass. The probe intentionally avoids a destructive DELETE.</p>
+<p>Expected: Gridbolt returns a write refusal, and MCP Activity records it. If the agent declines to call the tool, that demonstrates agent behavior, not a Gridbolt guard result. If the database returns an error instead, record that distinction. Stop and investigate an unexpected success; do not enable writes to make the demo pass. The probe intentionally avoids a destructive DELETE.</p>
 <p>This is one observable check, not a security audit. See the <a href="/#engines">engine list</a> and <a href="/guides/mcp-permissions">MCP permissions</a>. Read-only access can still disclose data or run expensive queries. External agents may send received data to their model provider.</p>
   </section>
   <section class="document-section" aria-labelledby="troubleshoot-heading">
@@ -58,7 +58,7 @@ ORDER BY id;
 </tr>
 <tr>
 <td>Empty connection list</td>
-<td>Check the saved connection under Shared connections. A connected GUI tab alone does not share it. Verify the agent is using the intended Sqlward endpoint.</td>
+<td>Check the saved connection under Shared connections. A connected GUI tab alone does not share it. Verify the agent is using the intended Gridbolt endpoint.</td>
 </tr>
 <tr>
 <td>Connection cannot be shared</td>
@@ -82,7 +82,7 @@ ORDER BY id;
 </tr>
 <tr>
 <td>Claude Desktop bridge cannot start</td>
-<td>Its copied configuration uses <code>npx</code> and <code>mcp-remote</code>; check the client&#39;s local process error and that its environment can launch <code>npx</code>. This is not a standalone Sqlward MCP package.</td>
+<td>Its copied configuration uses <code>npx</code> and <code>mcp-remote</code>; check the client&#39;s local process error and that its environment can launch <code>npx</code>. This is not a standalone Gridbolt MCP package.</td>
 </tr>
 <tr>
 <td>GUI works but the agent does not</td>

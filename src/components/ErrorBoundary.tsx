@@ -11,7 +11,7 @@ export function ErrorFallback({ message }: { message: string }) {
       <div className="w-[420px] rounded-[var(--radius)] border border-border bg-surface p-5 shadow-[var(--shadow-pop)]">
         <div className="mb-1 text-[13px] font-semibold text-text">Something went wrong</div>
         <p className="mb-3 text-[11.5px] leading-relaxed text-muted">
-          Sqlward hit an unexpected error. Nothing in your database was touched — reloading
+          Gridbolt hit an unexpected error. Nothing in your database was touched — reloading
           starts a fresh window. The details are in the app log.
         </p>
         <pre className="mb-4 max-h-40 overflow-auto rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1.5 font-mono text-[11px] leading-relaxed text-danger whitespace-pre-wrap break-words">

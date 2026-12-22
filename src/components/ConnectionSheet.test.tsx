@@ -277,7 +277,7 @@ describe("ConnectionSheet compatible-database picker", () => {
     expect(sel).not.toContain("CockroachDB");
     expect(sel).not.toContain("optgroup");
     expect(sel).not.toContain("Or a compatible database…");
-    expect(h).toContain("Sqlward checks the server on connect and fills this in if the server identifies itself.");
+    expect(h).toContain("Gridbolt checks the server on connect and fills this in if the server identifies itself.");
     expect(picker(html({ mode: "edit", form: { ...base.form, name: "shop" } }))).toContain(">Plain PostgreSQL</option>");
   });
 

@@ -1,13 +1,13 @@
 # Packaging and Installation
 
-Sqlward packages native desktop installers with Tauri v2 for macOS, Linux, and Windows.
+Gridbolt packages native desktop installers with Tauri v2 for macOS, Linux, and Windows.
 
-## Installing Sqlward
+## Installing Gridbolt
 
 ### macOS (Apple Silicon)
 
-- Download `Sqlward_<version>_aarch64.dmg`.
-- Quit any running Sqlward instance, open the DMG, and drag **Sqlward** into **Applications**.
+- Download `Gridbolt_<version>_aarch64.dmg`.
+- Quit any running Gridbolt instance, open the DMG, and drag **Gridbolt** into **Applications**.
 - Unsigned preview builds are not notarized by Apple; approve opening via **System Settings → Privacy & Security → Open Anyway** if prompted.
 
 ### Linux (`.deb`, `.rpm`, `.AppImage`)
@@ -15,7 +15,7 @@ Sqlward packages native desktop installers with Tauri v2 for macOS, Linux, and W
 #### Debian / Ubuntu (`.deb`)
 
 ```sh
-sudo apt install ./Sqlward_<version>_<arch>.deb
+sudo apt install ./Gridbolt_<version>_<arch>.deb
 ```
 
 Using `apt install ./…` automatically resolves runtime dependencies (`webkit2gtk`, `gtk3`, `appindicator`, `dbus`).
@@ -23,24 +23,24 @@ Using `apt install ./…` automatically resolves runtime dependencies (`webkit2g
 #### Fedora / RHEL-family (`.rpm`)
 
 ```sh
-sudo dnf install ./Sqlward-<version>-1.<arch>.rpm
+sudo dnf install ./Gridbolt-<version>-1.<arch>.rpm
 ```
 
 #### AppImage (distro-agnostic)
 
 ```sh
-chmod +x Sqlward_<version>_<arch>.AppImage
-./Sqlward_<version>_<arch>.AppImage
+chmod +x Gridbolt_<version>_<arch>.AppImage
+./Gridbolt_<version>_<arch>.AppImage
 ```
 
 On minimal distributions without FUSE 2, either install `libfuse2` / `fuse2` or run with `--appimage-extract-and-run`.
 
-> **Keyring / Secret Service note:** Sqlward stores database passwords, SSH secrets, AI keys, and MCP tokens in the OS keychain via the FreeDesktop Secret Service API (`org.freedesktop.secrets`). On minimal window managers without GNOME Keyring or KWallet running, install and start a Secret Service daemon (e.g. `gnome-keyring-daemon`).
+> **Keyring / Secret Service note:** Gridbolt stores database passwords, SSH secrets, AI keys, and MCP tokens in the OS keychain via the FreeDesktop Secret Service API (`org.freedesktop.secrets`). On minimal window managers without GNOME Keyring or KWallet running, install and start a Secret Service daemon (e.g. `gnome-keyring-daemon`).
 
 ### Windows (`-setup.exe`, `.msi`)
 
-- **NSIS installer (`Sqlward_<version>_x64-setup.exe`):** recommended for most users. Installs per-user into `%LOCALAPPDATA%\Sqlward` (no admin prompt, supports `/S` silent install/uninstall) and checks for the Microsoft Edge WebView2 runtime (downloading the bootstrapper if missing).
-- **MSI installer (`Sqlward_<version>_x64_en-US.msi`):** intended for per-machine and managed/enterprise deployments.
+- **NSIS installer (`Gridbolt_<version>_x64-setup.exe`):** recommended for most users. Installs per-user into `%LOCALAPPDATA%\Gridbolt` (no admin prompt, supports `/S` silent install/uninstall) and checks for the Microsoft Edge WebView2 runtime (downloading the bootstrapper if missing).
+- **MSI installer (`Gridbolt_<version>_x64_en-US.msi`):** intended for per-machine and managed/enterprise deployments.
 - Preview builds are currently unsigned, so Windows SmartScreen may warn before running the installer.
 
 ## Building and Verifying Packages Locally with Docker
@@ -69,7 +69,7 @@ scripts/docker-build-test.sh linux --platform linux/amd64
 Artifacts and checksums are written to `dist-packages/` (gitignored):
 
 - `dist-packages/linux/` — `.deb`, `.rpm`, `.AppImage`, `SHA256SUMS.txt`
-- `dist-packages/windows/` — `*-setup.exe`, `Sqlward.exe`, `SHA256SUMS.txt`
+- `dist-packages/windows/` — `*-setup.exe`, `Gridbolt.exe`, `SHA256SUMS.txt`
 
 ### What the verifiers check
 
@@ -83,7 +83,7 @@ Artifacts and checksums are written to `dist-packages/` (gitignored):
   - Extracts and smoke-tests the `.AppImage` with `--appimage-extract`.
 - **`scripts/verify-windows-installer.sh`**:
   - Checks PE/NSIS executable signature, size, and SHA-256.
-  - Extracts the NSIS payload with `7z` and verifies `Sqlward.exe` is a PE32+ AMD64 binary using the `IMAGE_SUBSYSTEM_WINDOWS_GUI` subsystem with a `.rsrc` section.
+  - Extracts the NSIS payload with `7z` and verifies `Gridbolt.exe` is a PE32+ AMD64 binary using the `IMAGE_SUBSYSTEM_WINDOWS_GUI` subsystem with a `.rsrc` section.
   - Verifies bundled license files (`LICENSE`, `NOTICE`, `LICENSE-EXCEPTIONS.md`) are included.
 
 ### GitHub Actions Release Pipeline

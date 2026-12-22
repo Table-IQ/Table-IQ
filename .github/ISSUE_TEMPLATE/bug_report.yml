@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible bug in Sqlward using synthetic data.
+description: Report a reproducible bug in Gridbolt using synthetic data.
 title: "[Bug]: "
 body:
   - type: markdown
@@ -8,7 +8,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Sqlward version and OS/architecture
+      label: Gridbolt version and OS/architecture
       placeholder: "0.9.0; macOS Apple Silicon / Windows x64 / Linux AppImage"
     validations:
       required: true

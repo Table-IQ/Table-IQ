@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a workflow or capability Sqlward should improve.
+description: Suggest a workflow or capability Gridbolt should improve.
 title: "[Feature]: "
 body:
   - type: textarea

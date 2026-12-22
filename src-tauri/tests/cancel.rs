@@ -12,10 +12,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     mysql::MySqlDriver, postgres::PgDriver, CancelToken, DriverError, SqlDriver,
 };
-use sqlward_lib::ipc::connect::{cancel_all_for, ckey};
+use gridbolt_lib::ipc::connect::{cancel_all_for, ckey};
 
 #[tokio::test]
 async fn pg_cancel_interrupts_long_query() {

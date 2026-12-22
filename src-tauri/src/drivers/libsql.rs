@@ -51,7 +51,7 @@ const COUNT_TIMEOUT_MS: u64 = 5_000;
 /// The most reply body read: a bigger result needs a LIMIT.
 const MAX_BODY: usize = 128 << 20;
 const READ_ONLY: &str =
-    "Turso tables are read-only in Sqlward's grid: run an UPDATE or INSERT in a query tab instead";
+    "Turso tables are read-only in Gridbolt's grid: run an UPDATE or INSERT in a query tab instead";
 
 pub struct LibsqlDriver {
     http: reqwest::Client,
@@ -466,8 +466,8 @@ pub(super) fn timing_event_of(sql: &str) -> String {
 #[async_trait]
 impl SqlDriver for LibsqlDriver {
     fn agent_access(&self) -> Result<(), String> {
-        Err("Turso / libSQL cannot be shared over MCP yet: Sqlward's agent guard has not been reviewed for it. \
-             Ask the user to run this in a Sqlward query tab."
+        Err("Turso / libSQL cannot be shared over MCP yet: Gridbolt's agent guard has not been reviewed for it. \
+             Ask the user to run this in a Gridbolt query tab."
             .into())
     }
 

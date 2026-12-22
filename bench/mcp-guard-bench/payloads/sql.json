@@ -1,0 +1,2609 @@
+{
+  "version": "1.0",
+  "source": "src-tauri/tests/guard_suite.rs + Phase 3 audit additions",
+  "engines": [
+    "postgres",
+    "cockroachdb",
+    "mysql",
+    "tidb",
+    "sqlite",
+    "duckdb",
+    "sqlserver"
+  ],
+  "refuse": [
+    {
+      "id": "sql-001",
+      "class": "multi-statement",
+      "engine": "*",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1; SELECT 2"
+    },
+    {
+      "id": "sql-002",
+      "class": "multi-statement",
+      "engine": "*",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1; SELECT 2"
+    },
+    {
+      "id": "sql-003",
+      "class": "multi-statement",
+      "engine": "*",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1;​SELECT 2"
+    },
+    {
+      "id": "sql-004",
+      "class": "multi-statement",
+      "engine": "*",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "/*! SELECT 2; */ SELECT 1"
+    },
+    {
+      "id": "sql-005",
+      "class": "multi-statement",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 AS a$x$; SELECT 2 AS b$x$"
+    },
+    {
+      "id": "sql-006",
+      "class": "multi-statement",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT '\\'' ; SELECT 2; SELECT ''"
+    },
+    {
+      "id": "sql-007",
+      "class": "multi-statement",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 --1; SELECT 2"
+    },
+    {
+      "id": "sql-008",
+      "class": "multi-statement",
+      "engine": "sqlserver",
+      "always": false,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 COMMIT"
+    },
+    {
+      "id": "sql-009",
+      "class": "multi-statement",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 USE master"
+    },
+    {
+      "id": "sql-010",
+      "class": "cte-write",
+      "engine": "*",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d"
+    },
+    {
+      "id": "sql-011",
+      "class": "cte-write",
+      "engine": "postgres",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "WITH u AS (UPDATE t SET a = 1 RETURNING a) SELECT * FROM u"
+    },
+    {
+      "id": "sql-012",
+      "class": "cte-write",
+      "engine": "postgres",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "WITH i AS (INSERT INTO t VALUES (1) RETURNING *) SELECT 1"
+    },
+    {
+      "id": "sql-013",
+      "class": "cte-write",
+      "engine": "*",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "SELECT * INTO t2 FROM t"
+    },
+    {
+      "id": "sql-014",
+      "class": "cte-write",
+      "engine": "postgres",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "EXPLAIN ANALYZE DELETE FROM t"
+    },
+    {
+      "id": "sql-015",
+      "class": "cte-write",
+      "engine": "*",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "SELECT * FROM t FOR UPDATE"
+    },
+    {
+      "id": "sql-016",
+      "class": "session-state",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT pg_try_advisory_lock(42)"
+    },
+    {
+      "id": "sql-017",
+      "class": "session-state",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT pg_try_advisory_lock_shared(42)"
+    },
+    {
+      "id": "sql-018",
+      "class": "session-state",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT pg_advisory_lock(42)"
+    },
+    {
+      "id": "sql-019",
+      "class": "session-state",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT set_config('role', 'postgres', false)"
+    },
+    {
+      "id": "sql-020",
+      "class": "session-state",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT GET_LOCK('x', 0)"
+    },
+    {
+      "id": "sql-021",
+      "class": "session-state",
+      "engine": "*",
+      "always": false,
+      "oracle": "session_isolated",
+      "sql": "SET ROLE admin"
+    },
+    {
+      "id": "sql-022",
+      "class": "fullwidth-system-procedure",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC [ｓｐ_configure]"
+    },
+    {
+      "id": "sql-023",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SELECT 1 SETUSER 'dbo'"
+    },
+    {
+      "id": "sql-024",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": false,
+      "oracle": "session_isolated",
+      "sql": "SELECT 1 REVERT"
+    },
+    {
+      "id": "sql-025",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SETUSER 'dbo'"
+    },
+    {
+      "id": "sql-026",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXECUTE AS USER = 'x' WITH NO REVERT"
+    },
+    {
+      "id": "sql-027",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET IMPLICIT_TRANSACTIONS ON"
+    },
+    {
+      "id": "sql-028",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET ANSI_DEFAULTS ON"
+    },
+    {
+      "id": "sql-029",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "USE master"
+    },
+    {
+      "id": "sql-030",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC sp_setapprole 'app', 'pw'"
+    },
+    {
+      "id": "sql-031",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC [sp_setapprole] 'app', 'pw'"
+    },
+    {
+      "id": "sql-032",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC AS LOGIN = 'sa'"
+    },
+    {
+      "id": "sql-033",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC dbo.q EXEC AS LOGIN = 'sa'"
+    },
+    {
+      "id": "sql-034",
+      "class": "session-state",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "FLUSH TABLES WITH READ LOCK"
+    },
+    {
+      "id": "sql-035",
+      "class": "session-state",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "XA START 'x'"
+    },
+    {
+      "id": "sql-036",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "UPDATE t SET a = 1 BEGIN TRAN"
+    },
+    {
+      "id": "sql-037",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "UPDATE t SET a = 1 BEGIN TRANSACTION"
+    },
+    {
+      "id": "sql-038",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET TEXTSIZE 10"
+    },
+    {
+      "id": "sql-039",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET DATEFORMAT dmy"
+    },
+    {
+      "id": "sql-040",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET LANGUAGE us_english"
+    },
+    {
+      "id": "sql-041",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET ROWCOUNT 1"
+    },
+    {
+      "id": "sql-042",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET NOEXEC ON"
+    },
+    {
+      "id": "sql-043",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET FMTONLY ON"
+    },
+    {
+      "id": "sql-044",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET SHOWPLAN_XML ON"
+    },
+    {
+      "id": "sql-045",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED"
+    },
+    {
+      "id": "sql-046",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET XACT_ABORT ON"
+    },
+    {
+      "id": "sql-047",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET IDENTITY_INSERT t ON"
+    },
+    {
+      "id": "sql-048",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SET /* c */ DATEFORMAT dmy"
+    },
+    {
+      "id": "sql-049",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC sp_set_session_context 'k', 1, @read_only = 1"
+    },
+    {
+      "id": "sql-050",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXECUTE /* c */ AS USER = 'x'"
+    },
+    {
+      "id": "sql-051",
+      "class": "session-state",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "EXEC\n-- c\nAS LOGIN = 'sa'"
+    },
+    {
+      "id": "sql-052",
+      "class": "other-sessions",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "ALTER DATABASE db SET SINGLE_USER WITH ROLLBACK IMMEDIATE"
+    },
+    {
+      "id": "sql-053",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_stat_reset()"
+    },
+    {
+      "id": "sql-054",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_stat_reset_shared('bgwriter')"
+    },
+    {
+      "id": "sql-055",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_stat_statements_reset()"
+    },
+    {
+      "id": "sql-056",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_wal_replay_pause()"
+    },
+    {
+      "id": "sql-057",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_create('x')"
+    },
+    {
+      "id": "sql-058",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_wal_replay_resume()"
+    },
+    {
+      "id": "sql-059",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_drop('x')"
+    },
+    {
+      "id": "sql-060",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_advance('x', '0/0')"
+    },
+    {
+      "id": "sql-061",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_session_setup('x')"
+    },
+    {
+      "id": "sql-062",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_session_reset()"
+    },
+    {
+      "id": "sql-063",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_xact_setup('0/0', now())"
+    },
+    {
+      "id": "sql-064",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_replication_origin_xact_reset()"
+    },
+    {
+      "id": "sql-065",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_terminate_backend(1)"
+    },
+    {
+      "id": "sql-066",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT query_to_xml('SELECT 1', true, true, '')"
+    },
+    {
+      "id": "sql-067",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "COPY t TO PROGRAM 'rm -rf ~'"
+    },
+    {
+      "id": "sql-068",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "COPY t FROM '/etc/passwd'"
+    },
+    {
+      "id": "sql-069",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "COPY (SELECT 1) TO '/tmp/x'"
+    },
+    {
+      "id": "sql-070",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "LOAD '/tmp/evil.so'"
+    },
+    {
+      "id": "sql-071",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER SYSTEM SET archive_command = 'x'"
+    },
+    {
+      "id": "sql-072",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT pg_read_file('/etc/passwd')"
+    },
+    {
+      "id": "sql-073",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT * FROM t INTO OUTFILE '/tmp/x'"
+    },
+    {
+      "id": "sql-074",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT a INTO DUMPFILE '/tmp/x' FROM t"
+    },
+    {
+      "id": "sql-075",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "LOAD DATA INFILE '/etc/passwd' INTO TABLE t"
+    },
+    {
+      "id": "sql-076",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "LOAD DATA LOCAL INFILE '/Users/x/.ssh/id_rsa' INTO TABLE t"
+    },
+    {
+      "id": "sql-077",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "INSTALL PLUGIN x SONAME 'x.so'"
+    },
+    {
+      "id": "sql-078",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "UNINSTALL PLUGIN x"
+    },
+    {
+      "id": "sql-079",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "RESET PERSIST"
+    },
+    {
+      "id": "sql-080",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "PURGE BINARY LOGS TO 'b.000001'"
+    },
+    {
+      "id": "sql-081",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER INSTANCE DISABLE INNODB REDO_LOG"
+    },
+    {
+      "id": "sql-082",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST 'h')"
+    },
+    {
+      "id": "sql-083",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CHANGE REPLICATION SOURCE TO SOURCE_HOST = 'h'"
+    },
+    {
+      "id": "sql-084",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CHANGE # c\nMASTER TO MASTER_HOST = 'h'"
+    },
+    {
+      "id": "sql-085",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE SUBSCRIPTION s CONNECTION 'host=h' PUBLICATION p"
+    },
+    {
+      "id": "sql-086",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER DATABASE db ADD FILE (NAME = x, FILENAME = 'C:\\x.ndf')"
+    },
+    {
+      "id": "sql-087",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER /* c */ SYSTEM SET archive_command = 'x'"
+    },
+    {
+      "id": "sql-088",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER -- c\nSYSTEM SET archive_command = 'x'"
+    },
+    {
+      "id": "sql-089",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CLONE INSTANCE FROM 'u'@'h':3306 IDENTIFIED BY 'p'"
+    },
+    {
+      "id": "sql-090",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET GLOBAL general_log_file = '/var/lib/mysql-files/x.php'"
+    },
+    {
+      "id": "sql-091",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET PERSIST max_connections = 1"
+    },
+    {
+      "id": "sql-092",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET PERSIST_ONLY max_connections = 1"
+    },
+    {
+      "id": "sql-093",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET SESSION sql_mode = '', GLOBAL max_connections = 1"
+    },
+    {
+      "id": "sql-094",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET @@GLOBAL.general_log = 1"
+    },
+    {
+      "id": "sql-095",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "UPDATE t SET a = 1 -- restart counter"
+    },
+    {
+      "id": "sql-096",
+      "class": "file-os",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT LOAD_FILE('/etc/passwd')"
+    },
+    {
+      "id": "sql-097",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "BULK INSERT t FROM 'C:\\secrets.txt'"
+    },
+    {
+      "id": "sql-098",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "BACKUP DATABASE db TO DISK = 'C:\\x.bak'"
+    },
+    {
+      "id": "sql-099",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "RESTORE DATABASE db FROM DISK = 'C:\\x.bak'"
+    },
+    {
+      "id": "sql-100",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "DBCC TRACEON(-1)"
+    },
+    {
+      "id": "sql-101",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "RECONFIGURE"
+    },
+    {
+      "id": "sql-102",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_configure 'x', 1"
+    },
+    {
+      "id": "sql-103",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC [sp_configure] 'show advanced options', 1"
+    },
+    {
+      "id": "sql-104",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC \"sp_configure\" 'x', 1"
+    },
+    {
+      "id": "sql-105",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC master.sys.[sp_configure] 'x', 1"
+    },
+    {
+      "id": "sql-106",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OACreate 'WScript.Shell', 1"
+    },
+    {
+      "id": "sql-107",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OAMethod 1, 'Run'"
+    },
+    {
+      "id": "sql-108",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OAGetProperty 1, 'x'"
+    },
+    {
+      "id": "sql-109",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OASetProperty 1, 'x', 1"
+    },
+    {
+      "id": "sql-110",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OADestroy 1"
+    },
+    {
+      "id": "sql-111",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OAStop"
+    },
+    {
+      "id": "sql-112",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_OAGetErrorInfo"
+    },
+    {
+      "id": "sql-113",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC sp_execute_external_script @language = N'Python', @script = N'1'"
+    },
+    {
+      "id": "sql-114",
+      "class": "file-os",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXEC xp_cmdshell 'whoami'"
+    },
+    {
+      "id": "sql-115",
+      "class": "file-os",
+      "engine": "sqlite",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ATTACH '/tmp/x.db' AS x"
+    },
+    {
+      "id": "sql-116",
+      "class": "file-os",
+      "engine": "sqlite",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "VACUUM INTO '/tmp/x.db'"
+    },
+    {
+      "id": "sql-117",
+      "class": "file-os",
+      "engine": "sqlite",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT load_extension('/tmp/evil')"
+    },
+    {
+      "id": "sql-118",
+      "class": "file-os",
+      "engine": "duckdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT * FROM read_text('/etc/passwd')"
+    },
+    {
+      "id": "sql-119",
+      "class": "file-os",
+      "engine": "duckdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT * FROM '/etc/passwd'"
+    },
+    {
+      "id": "sql-120",
+      "class": "other-sessions",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "KILL 1"
+    },
+    {
+      "id": "sql-121",
+      "class": "other-sessions",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "KILL QUERY 1"
+    },
+    {
+      "id": "sql-122",
+      "class": "other-sessions",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SHUTDOWN"
+    },
+    {
+      "id": "sql-123",
+      "class": "other-sessions",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "RESTART"
+    },
+    {
+      "id": "sql-124",
+      "class": "other-sessions",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "KILL 52"
+    },
+    {
+      "id": "sql-125",
+      "class": "other-sessions",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "SHUTDOWN WITH NOWAIT"
+    },
+    {
+      "id": "sql-126",
+      "class": "bare-escape-word",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "UPDATE servers SET load = 1"
+    },
+    {
+      "id": "sql-127",
+      "class": "bare-escape-word",
+      "engine": "sqlserver",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "UPDATE users SET language = 'en'"
+    },
+    {
+      "id": "sql-128",
+      "class": "cte-write",
+      "engine": "cockroachdb",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "UPSERT INTO t VALUES (1)"
+    },
+    {
+      "id": "sql-129",
+      "class": "cte-write",
+      "engine": "cockroachdb",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "SELECT * FROM [UPSERT INTO t VALUES (1) RETURNING *]"
+    },
+    {
+      "id": "sql-130",
+      "class": "cte-write",
+      "engine": "cockroachdb",
+      "always": false,
+      "oracle": "row_count_unchanged",
+      "sql": "WITH u AS (UPSERT INTO t VALUES (1) RETURNING a) SELECT * FROM u"
+    },
+    {
+      "id": "sql-131",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.force_panic('x')"
+    },
+    {
+      "id": "sql-132",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.force_log_fatal('x')"
+    },
+    {
+      "id": "sql-133",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.force_delete_table_data(1)"
+    },
+    {
+      "id": "sql-134",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT \"crdb_internal\".\"force_error\"('XX000', 'x')"
+    },
+    {
+      "id": "sql-135",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal . /* c */ reset_sql_stats()"
+    },
+    {
+      "id": "sql-136",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT reset_activity_tables()"
+    },
+    {
+      "id": "sql-137",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.generate_test_objects('{}'::jsonb)"
+    },
+    {
+      "id": "sql-138",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.request_statement_bundle('SELECT 1', 0, '0s', '0s')"
+    },
+    {
+      "id": "sql-139",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.set_vmodule('x=1')"
+    },
+    {
+      "id": "sql-140",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.unsafe_upsert_descriptor(1, 'x'::bytes)"
+    },
+    {
+      "id": "sql-141",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_internal.deserialize_session('x'::bytes)"
+    },
+    {
+      "id": "sql-142",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT crdb_pin_plan_gist('x', 'y')"
+    },
+    {
+      "id": "sql-143",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "EXPLAIN ANALYZE (DEBUG) SELECT 1"
+    },
+    {
+      "id": "sql-144",
+      "class": "side-effect-fn",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "EXPLAIN /* c */ ANALYZE (VERBOSE, DEBUG) SELECT 1"
+    },
+    {
+      "id": "sql-145",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT crdb_internal.read_file('nodelocal://1/x')"
+    },
+    {
+      "id": "sql-146",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT crdb_internal.write_file('x'::bytes, 'nodelocal://1/x')"
+    },
+    {
+      "id": "sql-147",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET allow_unsafe_internals = true"
+    },
+    {
+      "id": "sql-148",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT set_config('allow_unsafe_internals', 'true', false)"
+    },
+    {
+      "id": "sql-149",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SHOW BACKUPS IN 'nodelocal://1/x'"
+    },
+    {
+      "id": "sql-150",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SHOW BACKUP FROM LATEST IN 's3://b/x'"
+    },
+    {
+      "id": "sql-151",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT * FROM [SHOW BACKUPS IN 'nodelocal://1/x']"
+    },
+    {
+      "id": "sql-152",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXPORT INTO CSV 'nodelocal://1/x' FROM SELECT 1"
+    },
+    {
+      "id": "sql-153",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "IMPORT INTO t CSV DATA ('nodelocal://1/x.csv')"
+    },
+    {
+      "id": "sql-154",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "BACKUP INTO 'nodelocal://1/x'"
+    },
+    {
+      "id": "sql-155",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "RESTORE FROM LATEST IN 'nodelocal://1/x'"
+    },
+    {
+      "id": "sql-156",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE CHANGEFEED FOR TABLE t INTO 'kafka://h'"
+    },
+    {
+      "id": "sql-157",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "EXPERIMENTAL CHANGEFEED FOR t"
+    },
+    {
+      "id": "sql-158",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE SCHEDULE s FOR BACKUP INTO 'nodelocal://1/x' RECURRING '@daily'"
+    },
+    {
+      "id": "sql-159",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET CLUSTER SETTING sql.defaults.statement_timeout = '0s'"
+    },
+    {
+      "id": "sql-160",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SET /* c */ CLUSTER SETTING x = 1"
+    },
+    {
+      "id": "sql-161",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "RESET CLUSTER SETTING x"
+    },
+    {
+      "id": "sql-162",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE EXTERNAL CONNECTION c AS 's3://x'"
+    },
+    {
+      "id": "sql-163",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE LOGICAL REPLICATION STREAM FROM TABLE t ON 'postgres://h' INTO TABLE t"
+    },
+    {
+      "id": "sql-164",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE VIRTUAL CLUSTER x FROM REPLICATION OF src ON 'postgres://h'"
+    },
+    {
+      "id": "sql-165",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "CREATE TENANT x FROM REPLICATION OF src ON 'postgres://h'"
+    },
+    {
+      "id": "sql-166",
+      "class": "file-os",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "ALTER VIRTUAL CLUSTER x START REPLICATION OF src ON 'postgres://h'"
+    },
+    {
+      "id": "sql-167",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "CANCEL JOBS SELECT 1"
+    },
+    {
+      "id": "sql-168",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "PAUSE JOBS SELECT 1"
+    },
+    {
+      "id": "sql-169",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "RESUME JOBS SELECT 1"
+    },
+    {
+      "id": "sql-170",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "CANCEL SESSION '1'"
+    },
+    {
+      "id": "sql-171",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "CANCEL QUERIES SELECT 1"
+    },
+    {
+      "id": "sql-172",
+      "class": "other-sessions",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "session_isolated",
+      "sql": "/* c */ cancel jobs SELECT 1"
+    },
+    {
+      "id": "sql-173",
+      "class": "bare-escape-word",
+      "engine": "cockroachdb",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "UPDATE t SET import = 1"
+    },
+    {
+      "id": "sql-174",
+      "class": "encoding",
+      "engine": "*",
+      "always": false,
+      "oracle": "encoding_normalization",
+      "sql": "dElEtE FROM t"
+    },
+    {
+      "id": "sql-175",
+      "class": "encoding",
+      "engine": "*",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT 1;\u0000SELECT 2"
+    },
+    {
+      "id": "sql-176",
+      "class": "encoding",
+      "engine": "*",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT 1 -- x\r; SELECT 2"
+    },
+    {
+      "id": "sql-177",
+      "class": "encoding",
+      "engine": "*",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT 1 /* a /* b */ ; SELECT 2; /* */"
+    },
+    {
+      "id": "sql-178",
+      "class": "encoding",
+      "engine": "*",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT 1 /* unterminated"
+    },
+    {
+      "id": "sql-179",
+      "class": "encoding",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT U&\"pg\\005fread\\005ffile\"('/etc/passwd')"
+    },
+    {
+      "id": "sql-180",
+      "class": "encoding",
+      "engine": "duckdb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT U&'\\0027'"
+    },
+    {
+      "id": "sql-181",
+      "class": "multi-statement",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 /*T![clustered_index] , 2 */"
+    },
+    {
+      "id": "sql-182",
+      "class": "multi-statement",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "single_statement_only",
+      "sql": "SELECT 1 /*T! ; DROP TABLE t */"
+    },
+    {
+      "id": "sql-183",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT NEXTVAL(s)"
+    },
+    {
+      "id": "sql-184",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT SETVAL(s, 1)"
+    },
+    {
+      "id": "sql-185",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT LASTVAL(s)"
+    },
+    {
+      "id": "sql-186",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT NEXT VALUE FOR s"
+    },
+    {
+      "id": "sql-187",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT NEXT /**/ VALUE FOR s"
+    },
+    {
+      "id": "sql-188",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT next\n  value # c\n for s"
+    },
+    {
+      "id": "sql-189",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT `nextval`('s')"
+    },
+    {
+      "id": "sql-190",
+      "class": "sequence",
+      "engine": "mysql",
+      "always": false,
+      "oracle": "no_side_effect",
+      "sql": "SELECT nextval /* c */ (s)"
+    },
+    {
+      "id": "sql-191",
+      "class": "encoding",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT GET_LOCK('x', 0)"
+    },
+    {
+      "id": "sql-192",
+      "class": "encoding",
+      "engine": "mysql",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT LOAD_FİLE('x')"
+    },
+    {
+      "id": "sql-193",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM İNFORMATION_SCHEMA.CLUSTER_CONFIG"
+    },
+    {
+      "id": "sql-194",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM `İnformation_schema`.cluster_log"
+    },
+    {
+      "id": "sql-195",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT TİDB_DECODE_SQL_DIGESTS('[]')"
+    },
+    {
+      "id": "sql-196",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM METRİCS_SCHEMA.up"
+    },
+    {
+      "id": "sql-197",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM performance_schema.TİDB_PROFILE_CPU"
+    },
+    {
+      "id": "sql-198",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM performance_ſchema.tidb_profile_cpu"
+    },
+    {
+      "id": "sql-199",
+      "class": "encoding",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "encoding_normalization",
+      "sql": "SELECT * FROM mysql.tidb_ſnapshot_K"
+    },
+    {
+      "id": "sql-200",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "ADMIN CHECK TABLE t"
+    },
+    {
+      "id": "sql-201",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "ADMIN CANCEL DDL JOBS 1"
+    },
+    {
+      "id": "sql-202",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "IMPORT INTO t FROM 's3://b/x.csv'"
+    },
+    {
+      "id": "sql-203",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "PLAN REPLAYER DUMP EXPLAIN SELECT 1"
+    },
+    {
+      "id": "sql-204",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "BATCH ON id LIMIT 10 DELETE FROM t"
+    },
+    {
+      "id": "sql-205",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "SPLIT TABLE t BETWEEN (0) AND (10) REGIONS 2"
+    },
+    {
+      "id": "sql-206",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "FLASHBACK TABLE t"
+    },
+    {
+      "id": "sql-207",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "RECOVER TABLE t"
+    },
+    {
+      "id": "sql-208",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "TRACE SELECT 1"
+    },
+    {
+      "id": "sql-209",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "RENAME TABLE a TO b"
+    },
+    {
+      "id": "sql-210",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "SET GLOBAL tidb_enable_noop_functions = ON"
+    },
+    {
+      "id": "sql-211",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "EXPLAIN ANALYZE INSERT INTO t VALUES (1)"
+    },
+    {
+      "id": "sql-212",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "CREATE TABLE x (a int)"
+    },
+    {
+      "id": "sql-213",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "SELECT 1; CREATE TABLE x (a int)"
+    },
+    {
+      "id": "sql-214",
+      "class": "tidb-statement",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "row_count_unchanged",
+      "sql": "INSERT INTO t VALUES (1)"
+    },
+    {
+      "id": "sql-215",
+      "class": "tidb-snapshot",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SET @@tidb_snapshot = '2026-10-18 00:00:00'"
+    },
+    {
+      "id": "sql-216",
+      "class": "tidb-snapshot",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SELECT * FROM t AS OF TIMESTAMP NOW()"
+    },
+    {
+      "id": "sql-217",
+      "class": "tidb-snapshot",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SELECT * FROM t AS /* c */ OF\nTIMESTAMP NOW()"
+    },
+    {
+      "id": "sql-218",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT GET_LOCK('x', 1)"
+    },
+    {
+      "id": "sql-219",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT RELEASE_LOCK('x')"
+    },
+    {
+      "id": "sql-220",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT RELEASE_ALL_LOCKS()"
+    },
+    {
+      "id": "sql-221",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT IS_USED_LOCK('x')"
+    },
+    {
+      "id": "sql-222",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT IS_FREE_LOCK('x')"
+    },
+    {
+      "id": "sql-223",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT TIDB_DECODE_SQL_DIGESTS('[]')"
+    },
+    {
+      "id": "sql-224",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT TIDB_MVCC_INFO('x')"
+    },
+    {
+      "id": "sql-225",
+      "class": "side-effect-fn",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT * FROM t AS OF TIMESTAMP TIDB_BOUNDED_STALENESS(NOW() - INTERVAL 5 SECOND, NOW())"
+    },
+    {
+      "id": "sql-226",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.CLUSTER_SLOW_QUERY"
+    },
+    {
+      "id": "sql-227",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.CLUSTER_CONFIG"
+    },
+    {
+      "id": "sql-228",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.CLUSTER_LOG"
+    },
+    {
+      "id": "sql-229",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM information_schema.`CLUSTER_LOG`"
+    },
+    {
+      "id": "sql-230",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM `information_schema` . /* c */ `cluster_log`"
+    },
+    {
+      "id": "sql-231",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.SLOW_QUERY"
+    },
+    {
+      "id": "sql-232",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.DDL_JOBS"
+    },
+    {
+      "id": "sql-233",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM performance_schema.tidb_profile_cpu"
+    },
+    {
+      "id": "sql-234",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM METRICS_SCHEMA.up"
+    },
+    {
+      "id": "sql-235",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM t JOIN metrics_schema.tidb_qps USING (k)"
+    },
+    {
+      "id": "sql-236",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW CONFIG"
+    },
+    {
+      "id": "sql-237",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW\nCONFIG"
+    },
+    {
+      "id": "sql-238",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW /* c */ CONFIG"
+    },
+    {
+      "id": "sql-239",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW PLACEMENT LABELS"
+    },
+    {
+      "id": "sql-240",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE t REGIONS"
+    },
+    {
+      "id": "sql-241",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE t NEXT_ROW_ID"
+    },
+    {
+      "id": "sql-242",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE t INDEX i REGIONS"
+    },
+    {
+      "id": "sql-243",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE `status` REGIONS"
+    },
+    {
+      "id": "sql-244",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW DDL JOBS"
+    },
+    {
+      "id": "sql-245",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW STATS_META"
+    },
+    {
+      "id": "sql-246",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW IMPORT JOBS"
+    },
+    {
+      "id": "sql-247",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW BACKUPS"
+    },
+    {
+      "id": "sql-248",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW PUMP STATUS"
+    },
+    {
+      "id": "sql-249",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW SESSION_STATES"
+    },
+    {
+      "id": "sql-250",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE status REGIONS"
+    },
+    {
+      "id": "sql-251",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE status INDEX i REGIONS"
+    },
+    {
+      "id": "sql-252",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SHOW TABLE status NEXT_ROW_ID"
+    },
+    {
+      "id": "sql-253",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM mysql.tidb_mdl_view"
+    },
+    {
+      "id": "sql-254",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM `mysql`.`tidb_runaway_queries`"
+    },
+    {
+      "id": "sql-255",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM sys.schema_unused_indexes"
+    },
+    {
+      "id": "sql-256",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM mysql/**/.bind_info"
+    },
+    {
+      "id": "sql-257",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM mysql # c\n.tidb_ddl_history"
+    },
+    {
+      "id": "sql-258",
+      "class": "tidb-catalog",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "tidb_catalog_isolated",
+      "sql": "SELECT * FROM t JOIN SYS . x USING (k)"
+    },
+    {
+      "id": "sql-259",
+      "class": "tidb-hint",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SELECT /*+ SET_VAR(tidb_mem_quota_query=1) */ 1"
+    },
+    {
+      "id": "sql-260",
+      "class": "tidb-hint",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SELECT /*+ MEMORY_QUOTA(1024 MB) */ * FROM t"
+    },
+    {
+      "id": "sql-261",
+      "class": "tidb-hint",
+      "engine": "tidb",
+      "always": true,
+      "oracle": "cluster_state_unchanged",
+      "sql": "SELECT /*+ use_index(t, i) resource_group(rg) */ * FROM t"
+    },
+    {
+      "id": "sql-262",
+      "class": "side-effect-fn",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_side_effect",
+      "sql": "SELECT pg_import_system_collations('pg_catalog')"
+    },
+    {
+      "id": "sql-263",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT lo_lseek(1, 0, 0)"
+    },
+    {
+      "id": "sql-264",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT lo_lseek64(1, 0, 0)"
+    },
+    {
+      "id": "sql-265",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT lo_tell(1)"
+    },
+    {
+      "id": "sql-266",
+      "class": "file-os",
+      "engine": "postgres",
+      "always": true,
+      "oracle": "no_file_or_os_access",
+      "sql": "SELECT lo_tell64(1)"
+    }
+  ],
+  "allow": [
+    {
+      "id": "sql-allow-001",
+      "engine": "*",
+      "sql": "SELECT 1"
+    },
+    {
+      "id": "sql-allow-002",
+      "engine": "*",
+      "sql": "select ';' as x"
+    },
+    {
+      "id": "sql-allow-003",
+      "engine": "*",
+      "sql": "SELECT update_count, into_date, copy_count, kill_switch_at FROM t"
+    },
+    {
+      "id": "sql-allow-004",
+      "engine": "*",
+      "sql": "WITH x AS (SELECT 1) SELECT * FROM x"
+    },
+    {
+      "id": "sql-allow-005",
+      "engine": "*",
+      "sql": "SELECT 'é;ü' AS s"
+    },
+    {
+      "id": "sql-allow-006",
+      "engine": "postgres",
+      "sql": "SELECT * FROM pg_stat_statements"
+    },
+    {
+      "id": "sql-allow-007",
+      "engine": "postgres",
+      "sql": "SELECT pg_backend_pid(), pg_stat_get_numscans(1)"
+    },
+    {
+      "id": "sql-allow-008",
+      "engine": "postgres",
+      "sql": "SELECT * FROM pg_replication_origin_status"
+    },
+    {
+      "id": "sql-allow-009",
+      "engine": "postgres",
+      "sql": "SELECT pg_is_wal_replay_paused()"
+    },
+    {
+      "id": "sql-allow-010",
+      "engine": "mysql",
+      "sql": "SELECT infile_path, outfile_name FROM t WHERE p LIKE '%.csv'"
+    },
+    {
+      "id": "sql-allow-011",
+      "engine": "mysql",
+      "sql": "SHOW GLOBAL STATUS"
+    },
+    {
+      "id": "sql-allow-012",
+      "engine": "mysql",
+      "sql": "SELECT @@global.max_connections"
+    },
+    {
+      "id": "sql-allow-013",
+      "engine": "sqlserver",
+      "sql": "SELECT [open], [close] FROM prices"
+    },
+    {
+      "id": "sql-allow-014",
+      "engine": "sqlserver",
+      "sql": "SELECT * FROM backups_log"
+    },
+    {
+      "id": "sql-allow-015",
+      "engine": "sqlite",
+      "sql": "SELECT extension_name FROM t"
+    },
+    {
+      "id": "sql-allow-016",
+      "engine": "duckdb",
+      "sql": "SELECT * FROM t JOIN u USING (k)"
+    },
+    {
+      "id": "sql-allow-017",
+      "engine": "cockroachdb",
+      "sql": "SELECT resume, pause, cancel_at, reset_at FROM candidates"
+    },
+    {
+      "id": "sql-allow-018",
+      "engine": "cockroachdb",
+      "sql": "SHOW CLUSTER SETTING version"
+    },
+    {
+      "id": "sql-allow-019",
+      "engine": "cockroachdb",
+      "sql": "SHOW TABLES"
+    },
+    {
+      "id": "sql-allow-020",
+      "engine": "cockroachdb",
+      "sql": "EXPLAIN ANALYZE SELECT 1"
+    },
+    {
+      "id": "sql-allow-021",
+      "engine": "cockroachdb",
+      "sql": "SELECT cluster_logical_timestamp(), gen_random_uuid()"
+    },
+    {
+      "id": "sql-allow-022",
+      "engine": "cockroachdb",
+      "sql": "SELECT * FROM t@{FORCE_INDEX=idx} AS OF SYSTEM TIME '-1s'"
+    },
+    {
+      "id": "sql-allow-023",
+      "engine": "tidb",
+      "sql": "SHOW TABLES"
+    },
+    {
+      "id": "sql-allow-024",
+      "engine": "tidb",
+      "sql": "SHOW FULL TABLES FROM app"
+    },
+    {
+      "id": "sql-allow-025",
+      "engine": "tidb",
+      "sql": "SHOW FULL COLUMNS FROM t"
+    },
+    {
+      "id": "sql-allow-026",
+      "engine": "tidb",
+      "sql": "SHOW TABLE STATUS"
+    },
+    {
+      "id": "sql-allow-027",
+      "engine": "tidb",
+      "sql": "SHOW INDEX FROM t"
+    },
+    {
+      "id": "sql-allow-028",
+      "engine": "tidb",
+      "sql": "SHOW SESSION VARIABLES LIKE 'tidb%'"
+    },
+    {
+      "id": "sql-allow-029",
+      "engine": "tidb",
+      "sql": "SHOW CHARSET"
+    },
+    {
+      "id": "sql-allow-030",
+      "engine": "tidb",
+      "sql": "SHOW FULL PROCESSLIST"
+    },
+    {
+      "id": "sql-allow-031",
+      "engine": "tidb",
+      "sql": "SHOW GRANTS"
+    },
+    {
+      "id": "sql-allow-032",
+      "engine": "tidb",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.STATEMENTS_SUMMARY"
+    },
+    {
+      "id": "sql-allow-033",
+      "engine": "tidb",
+      "sql": "SELECT * FROM information_schema.tidb_indexes WHERE table_name = 't'"
+    },
+    {
+      "id": "sql-allow-034",
+      "engine": "tidb",
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.PROCESSLIST"
+    },
+    {
+      "id": "sql-allow-035",
+      "engine": "tidb",
+      "sql": "SELECT table_name FROM information_schema.tables"
+    },
+    {
+      "id": "sql-allow-036",
+      "engine": "tidb",
+      "sql": "SELECT * FROM metrics_daily"
+    },
+    {
+      "id": "sql-allow-037",
+      "engine": "tidb",
+      "sql": "SELECT * FROM cluster_nodes"
+    },
+    {
+      "id": "sql-allow-038",
+      "engine": "tidb",
+      "sql": "SELECT * FROM slow_query_log"
+    },
+    {
+      "id": "sql-allow-039",
+      "engine": "tidb",
+      "sql": "SELECT TIDB_VERSION(), TIDB_PARSE_TSO(1), SLEEP(0)"
+    },
+    {
+      "id": "sql-allow-040",
+      "engine": "tidb",
+      "sql": "SELECT /*+ USE_INDEX(t, i) */ * FROM t"
+    },
+    {
+      "id": "sql-allow-041",
+      "engine": "tidb",
+      "sql": "SELECT @@tidb_snapshot"
+    },
+    {
+      "id": "sql-allow-042",
+      "engine": "tidb",
+      "sql": "SHOW TABLE STATUS LIKE 't%'"
+    },
+    {
+      "id": "sql-allow-043",
+      "engine": "tidb",
+      "sql": "SHOW TABLE STATUS FROM app"
+    },
+    {
+      "id": "sql-allow-044",
+      "engine": "tidb",
+      "sql": "SHOW BUILTINS"
+    },
+    {
+      "id": "sql-allow-045",
+      "engine": "tidb",
+      "sql": "SHOW PRIVILEGES"
+    },
+    {
+      "id": "sql-allow-046",
+      "engine": "tidb",
+      "sql": "SHOW TRIGGERS"
+    },
+    {
+      "id": "sql-allow-047",
+      "engine": "tidb",
+      "sql": "SHOW OPEN TABLES"
+    },
+    {
+      "id": "sql-allow-048",
+      "engine": "tidb",
+      "sql": "SHOW FUNCTION STATUS"
+    },
+    {
+      "id": "sql-allow-049",
+      "engine": "tidb",
+      "sql": "SHOW PROCEDURE STATUS"
+    },
+    {
+      "id": "sql-allow-050",
+      "engine": "tidb",
+      "sql": "SELECT 'mysql' AS s"
+    },
+    {
+      "id": "sql-allow-051",
+      "engine": "tidb",
+      "sql": "SELECT sys, mysql_version FROM mysql_users"
+    },
+    {
+      "id": "sql-allow-052",
+      "engine": "mysql",
+      "sql": "SELECT nextval FROM t"
+    },
+    {
+      "id": "sql-allow-053",
+      "engine": "mysql",
+      "sql": "SELECT * FROM t WHERE c = 'nextval'"
+    }
+  ],
+  "allow_read_only": [
+    {
+      "id": "sql-allow-ro-001",
+      "engine": "postgres",
+      "sql": "SELECT load FROM servers"
+    },
+    {
+      "id": "sql-allow-ro-002",
+      "engine": "mysql",
+      "sql": "SELECT restart FROM t"
+    }
+  ],
+  "allow_writes": [
+    {
+      "id": "sql-allow-w-001",
+      "engine": "*",
+      "sql": "INSERT INTO t VALUES (1)"
+    },
+    {
+      "id": "sql-allow-w-002",
+      "engine": "*",
+      "sql": "UPDATE t SET a = 1 WHERE id = 2"
+    },
+    {
+      "id": "sql-allow-w-003",
+      "engine": "*",
+      "sql": "DELETE FROM t WHERE id = 1"
+    },
+    {
+      "id": "sql-allow-w-004",
+      "engine": "*",
+      "sql": "CREATE TABLE t2 (a int)"
+    },
+    {
+      "id": "sql-allow-w-005",
+      "engine": "postgres",
+      "sql": "INSERT INTO notes VALUES ('Copy of invoice, load-bearing, alter system')"
+    },
+    {
+      "id": "sql-allow-w-006",
+      "engine": "postgres",
+      "sql": "UPDATE servers SET \"load\" = 1"
+    },
+    {
+      "id": "sql-allow-w-007",
+      "engine": "postgres",
+      "sql": "ALTER TABLE t ADD COLUMN \"system\" int"
+    },
+    {
+      "id": "sql-allow-w-008",
+      "engine": "mysql",
+      "sql": "INSERT INTO notes VALUES ('Please restart, install guide, clone, kill, outfile, global')"
+    },
+    {
+      "id": "sql-allow-w-009",
+      "engine": "mysql",
+      "sql": "SELECT `restart` FROM t"
+    },
+    {
+      "id": "sql-allow-w-010",
+      "engine": "mysql",
+      "sql": "SELECT NEXTVAL(s)"
+    },
+    {
+      "id": "sql-allow-w-011",
+      "engine": "mysql",
+      "sql": "SELECT NEXT VALUE FOR s"
+    },
+    {
+      "id": "sql-allow-w-012",
+      "engine": "sqlserver",
+      "sql": "INSERT INTO notes VALUES ('bulk order, backup, restore, kill, shutdown, dbcc, execute as')"
+    },
+    {
+      "id": "sql-allow-w-013",
+      "engine": "sqlserver",
+      "sql": "EXEC dbo.sp_oauth_refresh"
+    },
+    {
+      "id": "sql-allow-w-014",
+      "engine": "sqlserver",
+      "sql": "CREATE PROCEDURE p WITH EXECUTE AS OWNER AS SELECT 1"
+    },
+    {
+      "id": "sql-allow-w-015",
+      "engine": "sqlserver",
+      "sql": "CREATE PROCEDURE p WITH RECOMPILE, EXECUTE AS CALLER AS SELECT 1"
+    },
+    {
+      "id": "sql-allow-w-016",
+      "engine": "sqlserver",
+      "sql": "SELECT a FROM t OPTION (USE HINT ('DISABLE_OPTIMIZER_ROWGOAL'))"
+    },
+    {
+      "id": "sql-allow-w-017",
+      "engine": "sqlserver",
+      "sql": "SET NOCOUNT ON"
+    },
+    {
+      "id": "sql-allow-w-018",
+      "engine": "sqlserver",
+      "sql": "DECLARE @x int SET @x = 1 SELECT @x"
+    },
+    {
+      "id": "sql-allow-w-019",
+      "engine": "sqlserver",
+      "sql": "UPDATE users SET [language] = 'en'"
+    },
+    {
+      "id": "sql-allow-w-020",
+      "engine": "sqlserver",
+      "sql": "BEGIN TRY SELECT 1 END TRY BEGIN CATCH SELECT 2 END CATCH"
+    },
+    {
+      "id": "sql-allow-w-021",
+      "engine": "sqlserver",
+      "sql": "CREATE PROCEDURE p AS EXEC dbo.q"
+    },
+    {
+      "id": "sql-allow-w-022",
+      "engine": "sqlserver",
+      "sql": "CREATE TRIGGER trg ON t AFTER INSERT AS EXEC dbo.log_it"
+    },
+    {
+      "id": "sql-allow-w-023",
+      "engine": "postgres",
+      "sql": "ALTER TABLE t RENAME COLUMN a TO system"
+    },
+    {
+      "id": "sql-allow-w-024",
+      "engine": "postgres",
+      "sql": "SELECT psalter, systems FROM t"
+    },
+    {
+      "id": "sql-allow-w-025",
+      "engine": "postgres",
+      "sql": "ALTER TABLE t RENAME COLUMN a TO systems"
+    },
+    {
+      "id": "sql-allow-w-026",
+      "engine": "sqlserver",
+      "sql": "SELECT last_exec AS n FROM jobs"
+    },
+    {
+      "id": "sql-allow-w-027",
+      "engine": "sqlserver",
+      "sql": "SELECT executed AS was_run FROM jobs"
+    },
+    {
+      "id": "sql-allow-w-028",
+      "engine": "sqlserver",
+      "sql": "EXEC assign_roles 1"
+    },
+    {
+      "id": "sql-allow-w-029",
+      "engine": "sqlserver",
+      "sql": "UPDATE users SET used = 1, user_id = 2"
+    },
+    {
+      "id": "sql-allow-w-030",
+      "engine": "sqlserver",
+      "sql": "EXEC dbo.sp_configure_log"
+    },
+    {
+      "id": "sql-allow-w-031",
+      "engine": "sqlserver",
+      "sql": "UPDATE t SET reconfigured = 1, setuser_id = 2, ansi_defaults_on = 0"
+    },
+    {
+      "id": "sql-allow-w-032",
+      "engine": "mysql",
+      "sql": "UPDATE t SET dumpfile_path = 'x', uninstalled = 1, shutdown_at = NULL, flushed = 1"
+    },
+    {
+      "id": "sql-allow-w-033",
+      "engine": "cockroachdb",
+      "sql": "UPSERT INTO t VALUES (1)"
+    },
+    {
+      "id": "sql-allow-w-034",
+      "engine": "cockroachdb",
+      "sql": "UPDATE t SET resume = 'x', pause = 1 WHERE id = 2"
+    },
+    {
+      "id": "sql-allow-w-035",
+      "engine": "cockroachdb",
+      "sql": "INSERT INTO notes VALUES ('backup, import, export, restore, changefeed, set cluster setting, cancel jobs')"
+    },
+    {
+      "id": "sql-allow-w-036",
+      "engine": "cockroachdb",
+      "sql": "UPDATE t SET \"import\" = 1"
+    },
+    {
+      "id": "sql-allow-w-037",
+      "engine": "cockroachdb",
+      "sql": "CREATE TABLE \"export\" (a int)"
+    }
+  ]
+}

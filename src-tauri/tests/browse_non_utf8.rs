@@ -13,7 +13,7 @@ use common::live_url;
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use sqlward_lib::drivers::SqlDriver;
+use gridbolt_lib::drivers::SqlDriver;
 
 /// The cell as the grid would show it: `None` is an Arrow null, i.e. a SQL NULL.
 fn cell(b: &RecordBatch, col: &str, row: usize) -> Option<String> {
@@ -25,7 +25,7 @@ fn cell(b: &RecordBatch, col: &str, row: usize) -> Option<String> {
 #[tokio::test]
 async fn sqlite_browse_renders_non_utf8_bytes_as_hex() {
     use sqlx::sqlite::SqlitePoolOptions;
-    use sqlward_lib::drivers::sqlite::SqliteDriver;
+    use gridbolt_lib::drivers::sqlite::SqliteDriver;
 
     let tmp = tempfile::Builder::new().suffix(".db").tempfile().unwrap();
     let url = format!("sqlite://{}?mode=rwc", tmp.path().display());
@@ -51,7 +51,7 @@ async fn sqlite_browse_renders_non_utf8_bytes_as_hex() {
 
 #[tokio::test]
 async fn mysql_browse_renders_non_utf8_bytes_as_hex() {
-    use sqlward_lib::drivers::mysql::MySqlDriver;
+    use gridbolt_lib::drivers::mysql::MySqlDriver;
 
     let Some(url) = live_url("TIQ_MYSQL_URL") else {
         return;
@@ -97,7 +97,7 @@ async fn mysql_browse_renders_non_utf8_bytes_as_hex() {
 /// the query tab reports the identical error, so the two tabs still agree.
 #[tokio::test]
 async fn postgres_refuses_untranscodable_bytes_instead_of_inventing_a_null() {
-    use sqlward_lib::drivers::postgres::PgDriver;
+    use gridbolt_lib::drivers::postgres::PgDriver;
 
     let Some(url) = live_url("TIQ_PG_URL") else {
         return;

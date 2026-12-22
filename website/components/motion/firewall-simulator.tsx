@@ -45,14 +45,14 @@ const SCENARIOS: Scenario[] = [
     bgClass: "bg-danger/10",
   },
   {
-    id: "roadmap",
-    agent: "v0.9 Roadmap Preview (not shipped yet)",
-    tab: "Coming in v0.9",
+    id: "staged",
+    agent: "Codex / Claude Code · MCP (shipped)",
+    tab: "Staged Approval",
     verdict: "PREVIEW",
-    badge: "PLANNED: STAGED ⌘S APPROVAL + PII MASKING",
+    badge: "SHIPPED: STAGED ⌘S APPROVAL + PII MASKING",
     sql: "BEGIN;\nUPDATE \"public\".\"orders\"\nSET \"status\" = 'shipped'\nWHERE \"id\" = 104;\nCOMMIT;",
-    detail: "Planned for Phase 3: route agent write proposals directly into the existing Staged Changes diff bar for human ⌘S Approve/Reject, and redact configured PII columns before MCP serialization.",
-    meta: "Static roadmap preview · not yet enabled in v0.8.17",
+    detail: "Shipped in Phase 3: route valid agent write proposals into the Agent Proposal review bar with a non-executing EXPLAIN preview for human ⌘S Approve/Reject, and mask configured PII columns before response serialization.",
+    meta: "per-connection write_mode + redact.rs glob masking",
     toneClass: "text-warn",
     borderClass: "border-warn/40",
     bgClass: "bg-warn/10",
@@ -68,7 +68,7 @@ export function FirewallSimulator() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="inline-block size-2 rounded-full bg-signal" aria-hidden="true" />
-          <span className="font-mono text-xs text-ink">sqlward-mcp-guard · 127.0.0.1:7431</span>
+          <span className="font-mono text-xs text-ink">gridbolt-mcp-guard · 127.0.0.1:7431</span>
         </div>
         <div role="tablist" aria-label="Firewall scenarios" className="flex flex-wrap gap-1.5">
           {SCENARIOS.map((s, idx) => (

@@ -1,5 +1,5 @@
 name: Feedback
-description: Share how Sqlward worked on a real task or switching from TablePlus/DBeaver.
+description: Share how Gridbolt worked on a real task or switching from TablePlus/DBeaver.
 title: "[Feedback]: "
 labels: []
 body:
@@ -9,7 +9,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Sqlward version and OS
+      label: Gridbolt version and OS
       placeholder: "0.9.0, macOS Apple Silicon"
   - type: input
     id: database
@@ -19,7 +19,7 @@ body:
   - type: textarea
     id: task
     attributes:
-      label: What did you use Sqlward for?
+      label: What did you use Gridbolt for?
   - type: dropdown
     id: outcome
     attributes:
@@ -37,4 +37,4 @@ body:
   - type: input
     id: source
     attributes:
-      label: Where did you hear about Sqlward? (optional)
+      label: Where did you hear about Gridbolt? (optional)

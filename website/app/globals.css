@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Sqlward unified neutral palette (matches desktop app #0F1115 / #FFFFFF grounds; zero blue wash / navy fog). */
+/* Gridbolt unified neutral palette (matches desktop app #0F1115 / #FFFFFF grounds; zero blue wash / navy fog). */
 :root {
   color-scheme: dark;
   --paper: #0f1115;
@@ -12,7 +12,7 @@
   --rule: #2a303a;
   --accent: #e6eef8;
   --accent-ink: #0f1115;
-  --signal: #3dbfb0;
+  --signal: #2fd4f5;
   --ok: #34d399;
   --warn: #fbbf24;
   --danger: #f87171;
@@ -34,7 +34,7 @@
   --rule: #d2d3d6;
   --accent: #202124;
   --accent-ink: #ffffff;
-  --signal: #0b7480;
+  --signal: #006e8c;
   --ok: #047857;
   --warn: #9a5408;
   --danger: #b91c1c;

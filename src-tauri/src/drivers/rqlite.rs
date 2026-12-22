@@ -69,7 +69,7 @@ const MAX_BODY: usize = 64 << 20;
 /// rqlite's HTTP port, for an address typed without one.
 const DEFAULT_PORT: u16 = 4001;
 const READ_ONLY: &str =
-    "rqlite tables are read-only in Sqlward's grid: run an UPDATE or INSERT in a query tab instead";
+    "rqlite tables are read-only in Gridbolt's grid: run an UPDATE or INSERT in a query tab instead";
 /// What `/db/query` answers to a statement that would write.
 const WRITE_REFUSED: &str = "attempt to change database via query operation";
 const NO_SESSIONS: &str = "rqlite runs each statement on its own, so BEGIN, COMMIT, ROLLBACK and SAVEPOINT have \
@@ -315,7 +315,7 @@ impl RqliteDriver {
                     \"query\" permission)"
                 .into(),
             301..=308 => format!(
-                "{} redirected the request (HTTP {status}); Sqlward does not follow redirects: connect to the \
+                "{} redirected the request (HTTP {status}); Gridbolt does not follow redirects: connect to the \
                  address of a node itself",
                 self.host()
             ),
@@ -486,8 +486,8 @@ impl RqliteDriver {
 #[async_trait]
 impl SqlDriver for RqliteDriver {
     fn agent_access(&self) -> Result<(), String> {
-        Err("rqlite cannot be shared over MCP yet: Sqlward's agent guard has not been reviewed for it. \
-             Ask the user to run this in a Sqlward query tab."
+        Err("rqlite cannot be shared over MCP yet: Gridbolt's agent guard has not been reviewed for it. \
+             Ask the user to run this in a Gridbolt query tab."
             .into())
     }
 

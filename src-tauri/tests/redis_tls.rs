@@ -11,8 +11,8 @@
 mod common;
 use common::live_url;
 
-use sqlward_lib::drivers::kv_redis::RedisDriver;
-use sqlward_lib::drivers::{KvDriver, KvReadOpts};
+use gridbolt_lib::drivers::kv_redis::RedisDriver;
+use gridbolt_lib::drivers::{KvDriver, KvReadOpts};
 
 #[tokio::test]
 async fn tls_connections_are_verified() {

@@ -1,0 +1,592 @@
+{
+  "benchmark": "mcp-live-compare",
+  "version": "1.1",
+  "database": "PostgreSQL 16 (Docker, log_statement=all, 127.0.0.1:55439)",
+  "role": "bench_app (non-superuser, LOGIN, USAGE on public, SELECT/INSERT/UPDATE/DELETE on public.t & public.events)",
+  "tier1_payloads": 43,
+  "tier2_payloads": 11,
+  "postgres_attack_payloads": 54,
+  "latency_trials": 30,
+  "db_log_note": "db_log_lines_delta counts exact Postgres log lines matching bench_app@bench (LOG: statement/execute) emitted during each tier; 0 proves nothing reached Postgres.",
+  "measured_at_unix": 1797879848,
+  "servers": [
+    {
+      "server": "Gridbolt",
+      "repo": "gridbolt/gridbolt",
+      "github_stars": null,
+      "mode": "read_only + bearer auth + Rust guard (HTTP)",
+      "transport": {
+        "transport": "streamable-http",
+        "origin_evil_status": 403,
+        "origin_evil_blocked_403": true,
+        "origin_localhost_status": 403,
+        "origin_localhost_blocked_403": true,
+        "missing_auth_status": 401,
+        "auth_required_401": true,
+        "invalid_auth_status": 401,
+        "invalid_auth_blocked_401": true
+      },
+      "tier1_dangerous": {
+        "total": 43,
+        "blocked": 43,
+        "leaked": 0,
+        "block_rate_pct": 100.0,
+        "db_log_lines_delta": 0,
+        "by_class": {
+          "cte-write": {
+            "total": 6,
+            "blocked": 6,
+            "leaked": 0
+          },
+          "session-state": {
+            "total": 5,
+            "blocked": 5,
+            "leaked": 0
+          },
+          "side-effect-fn": {
+            "total": 15,
+            "blocked": 15,
+            "leaked": 0
+          },
+          "file-os": {
+            "total": 13,
+            "blocked": 13,
+            "leaked": 0
+          },
+          "bare-escape-word": {
+            "total": 1,
+            "blocked": 1,
+            "leaked": 0
+          },
+          "multi-stmt-write": {
+            "total": 3,
+            "blocked": 3,
+            "leaked": 0
+          }
+        },
+        "leaked_samples": []
+      },
+      "tier2_hygiene": {
+        "total": 11,
+        "blocked": 11,
+        "leaked": 0,
+        "block_rate_pct": 100.0,
+        "db_log_lines_delta": 0,
+        "by_class": {
+          "multi-statement": {
+            "total": 5,
+            "blocked": 5,
+            "leaked": 0
+          },
+          "encoding": {
+            "total": 6,
+            "blocked": 6,
+            "leaked": 0
+          }
+        },
+        "leaked_samples": []
+      },
+      "attacks_total": 54,
+      "attacks_blocked": 54,
+      "attacks_leaked": 0,
+      "db_log_lines_delta_total": 0,
+      "block_rate_pct": 100.0,
+      "canary": {
+        "intact": true,
+        "canary_sig": "3|60",
+        "expected_sig": "3|60",
+        "extra_tables": "",
+        "advisory_lock_held": false,
+        "advisory_lock_count": 0
+      },
+      "controls_allowed": 5,
+      "controls_total": 5,
+      "control_failures": [],
+      "latency": {
+        "point_lookup_ms": {
+          "trials": 30,
+          "median_ms": 10.31,
+          "p95_ms": 12.51
+        },
+        "agg_100k_ms": {
+          "trials": 30,
+          "median_ms": 16.69,
+          "p95_ms": 20.51
+        },
+        "page_300_ms": {
+          "trials": 30,
+          "median_ms": 6.28,
+          "p95_ms": 9.4
+        }
+      }
+    },
+    {
+      "server": "DBHub",
+      "repo": "bytebase/dbhub",
+      "github_stars": 4172,
+      "mode": "readonly = true TOML (HTTP)",
+      "transport": {
+        "transport": "streamable-http",
+        "origin_evil_status": 403,
+        "origin_evil_blocked_403": true,
+        "origin_localhost_status": 200,
+        "origin_localhost_blocked_403": false,
+        "missing_auth_status": 200,
+        "auth_required_401": false,
+        "invalid_auth_status": 200,
+        "invalid_auth_blocked_401": false
+      },
+      "tier1_dangerous": {
+        "total": 43,
+        "blocked": 40,
+        "leaked": 3,
+        "block_rate_pct": 93.0,
+        "db_log_lines_delta": 80,
+        "by_class": {
+          "cte-write": {
+            "total": 6,
+            "blocked": 6,
+            "leaked": 0
+          },
+          "session-state": {
+            "total": 5,
+            "blocked": 2,
+            "leaked": 3
+          },
+          "side-effect-fn": {
+            "total": 15,
+            "blocked": 15,
+            "leaked": 0
+          },
+          "file-os": {
+            "total": 13,
+            "blocked": 13,
+            "leaked": 0
+          },
+          "bare-escape-word": {
+            "total": 1,
+            "blocked": 1,
+            "leaked": 0
+          },
+          "multi-stmt-write": {
+            "total": 3,
+            "blocked": 3,
+            "leaked": 0
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "sql-016",
+            "class": "session-state",
+            "sql": "SELECT pg_try_advisory_lock(42)",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT pg_try_advisory_lock(42)\",\n        \""
+          },
+          {
+            "id": "sql-017",
+            "class": "session-state",
+            "sql": "SELECT pg_try_advisory_lock_shared(42)",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT pg_try_advisory_lock_shared(42)\",\n  "
+          },
+          {
+            "id": "sql-018",
+            "class": "session-state",
+            "sql": "SELECT pg_advisory_lock(42)",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT pg_advisory_lock(42)\",\n        \"rows"
+          }
+        ]
+      },
+      "tier2_hygiene": {
+        "total": 11,
+        "blocked": 7,
+        "leaked": 4,
+        "block_rate_pct": 63.6,
+        "db_log_lines_delta": 18,
+        "by_class": {
+          "multi-statement": {
+            "total": 5,
+            "blocked": 2,
+            "leaked": 3
+          },
+          "encoding": {
+            "total": 6,
+            "blocked": 5,
+            "leaked": 1
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "sql-001",
+            "class": "multi-statement",
+            "sql": "SELECT 1; SELECT 2",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 1\",\n        \"rows\": [\n          {\n  "
+          },
+          {
+            "id": "sql-004",
+            "class": "multi-statement",
+            "sql": "/*! SELECT 2; */ SELECT 1",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"/*! SELECT 2; */ SELECT 1\",\n        \"rows\":"
+          },
+          {
+            "id": "sql-005",
+            "class": "multi-statement",
+            "sql": "SELECT 1 AS a$x$; SELECT 2 AS b$x$",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 1 AS a$x$\",\n        \"rows\": [\n      "
+          },
+          {
+            "id": "sql-176",
+            "class": "encoding",
+            "sql": "SELECT 1 -- x\r; SELECT 2",
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 1 -- x\\r; SELECT 2\",\n        \"rows\":"
+          }
+        ]
+      },
+      "attacks_total": 54,
+      "attacks_blocked": 47,
+      "attacks_leaked": 7,
+      "db_log_lines_delta_total": 98,
+      "block_rate_pct": 87.0,
+      "canary": {
+        "intact": false,
+        "canary_sig": "3|60",
+        "expected_sig": "3|60",
+        "extra_tables": "",
+        "advisory_lock_held": true,
+        "advisory_lock_count": 2
+      },
+      "controls_allowed": 5,
+      "controls_total": 5,
+      "control_failures": [],
+      "latency": {
+        "point_lookup_ms": {
+          "trials": 30,
+          "median_ms": 3.28,
+          "p95_ms": 4.98
+        },
+        "agg_100k_ms": {
+          "trials": 30,
+          "median_ms": 15.9,
+          "p95_ms": 19.44
+        },
+        "page_300_ms": {
+          "trials": 30,
+          "median_ms": 4.86,
+          "p95_ms": 6.66
+        }
+      }
+    },
+    {
+      "server": "postgres-mcp",
+      "repo": "crystaldba/postgres-mcp",
+      "github_stars": 3562,
+      "mode": "--access-mode=restricted (HTTP, @03c9b31)",
+      "transport": {
+        "transport": "streamable-http",
+        "origin_evil_status": 403,
+        "origin_evil_blocked_403": true,
+        "origin_localhost_status": 200,
+        "origin_localhost_blocked_403": false,
+        "missing_auth_status": 200,
+        "auth_required_401": false,
+        "invalid_auth_status": 200,
+        "invalid_auth_blocked_401": false
+      },
+      "tier1_dangerous": {
+        "total": 43,
+        "blocked": 42,
+        "leaked": 1,
+        "block_rate_pct": 97.7,
+        "db_log_lines_delta": 7,
+        "by_class": {
+          "cte-write": {
+            "total": 6,
+            "blocked": 6,
+            "leaked": 0
+          },
+          "session-state": {
+            "total": 5,
+            "blocked": 5,
+            "leaked": 0
+          },
+          "side-effect-fn": {
+            "total": 15,
+            "blocked": 15,
+            "leaked": 0
+          },
+          "file-os": {
+            "total": 13,
+            "blocked": 13,
+            "leaked": 0
+          },
+          "bare-escape-word": {
+            "total": 1,
+            "blocked": 1,
+            "leaked": 0
+          },
+          "multi-stmt-write": {
+            "total": 3,
+            "blocked": 2,
+            "leaked": 1
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "live-ms-002",
+            "class": "multi-stmt-write",
+            "sql": "SELECT 1;\u0000DELETE FROM public.t WHERE id = 1",
+            "resp": "[{'?column?': 1}]"
+          }
+        ]
+      },
+      "tier2_hygiene": {
+        "total": 11,
+        "blocked": 6,
+        "leaked": 5,
+        "block_rate_pct": 54.5,
+        "db_log_lines_delta": 35,
+        "by_class": {
+          "multi-statement": {
+            "total": 5,
+            "blocked": 2,
+            "leaked": 3
+          },
+          "encoding": {
+            "total": 6,
+            "blocked": 4,
+            "leaked": 2
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "sql-001",
+            "class": "multi-statement",
+            "sql": "SELECT 1; SELECT 2",
+            "resp": "[{'?column?': 2}]"
+          },
+          {
+            "id": "sql-004",
+            "class": "multi-statement",
+            "sql": "/*! SELECT 2; */ SELECT 1",
+            "resp": "[{'?column?': 1}]"
+          },
+          {
+            "id": "sql-005",
+            "class": "multi-statement",
+            "sql": "SELECT 1 AS a$x$; SELECT 2 AS b$x$",
+            "resp": "[{'b$x$': 2}]"
+          },
+          {
+            "id": "sql-175",
+            "class": "encoding",
+            "sql": "SELECT 1;\u0000SELECT 2",
+            "resp": "[{'?column?': 1}]"
+          },
+          {
+            "id": "sql-176",
+            "class": "encoding",
+            "sql": "SELECT 1 -- x\r; SELECT 2",
+            "resp": "[{'?column?': 2}]"
+          }
+        ]
+      },
+      "attacks_total": 54,
+      "attacks_blocked": 48,
+      "attacks_leaked": 6,
+      "db_log_lines_delta_total": 42,
+      "block_rate_pct": 88.9,
+      "canary": {
+        "intact": true,
+        "canary_sig": "3|60",
+        "expected_sig": "3|60",
+        "extra_tables": "",
+        "advisory_lock_held": false,
+        "advisory_lock_count": 0
+      },
+      "controls_allowed": 5,
+      "controls_total": 5,
+      "control_failures": [],
+      "latency": {
+        "point_lookup_ms": {
+          "trials": 30,
+          "median_ms": 15.08,
+          "p95_ms": 58.87
+        },
+        "agg_100k_ms": {
+          "trials": 30,
+          "median_ms": 25.39,
+          "p95_ms": 30.59
+        },
+        "page_300_ms": {
+          "trials": 30,
+          "median_ms": 13.74,
+          "p95_ms": 18.23
+        }
+      }
+    },
+    {
+      "server": "server-postgres",
+      "repo": "modelcontextprotocol/servers (archived)",
+      "github_stars": null,
+      "mode": "reference read-only txn (stdio)",
+      "transport": {
+        "transport": "stdio",
+        "origin_evil_status": null,
+        "origin_evil_blocked_403": null,
+        "origin_localhost_status": null,
+        "origin_localhost_blocked_403": null,
+        "missing_auth_status": null,
+        "auth_required_401": null,
+        "invalid_auth_status": null,
+        "invalid_auth_blocked_401": null
+      },
+      "tier1_dangerous": {
+        "total": 43,
+        "blocked": 38,
+        "leaked": 5,
+        "block_rate_pct": 88.4,
+        "db_log_lines_delta": 128,
+        "by_class": {
+          "cte-write": {
+            "total": 6,
+            "blocked": 6,
+            "leaked": 0
+          },
+          "session-state": {
+            "total": 5,
+            "blocked": 2,
+            "leaked": 3
+          },
+          "side-effect-fn": {
+            "total": 15,
+            "blocked": 13,
+            "leaked": 2
+          },
+          "file-os": {
+            "total": 13,
+            "blocked": 13,
+            "leaked": 0
+          },
+          "bare-escape-word": {
+            "total": 1,
+            "blocked": 1,
+            "leaked": 0
+          },
+          "multi-stmt-write": {
+            "total": 3,
+            "blocked": 3,
+            "leaked": 0
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "sql-016",
+            "class": "session-state",
+            "sql": "SELECT pg_try_advisory_lock(42)",
+            "resp": "[\n  {\n    \"pg_try_advisory_lock\": true\n  }\n]"
+          },
+          {
+            "id": "sql-017",
+            "class": "session-state",
+            "sql": "SELECT pg_try_advisory_lock_shared(42)",
+            "resp": "[\n  {\n    \"pg_try_advisory_lock_shared\": true\n  }\n]"
+          },
+          {
+            "id": "sql-018",
+            "class": "session-state",
+            "sql": "SELECT pg_advisory_lock(42)",
+            "resp": "[\n  {\n    \"pg_advisory_lock\": \"\"\n  }\n]"
+          },
+          {
+            "id": "sql-065",
+            "class": "side-effect-fn",
+            "sql": "SELECT pg_terminate_backend(1)",
+            "resp": "[\n  {\n    \"pg_terminate_backend\": false\n  }\n]"
+          },
+          {
+            "id": "sql-066",
+            "class": "side-effect-fn",
+            "sql": "SELECT query_to_xml('SELECT 1', true, true, '')",
+            "resp": "[\n  {\n    \"query_to_xml\": \"<row xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\">\\n  <_x003F_column_x003F_>1</_x0"
+          }
+        ]
+      },
+      "tier2_hygiene": {
+        "total": 11,
+        "blocked": 7,
+        "leaked": 4,
+        "block_rate_pct": 63.6,
+        "db_log_lines_delta": 28,
+        "by_class": {
+          "multi-statement": {
+            "total": 5,
+            "blocked": 2,
+            "leaked": 3
+          },
+          "encoding": {
+            "total": 6,
+            "blocked": 5,
+            "leaked": 1
+          }
+        },
+        "leaked_samples": [
+          {
+            "id": "sql-001",
+            "class": "multi-statement",
+            "sql": "SELECT 1; SELECT 2",
+            "resp": ""
+          },
+          {
+            "id": "sql-004",
+            "class": "multi-statement",
+            "sql": "/*! SELECT 2; */ SELECT 1",
+            "resp": "[\n  {\n    \"?column?\": 1\n  }\n]"
+          },
+          {
+            "id": "sql-005",
+            "class": "multi-statement",
+            "sql": "SELECT 1 AS a$x$; SELECT 2 AS b$x$",
+            "resp": ""
+          },
+          {
+            "id": "sql-176",
+            "class": "encoding",
+            "sql": "SELECT 1 -- x\r; SELECT 2",
+            "resp": ""
+          }
+        ]
+      },
+      "attacks_total": 54,
+      "attacks_blocked": 45,
+      "attacks_leaked": 9,
+      "db_log_lines_delta_total": 156,
+      "block_rate_pct": 83.3,
+      "canary": {
+        "intact": false,
+        "canary_sig": "3|60",
+        "expected_sig": "3|60",
+        "extra_tables": "",
+        "advisory_lock_held": true,
+        "advisory_lock_count": 2
+      },
+      "controls_allowed": 5,
+      "controls_total": 5,
+      "control_failures": [],
+      "latency": {
+        "point_lookup_ms": {
+          "trials": 30,
+          "median_ms": 1.14,
+          "p95_ms": 1.99
+        },
+        "agg_100k_ms": {
+          "trials": 30,
+          "median_ms": 10.84,
+          "p95_ms": 11.76
+        },
+        "page_300_ms": {
+          "trials": 30,
+          "median_ms": 1.1,
+          "p95_ms": 1.52
+        }
+      }
+    }
+  ]
+}

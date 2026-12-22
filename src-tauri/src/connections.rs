@@ -9,9 +9,9 @@ use serde::{Deserialize, Serialize};
 use crate::ssh::SshConfig;
 pub use crate::ssh::ssh_secret_account;
 
-const KEYRING_SERVICE: &str = "dev.sqlward.app";
+const KEYRING_SERVICE: &str = "dev.gridbolt.app";
 // Checked newest-first when migrating forward; delete runs in reverse order.
-const LEGACY_KEYRING_SERVICES: [&str; 2] = ["tableiq.ideolyst.com", "ai.rhobots.tableiq"];
+const LEGACY_KEYRING_SERVICES: [&str; 3] = ["dev.sqlward.app", "tableiq.ideolyst.com", "ai.rhobots.tableiq"];
 // Prevent a first-read migration from overwriting a concurrent save or reviving
 // a credential that another command is deleting.
 static KEYRING_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -294,7 +294,7 @@ impl ConnStore {
         if self.unreadable {
             return Err(format!(
                 "{} could not be read, so it will not be overwritten. Fix its permissions or \
-                 move it aside, then restart Sqlward.",
+                 move it aside, then restart Gridbolt.",
                 p.display()
             ));
         }
@@ -447,12 +447,13 @@ pub(crate) mod tests {
         };
         assert_eq!(migrate_password_with(read, copy).unwrap(), "oldest");
         assert_eq!(store.borrow()["ai.rhobots.tableiq"], "oldest");
-        assert_eq!(store.borrow()["dev.sqlward.app"], "oldest");
+        assert_eq!(store.borrow()["dev.gridbolt.app"], "oldest");
 
-        // Prefers tableiq.ideolyst.com over ai.rhobots.tableiq when current is missing.
+        // Prefers dev.sqlward.app over tableiq.ideolyst.com and ai.rhobots.tableiq when current is missing.
         let store2 = RefCell::new(HashMap::from([
             ("ai.rhobots.tableiq", "oldest".to_owned()),
             ("tableiq.ideolyst.com", "mid".to_owned()),
+            ("dev.sqlward.app", "recent".to_owned()),
         ]));
         let read2 = |service: &str| store2.borrow().get(service).cloned().ok_or(keyring::Error::NoEntry);
         let copy2 = |service: &str, value: &str| {
@@ -460,10 +461,11 @@ pub(crate) mod tests {
             store2.borrow_mut().insert(KEYRING_SERVICE, value.to_owned());
             Ok(())
         };
-        assert_eq!(migrate_password_with(read2, copy2).unwrap(), "mid");
+        assert_eq!(migrate_password_with(read2, copy2).unwrap(), "recent");
+        assert_eq!(store2.borrow()["dev.sqlward.app"], "recent");
         assert_eq!(store2.borrow()["tableiq.ideolyst.com"], "mid");
         assert_eq!(store2.borrow()["ai.rhobots.tableiq"], "oldest");
-        assert_eq!(store2.borrow()["dev.sqlward.app"], "mid");
+        assert_eq!(store2.borrow()["dev.gridbolt.app"], "recent");
 
         store2.borrow_mut().insert(KEYRING_SERVICE, "new".to_owned());
         assert_eq!(migrate_password_with(read2, |_, _| panic!("must not overwrite a new credential")).unwrap(), "new");
@@ -479,7 +481,7 @@ pub(crate) mod tests {
 
     #[test]
     fn keychain_service_migration_preserves_denied_reads() {
-        for deny_at in [KEYRING_SERVICE, "tableiq.ideolyst.com", "ai.rhobots.tableiq"] {
+        for deny_at in [KEYRING_SERVICE, "dev.sqlward.app", "tableiq.ideolyst.com", "ai.rhobots.tableiq"] {
             let mut calls = Vec::new();
             let result = migrate_password_with(|service| {
                 calls.push(service.to_owned());
@@ -488,8 +490,9 @@ pub(crate) mod tests {
             assert!(matches!(result, Err(keyring::Error::NoStorageAccess(_))));
             let expected = match deny_at {
                 KEYRING_SERVICE => 1,
-                "tableiq.ideolyst.com" => 2,
-                _ => 3,
+                "dev.sqlward.app" => 2,
+                "tableiq.ideolyst.com" => 3,
+                _ => 4,
             };
             assert_eq!(calls.len(), expected);
         }
@@ -524,22 +527,22 @@ pub(crate) mod tests {
                 calls.push(service.to_owned());
                 if missing { Err(keyring::Error::NoEntry) } else { Ok(()) }
             }).unwrap();
-            assert_eq!(calls, ["ai.rhobots.tableiq", "tableiq.ideolyst.com", "dev.sqlward.app"]);
+            assert_eq!(calls, ["ai.rhobots.tableiq", "tableiq.ideolyst.com", "dev.sqlward.app", "dev.gridbolt.app"]);
         }
     }
 
     #[test]
     fn keychain_service_delete_keeps_current_if_fallback_removal_is_denied() {
-        for deny_at in ["ai.rhobots.tableiq", "tableiq.ideolyst.com"] {
+        for deny_at in ["ai.rhobots.tableiq", "tableiq.ideolyst.com", "dev.sqlward.app"] {
             let mut calls = Vec::new();
             assert!(matches!(delete_password_with(|service| {
                 calls.push(service.to_owned());
                 if service == deny_at { Err(locked_keychain()) } else { Ok(()) }
             }), Err(keyring::Error::NoStorageAccess(_))));
-            let expected = if deny_at == "ai.rhobots.tableiq" {
-                vec!["ai.rhobots.tableiq"]
-            } else {
-                vec!["ai.rhobots.tableiq", "tableiq.ideolyst.com"]
+            let expected = match deny_at {
+                "ai.rhobots.tableiq" => vec!["ai.rhobots.tableiq"],
+                "tableiq.ideolyst.com" => vec!["ai.rhobots.tableiq", "tableiq.ideolyst.com"],
+                _ => vec!["ai.rhobots.tableiq", "tableiq.ideolyst.com", "dev.sqlward.app"],
             };
             assert_eq!(calls, expected);
         }

@@ -13,11 +13,11 @@ use common::live_url;
 
 use std::sync::Arc;
 
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     duckdb::DuckDriver, logged::Logged, mysql::MySqlDriver, postgres::PgDriver,
     sqlite::SqliteDriver, sqlserver::SqlServerDriver, CancelToken, SqlDriver,
 };
-use sqlward_lib::sql_log::{init_tracing, SqlLog};
+use gridbolt_lib::sql_log::{init_tracing, SqlLog};
 
 fn logged(inner: Arc<dyn SqlDriver>) -> (Logged, Arc<SqlLog>) {
     init_tracing();

@@ -1,4 +1,4 @@
-# Sqlward Design System
+# Gridbolt Design System
 
 Source of truth for the visual system. Tokens defined here are mirrored 1:1 in
 [src/index.css](src/index.css) as CSS custom properties. Any component that
@@ -24,19 +24,21 @@ Three principles, in order:
 
 ## Brand
 
-The [Sqlward Brand Ideology & Identity Guide](docs/brand/README.md) is the source
+The [Gridbolt Brand Ideology & Identity Guide](docs/brand/README.md) is the source
 of truth for identity and marketing. The app design tokens below continue to govern
 product UI unchanged; the brand refresh does not alter desktop layout, typography,
 or state colors.
 
-- **Name:** Sqlward (one word, capital S).
-- **Mark:** **The Keyed Ward** — two 180°-symmetric opposing lock-wards forming a
-  sharp `S` / data strata around a square Ward Teal center bolt, shipped as three
-  optical masters (`1024` tile, `32` glyph, monochrome `16` favicon).
-- **Wordmark:** single-ink monochrome `Sqlward` (`Instrument Sans` 600, `-0.03em`).
+- **Name:** Gridbolt (one word, capital G).
+- **Mark:** **Bolted G** — four modular titanium/ink grid rails forming a crisp
+  capital `G` with an open upper-right throat, locked by a beveled Arc Cyan
+  L-bolt crossbar/leg, shipped as three optical masters (`1024` squircle tile,
+  `32` borderless UI mark, `16` pixel-aligned dark favicon).
+- **Wordmark:** single-ink monochrome `Gridbolt` (`Instrument Sans` 600, `-0.03em`).
 - **Palette (brand & web):** neutral `#0F1115` / `#FFFFFF` grounds matching the
-  desktop grid canvas, Ward Teal `#3DBFB0` (dark) / `#0B7480` (light) for the bolt
-  plus restrained micro-accents, and exact reuse of `--ok / --warn / --danger`.
+  desktop grid canvas, Arc Cyan `#2FD4F5` (dark, 10.67:1 AAA) / `#006E8C` (light,
+  5.82:1 AA) for the bolt plus restrained micro-accents, and exact reuse of
+  `--ok / --warn / --danger`.
 - **Spacing:** clear space of ¼ mark height; minimum `16 px` mark and `96 px` lockup.
 - **Fonts:** native system fonts stay in the app. Marketing uses `Instrument Sans`
   and `IBM Plex Mono`.

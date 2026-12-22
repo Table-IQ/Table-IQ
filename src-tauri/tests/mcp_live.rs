@@ -14,11 +14,11 @@ use common::live_url;
 use std::sync::{Arc, OnceLock};
 
 use serde_json::{json, Value};
-use sqlward_lib::connections::{ConnConfig, ConnStore};
-use sqlward_lib::drivers::{CancelToken, SqlDriver};
-use sqlward_lib::ipc::connect::{rows_of, ConnState};
-use sqlward_lib::mcp::guard::{read_only_stmts, read_only_wrap};
-use sqlward_lib::mcp::{serve, Host, McpConfig, McpConn};
+use gridbolt_lib::connections::{ConnConfig, ConnStore};
+use gridbolt_lib::drivers::{CancelToken, SqlDriver};
+use gridbolt_lib::ipc::connect::{rows_of, ConnState};
+use gridbolt_lib::mcp::guard::{read_only_stmts, read_only_wrap};
+use gridbolt_lib::mcp::{serve, Host, McpConfig, McpConn};
 use tokio_util::sync::CancellationToken;
 
 const TOKEN: &str = "live-test-token";
@@ -68,7 +68,7 @@ fn seed(db: &std::path::Path) {
     let path = db.to_str().unwrap().to_string();
     std::thread::spawn(move || {
         tokio::runtime::Runtime::new().unwrap().block_on(async {
-            let d = sqlward_lib::drivers::sqlite::SqliteDriver::connect(&path).await.unwrap();
+            let d = gridbolt_lib::drivers::sqlite::SqliteDriver::connect(&path).await.unwrap();
             d.run_script("CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1),(2),(3)").await.unwrap();
         })
     })
@@ -104,7 +104,7 @@ async fn start_with(prep: impl FnOnce(&ConnState)) -> (String, CancellationToken
 
 /// `start_with` sharing exactly `ids`, with writes allowed on them or not.
 async fn start_sharing(ids: &[&str], writes: bool, prep: impl FnOnce(&ConnState)) -> (String, CancellationToken) {
-    start_sharing_rev(ids, writes, sqlward_lib::profiles::agent_rev(), prep).await
+    start_sharing_rev(ids, writes, gridbolt_lib::profiles::agent_rev(), prep).await
 }
 
 /// [`start_sharing`] with the allowlist entries confirmed under generation `rev` (0: shared
@@ -167,7 +167,7 @@ async fn sqlite_over_http_initialize_list_query_refuse() {
     let res = rpc(&url, Some(TOKEN), init).await;
     assert_eq!(res.status(), 200);
     let v: Value = res.json().await.unwrap();
-    assert_eq!(v["result"]["serverInfo"]["name"], "sqlward");
+    assert_eq!(v["result"]["serverInfo"]["name"], "gridbolt");
 
     let list = rpc(&url, Some(TOKEN), json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).await;
     let v: Value = list.json().await.unwrap();
@@ -244,7 +244,7 @@ async fn postgres_over_http_refuses_sql_executing_builtins() {
     let Some(pg_url) = live_url("TIQ_PG_URL") else {
         return;
     };
-    let pg = sqlward_lib::drivers::postgres::PgDriver::connect(&pg_url).await.unwrap();
+    let pg = gridbolt_lib::drivers::postgres::PgDriver::connect(&pg_url).await.unwrap();
     let (url, stop) = start_with(|s| s.adopt_session("pg", Arc::new(pg))).await;
     let ok = call(&url, 1, "run_query", json!({"connection_id": "pg", "sql": "SELECT 40 + 2 AS n"})).await;
     assert!(text(&ok).contains("42"), "{ok}");
@@ -270,7 +270,7 @@ async fn postgres_over_http_refuses_sql_executing_builtins() {
 async fn tidb_over_http_reads_refuses_writes_and_requires_fresh_sharing() {
     let _one = MCP_ONE.lock().await;
     let Some(url) = live_url("TIQ_TIDB_URL") else { return };
-    let drv = Arc::new(sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap());
+    let drv = Arc::new(gridbolt_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap());
     let table = format!("tiq_mcp_tidb_{}", std::process::id());
     drv.run_script(&format!("DROP TABLE IF EXISTS {table}; CREATE TABLE {table} (n INT PRIMARY KEY); INSERT INTO {table} VALUES (1),(2),(3)")).await.unwrap();
     for writes in [false, true] {
@@ -307,7 +307,7 @@ async fn tidb_over_http_reads_refuses_writes_and_requires_fresh_sharing() {
 async fn tidb_named_profile_and_system_database_boundaries_over_http() {
     let _one = MCP_ONE.lock().await;
     let Some(url) = live_url("TIQ_TIDB_URL") else { return };
-    use sqlward_lib::drivers::mysql::MySqlDriver;
+    use gridbolt_lib::drivers::mysql::MySqlDriver;
     let drv = Arc::new(MySqlDriver::connect_as(&url, Some("tidb")).await.unwrap());
     let (http, stop) = start_sharing(&["tidb-profile"], false, |s| s.adopt_session("tidb-profile", drv)).await;
     let read = call(&http, 1, "run_query", json!({"connection_id":"tidb-profile", "sql":"SELECT 42 AS answer"})).await;
@@ -316,7 +316,7 @@ async fn tidb_named_profile_and_system_database_boundaries_over_http() {
     let databases = call(&http, 2, "list_databases", json!({"connection_id":"tidb-profile"})).await;
     assert_ne!(databases["isError"], true, "{databases}");
     let names: Vec<String> = serde_json::from_str(text(&databases)).unwrap();
-    assert!(names.iter().all(|name| sqlward_lib::mcp::guard::tidb_database_block(name).is_none()), "{names:?}");
+    assert!(names.iter().all(|name| gridbolt_lib::mcp::guard::tidb_database_block(name).is_none()), "{names:?}");
     let describe = call(&http, 3, "describe_table", json!({"connection_id":"tidb-profile", "schema":"mysql", "table":"user"})).await;
     assert_eq!(describe["isError"], true, "{describe}");
     stop.cancel();
@@ -359,7 +359,7 @@ async fn sqlserver_over_http_reads_and_refuses() {
             _ => {}
         }
     }
-    let drv = sqlward_lib::drivers::sqlserver::SqlServerDriver::connect(&host, port, "master", &user, &pass, "prefer")
+    let drv = gridbolt_lib::drivers::sqlserver::SqlServerDriver::connect(&host, port, "master", &user, &pass, "prefer")
         .await
         .unwrap();
     let (url, stop) = start_with(|s| s.adopt_session("mssql", Arc::new(drv))).await;
@@ -393,7 +393,7 @@ async fn postgres_read_only_transaction_refuses_writes() {
     let Some(url) = live_url("TIQ_PG_URL") else {
         return;
     };
-    let pg = sqlward_lib::drivers::postgres::PgDriver::connect(&url).await.unwrap();
+    let pg = gridbolt_lib::drivers::postgres::PgDriver::connect(&url).await.unwrap();
     let _ = pg.run_script("DROP TABLE IF EXISTS mcp_ro_probe; DROP SEQUENCE IF EXISTS mcp_ro_seq").await;
     pg.run_script("CREATE SEQUENCE mcp_ro_seq").await.unwrap();
 
@@ -417,7 +417,7 @@ async fn mysql_read_only_transaction_refuses_dml_and_ddl_escapes_it() {
     let Some(url) = live_url("TIQ_MYSQL_URL") else {
         return;
     };
-    let my = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
+    let my = gridbolt_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
     let _ = my.run_script("DROP TABLE IF EXISTS mcp_ro_probe; DROP TABLE IF EXISTS mcp_ro_ddl").await;
     my.run_script("CREATE TABLE mcp_ro_probe (a int)").await.unwrap();
 
@@ -443,8 +443,8 @@ static MCP_ONE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// What a CockroachDB agent test works on: table `<name>` (rows 1..=3) and sequence `<name>_seq`,
 /// dropped by `drop_crdb`. `name` is unique per process, so parallel tests never share one.
-async fn crdb_fixture(url: &str, name: &str) -> sqlward_lib::drivers::postgres::PgDriver {
-    let crdb = sqlward_lib::drivers::postgres::PgDriver::connect(url).await.unwrap();
+async fn crdb_fixture(url: &str, name: &str) -> gridbolt_lib::drivers::postgres::PgDriver {
+    let crdb = gridbolt_lib::drivers::postgres::PgDriver::connect(url).await.unwrap();
     assert_eq!(crdb.product().as_deref(), Some("cockroachdb"));
     drop_crdb(&crdb, name).await;
     crdb.run_script(&format!("CREATE TABLE {name} (n INT PRIMARY KEY); INSERT INTO {name} VALUES (1),(2),(3); CREATE SEQUENCE {name}_seq"))
@@ -453,7 +453,7 @@ async fn crdb_fixture(url: &str, name: &str) -> sqlward_lib::drivers::postgres::
     crdb
 }
 
-async fn drop_crdb(crdb: &sqlward_lib::drivers::postgres::PgDriver, name: &str) {
+async fn drop_crdb(crdb: &gridbolt_lib::drivers::postgres::PgDriver, name: &str) {
     let _ = crdb.run_script(&format!("DROP TABLE IF EXISTS {name}; DROP TABLE IF EXISTS {name}_ddl; DROP SEQUENCE IF EXISTS {name}_seq; DROP FUNCTION IF EXISTS {name}_w")).await;
 }
 
@@ -686,7 +686,7 @@ async fn an_unlabelled_cockroachdb_is_guarded_as_cockroachdb_and_old_entries_are
         {
             let r = call(&http, 10 + 10 * i as u32 + j as u32, tool, args).await;
             assert_eq!(r["isError"], true, "{id} {tool}: {r}");
-            assert!(text(&r).contains("shared before Sqlward supported CockroachDB over MCP"), "{id} {tool}: {r}");
+            assert!(text(&r).contains("shared before Gridbolt supported CockroachDB over MCP"), "{id} {tool}: {r}");
         }
     }
     assert_eq!(crdb_count(crdb.as_ref(), &name).await, "3", "the write never ran");
@@ -703,7 +703,7 @@ async fn an_unlabelled_cockroachdb_is_guarded_as_cockroachdb_and_old_entries_are
 async fn tidb_has_no_default_read_only_transaction() {
     let _one = MCP_ONE.lock().await;
     let Some(url) = live_url("TIQ_TIDB_URL") else { return };
-    let tidb = sqlward_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
+    let tidb = gridbolt_lib::drivers::mysql::MySqlDriver::connect(&url).await.unwrap();
     let t = format!("tiq_tidb_ro_{}", std::process::id());
     tidb.run_script(&format!("DROP TABLE IF EXISTS {t}; DROP TABLE IF EXISTS {t}_ddl; CREATE TABLE {t} (n INT PRIMARY KEY); INSERT INTO {t} VALUES (1)"))
         .await

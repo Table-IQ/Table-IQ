@@ -164,7 +164,7 @@ pub(crate) async fn bounded<T: Send + 'static>(
     on_timeout: impl FnOnce(&tokio::task::AbortHandle) -> String,
 ) -> Result<T, String> {
     let permit = sem.clone().try_acquire_owned().map_err(|_| {
-        format!("Sqlward is already running {MAX_IN_FLIGHT} MCP requests of this kind; try again when one finishes.")
+        format!("Gridbolt is already running {MAX_IN_FLIGHT} MCP requests of this kind; try again when one finishes.")
     })?;
     let mut task = tokio::spawn(async move {
         let r = work.await;
@@ -185,11 +185,11 @@ pub(crate) async fn bounded<T: Send + 'static>(
 const NOTHING_TO_STOP: &str = "Nothing was running on the database.";
 /// A MongoDB read is not abandoned at the tool timeout: it keeps its slot until the server ends it
 /// (its own `maxTimeMS` is 30 s from when it started).
-const MONGO_TIMEOUT: &str = "The read was not stopped by Sqlward; MongoDB ends it at its own 30 second limit, and it keeps its query slot until then.";
+const MONGO_TIMEOUT: &str = "The read was not stopped by Gridbolt; MongoDB ends it at its own 30 second limit, and it keeps its query slot until then.";
 
 /// A Redis read is not abandoned at the tool timeout either: it only reads, and keeps its slot until
 /// the server answers.
-const REDIS_TIMEOUT: &str = "The read was not stopped by Sqlward; it only reads, and keeps its query slot until Redis answers.";
+const REDIS_TIMEOUT: &str = "The read was not stopped by Gridbolt; it only reads, and keeps its query slot until Redis answers.";
 
 // ── Tools ─────────────────────────────────────────────────────────────────
 
@@ -223,7 +223,7 @@ struct RunQueryArgs {
     connection_id: String,
     /// Exactly one SQL statement.
     sql: String,
-    /// Rows to return (never more than the row cap set in Sqlward).
+    /// Rows to return (never more than the row cap set in Gridbolt).
     max_rows: Option<usize>,
 }
 
@@ -231,7 +231,7 @@ struct RunQueryArgs {
 struct ProposeWriteArgs {
     /// A connection id from `list_connections` configured in Staged Approval mode.
     connection_id: String,
-    /// Exactly one SQL statement to stage for human review in Sqlward.
+    /// Exactly one SQL statement to stage for human review in Gridbolt.
     sql: String,
     /// Optional short explanation shown to the human reviewer.
     reason: Option<String>,
@@ -510,7 +510,7 @@ impl TiqMcp {
                 json(&serde_json::json!({
                     "proposal_id": id,
                     "status": "rejected",
-                    "reason": reason.unwrap_or_else(|| "Rejected by user in Sqlward.".into()),
+                    "reason": reason.unwrap_or_else(|| "Rejected by user in Gridbolt.".into()),
                 }))
             }
             Ok(Ok(ProposalDecision::Failed(err))) => {
@@ -524,7 +524,7 @@ impl TiqMcp {
             Err(_) => {
                 drop(guard);
                 self.host.notify_proposals_changed();
-                let err = "Timed out waiting for human approval in Sqlward.".to_string();
+                let err = "Timed out waiting for human approval in Gridbolt.".to_string();
                 record(Activity {
                     seq: 0,
                     ts_ms: 0,
@@ -579,7 +579,7 @@ async fn explain_preview(drv: &dyn SqlDriver, engine: &str, sql: &str) -> Option
     (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
-/// Execute a pending staged write proposal after human approval in Sqlward.
+/// Execute a pending staged write proposal after human approval in Gridbolt.
 pub async fn approve_proposal(
     host: Arc<dyn Host>,
     queue: &ProposalQueue,
@@ -742,7 +742,7 @@ fn client_name(ext: &Extensions) -> String {
 /// on the allowlist gets the same answer whether or not it exists.
 pub(super) fn shared(host: &dyn Host, cfg: &McpConfig, id: &str) -> Result<(ConnConfig, McpConn), String> {
     let entry = cfg.connections.iter().find(|c| c.id == id).ok_or_else(|| {
-        format!("Connection `{id}` is not shared over MCP. The user can allow it in Sqlward → Settings → MCP.")
+        format!("Connection `{id}` is not shared over MCP. The user can allow it in Gridbolt → Settings → MCP.")
     })?;
     let conn = host
         .conns()
@@ -760,12 +760,12 @@ fn allowed(host: &dyn Host, cfg: &McpConfig, id: &str) -> Result<(ConnConfig, Mc
         let hint = match conn.engine.as_str() {
             "mongodb" => " Use the mongo_* tools for it.",
             "redis" => " Use the redis_* tools for it.",
-            "elasticsearch" => " Elasticsearch is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
-            "meilisearch" => " Meilisearch is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
-            "qdrant" => " Qdrant is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
-            "chroma" => " ChromaDB is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
-            "weaviate" => " Weaviate is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
-            "influxdb" => " InfluxDB is not available over MCP yet: Sqlward's agent guard has not been reviewed for it.",
+            "elasticsearch" => " Elasticsearch is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
+            "meilisearch" => " Meilisearch is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
+            "qdrant" => " Qdrant is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
+            "chroma" => " ChromaDB is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
+            "weaviate" => " Weaviate is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
+            "influxdb" => " InfluxDB is not available over MCP yet: Gridbolt's agent guard has not been reviewed for it.",
             _ => "",
         };
         return Err(format!("Connection `{id}` is not a SQL connection.{hint}"));
@@ -847,7 +847,7 @@ async fn harden_duckdb(drv: &dyn SqlDriver) -> Result<(), String> {
     match (external.as_deref(), locked.as_deref()) {
         (Some("false"), Some("true")) => Ok(()),
         (_, Some("true")) => Err("This DuckDB connection's configuration is locked with file access \
-                                  on, so it cannot be shared safely. Restart Sqlward and try again."
+                                  on, so it cannot be shared safely. Restart Gridbolt and try again."
             .into()),
         _ => {
             let set = [
@@ -1077,7 +1077,7 @@ fn same_driver(a: &Arc<dyn SqlDriver>, b: &Arc<dyn SqlDriver>) -> bool {
 #[tool_router]
 impl TiqMcp {
     #[tool(
-        description = "List the database connections the Sqlward user has shared with you: id, name, engine and database. \
+        description = "List the database connections the Gridbolt user has shared with you: id, name, engine and database. \
                        Use list_databases, list_tables, describe_table and run_query on the SQL engines \
                        (postgres, mysql, sqlite, duckdb, sqlserver), the mongo_* tools on engine mongodb and \
                        the redis_* tools on engine redis; MongoDB and Redis are read-only.",
@@ -1127,11 +1127,11 @@ impl TiqMcp {
                           truncated flag does not prove those multi-result responses are complete. `truncated` is true when rows were cut to max_rows, the row cap \
                           or the response size limit. The result is then partial: filter or aggregate in SQL, \
                           or select fewer columns, rather than treating it as complete. A call that takes \
-                          longer than 30 seconds times out and the error says what Sqlward did about the \
+                          longer than 30 seconds times out and the error says what Gridbolt did about the \
                           query. On a connection that allows writes, a timed-out statement may have taken \
                           effect, or may still take effect (a DuckDB query keeps running until it finishes), \
                           so confirm its outcome before running it again. The connection must be a server \
-                          Sqlward recognises as PostgreSQL, MySQL, MariaDB, CockroachDB, SQL Server, SQLite or \
+                          Gridbolt recognises as PostgreSQL, MySQL, MariaDB, CockroachDB, SQL Server, SQLite or \
                           DuckDB and TiDB. TiDB is always read-only for agents, even when writes are allowed; \
                           reads use an AS OF TIMESTAMP NOW(6) snapshot. Schema-changing roles still require administrator review. Other unreviewed compatible engines are refused.")]
     async fn run_query(&self, ext: Extensions, Parameters(a): Parameters<RunQueryArgs>) -> Result<String, String> {
@@ -1173,7 +1173,7 @@ impl TiqMcp {
                     };
                     // Close only this call's disposable session; the next call opens its own.
                     drop(drv);
-                    "SQL Server cannot cancel a running query, so Sqlward is closing the agent session. \
+                    "SQL Server cannot cancel a running query, so Gridbolt is closing the agent session. \
                      The user session is separate. Confirm the outcome before retrying writes."
                         .into()
                 }
@@ -1188,21 +1188,21 @@ impl TiqMcp {
                             let _ = cancel_registered(&host.conns().cancels, drv.as_ref(), &key).await;
                         });
                     }
-                    "Sqlward scheduled a cancellation request. The database has not confirmed cancellation; the query may still complete.".into()
+                    "Gridbolt scheduled a cancellation request. The database has not confirmed cancellation; the query may still complete.".into()
                 }
             }
         };
         self.call(&ext, "run_query", Some(&conn_id), Some(&sql), work, on_timeout).await
     }
 
-    #[tool(description = "Propose a SQL write statement for human review inside Sqlward (Staged Approval mode). \
+    #[tool(description = "Propose a SQL write statement for human review inside Gridbolt (Staged Approval mode). \
                           Never executes directly: pauses until the user clicks Approve (⌘S) or Reject, or until \
                           the approval window expires. Escape/file/multi-statement attacks are always refused before queueing.")]
     async fn propose_write(&self, ext: Extensions, Parameters(a): Parameters<ProposeWriteArgs>) -> Result<String, String> {
         let (conn, entry) = allowed(self.host.as_ref(), &self.cfg, &a.connection_id)?;
         if entry.effective_write_mode() != WriteMode::StagedApproval {
             return Err(format!(
-                "Connection `{}` is not in Staged Approval mode. Switch it to Staged Approval in Sqlward → Settings → MCP.",
+                "Connection `{}` is not in Staged Approval mode. Switch it to Staged Approval in Gridbolt → Settings → MCP.",
                 a.connection_id
             ));
         }
@@ -1225,7 +1225,7 @@ impl TiqMcp {
     }
 
     #[tool(
-        description = "Find documents in one collection of a shared MongoDB connection. Read-only: Sqlward exposes no \
+        description = "Find documents in one collection of a shared MongoDB connection. Read-only: Gridbolt exposes no \
                        MongoDB writes to agents, whatever the user's writes setting. filter, projection and sort are \
                        MongoDB Extended JSON objects given as text, e.g. filter '{\"age\": {\"$gt\": 30}}' and sort \
                        '{\"age\": -1}'. Returns {docs, truncated} with documents as relaxed Extended JSON, at most \
@@ -1295,7 +1295,7 @@ impl TiqMcp {
 
     #[tool(
         description = "List the keys of a shared Redis connection's database (the one it is connected to; there is no \
-                       way to choose another), each with its type and time to live. Read-only: Sqlward exposes no Redis \
+                       way to choose another), each with its type and time to live. Read-only: Gridbolt exposes no Redis \
                        writes and no way to run a Redis command to agents, whatever the user's writes setting. pattern \
                        is a Redis glob of at most 256 bytes with at most 4 `*` (e.g. `user:*`); omit it for every key. \
                        Returns {keys: [{key, type, ttl}], next_cursor}: pass next_cursor back as cursor for the next \
@@ -1364,9 +1364,9 @@ impl TiqMcp {
 impl ServerHandler for TiqMcp {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(Implementation::new("sqlward", env!("CARGO_PKG_VERSION")))
+            .with_server_info(Implementation::new("gridbolt", env!("CARGO_PKG_VERSION")))
             .with_instructions(
-                "Sqlward database connections the user chose to share. Every other tool takes a \
+                "Gridbolt database connections the user chose to share. Every other tool takes a \
                  connection_id returned by list_connections: SQL engines use run_query and the \
                  table tools, MongoDB (read-only) the mongo_* tools, Redis (read-only) the redis_* tools.",
             )
@@ -1498,7 +1498,7 @@ mod tests {
         let conns = vec![with("crdb", Some("cockroachdb")), with("pg", None), with("neon", Some("neon"))];
         let stale = mcp(conns.clone(), &[("crdb", true), ("pg", true), ("neon", true)]);
         let e = allowed(stale.host.as_ref(), &stale.cfg, "crdb").unwrap_err();
-        assert!(e.contains("shared before Sqlward supported CockroachDB over MCP"), "{e}");
+        assert!(e.contains("shared before Gridbolt supported CockroachDB over MCP"), "{e}");
         assert!(allowed(stale.host.as_ref(), &stale.cfg, "pg").is_ok() && allowed(stale.host.as_ref(), &stale.cfg, "neon").is_ok());
         let listed = |m: &TiqMcp| -> Vec<String> {
             let out = list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
@@ -1628,7 +1628,7 @@ mod tests {
         let ok = post(Some("bearer tok-1"), None).await.unwrap();
         assert_eq!(ok.status(), 200);
         let body: serde_json::Value = ok.json().await.unwrap();
-        assert_eq!(body["result"]["serverInfo"]["name"], "sqlward");
+        assert_eq!(body["result"]["serverInfo"]["name"], "gridbolt");
 
         // Regenerate: the old token stops working at once.
         *current.lock().unwrap() = Some("tok-2".into());
@@ -1651,7 +1651,7 @@ mod tests {
         assert!(query(&m, "shared", "SELECT n FROM t").await.is_ok());
         for id in ["private", "nope"] {
             let e = query(&m, id, "SELECT n FROM t").await.unwrap_err();
-            assert_eq!(e, format!("Connection `{id}` is not shared over MCP. The user can allow it in Sqlward → Settings → MCP."));
+            assert_eq!(e, format!("Connection `{id}` is not shared over MCP. The user can allow it in Gridbolt → Settings → MCP."));
             let c = || Parameters(ConnArgs { connection_id: id.into() });
             assert!(m.list_databases(Extensions::new(), c()).await.is_err(), "{id}");
             let lt = ListTablesArgs { connection_id: id.into(), schema: None };
@@ -2348,7 +2348,7 @@ mod tests {
     async fn a_mongo_entry_from_before_the_opening_is_not_served() {
         let (stale, fake, _t1) = mongo_mcp(profiles::MONGODB_AGENT_SINCE - 1, false, 500);
         let e = mfind(&stale, find_args(None)).await.unwrap_err();
-        assert!(e.contains("shared before Sqlward supported MongoDB over MCP"), "{e}");
+        assert!(e.contains("shared before Gridbolt supported MongoDB over MCP"), "{e}");
         let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
         assert!(!listed(&stale).contains("mongo"), "{}", listed(&stale));
         assert!(fake.calls.lock().unwrap().is_empty());
@@ -2486,7 +2486,7 @@ mod tests {
         for id in ["private", "nope"] {
             let mut a = find_args(None);
             a.connection_id = id.into();
-            assert_eq!(mfind(&m, a).await.unwrap_err(), format!("Connection `{id}` is not shared over MCP. The user can allow it in Sqlward → Settings → MCP."));
+            assert_eq!(mfind(&m, a).await.unwrap_err(), format!("Connection `{id}` is not shared over MCP. The user can allow it in Gridbolt → Settings → MCP."));
         }
     }
 
@@ -2652,7 +2652,7 @@ mod tests {
     async fn a_redis_entry_from_before_the_opening_is_not_served() {
         let (stale, fake, _t1) = redis_mcp(profiles::REDIS_AGENT_SINCE - 1, false, 500);
         let e = rget(&stale, get_args("k")).await.unwrap_err();
-        assert!(e.contains("shared before Sqlward supported Redis over MCP"), "{e}");
+        assert!(e.contains("shared before Gridbolt supported Redis over MCP"), "{e}");
         let listed = |m: &TiqMcp| list_connections_body(m.host.as_ref(), &m.cfg).unwrap().body;
         assert!(!listed(&stale).contains("redis"), "{}", listed(&stale));
         assert!(fake.calls.lock().unwrap().is_empty());
@@ -2679,7 +2679,7 @@ mod tests {
         for id in ["private", "nope"] {
             let mut a = scan_args(None);
             a.connection_id = id.into();
-            assert_eq!(rscan(&m, a).await.unwrap_err(), format!("Connection `{id}` is not shared over MCP. The user can allow it in Sqlward → Settings → MCP."));
+            assert_eq!(rscan(&m, a).await.unwrap_err(), format!("Connection `{id}` is not shared over MCP. The user can allow it in Gridbolt → Settings → MCP."));
         }
     }
 

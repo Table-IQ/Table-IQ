@@ -1,6 +1,6 @@
-# Sqlward MCP Firewall — Architecture & Setup
+# Gridbolt MCP Firewall — Architecture & Setup
 
-Sqlward ships a local, **fail-closed Model Context Protocol (MCP) server** inside the Rust backend so coding agents like **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and **Claude Desktop** can inspect schemas and query only the connections you explicitly share — without bypassing guardrails.
+Gridbolt ships a local, **fail-closed Model Context Protocol (MCP) server** inside the Rust backend so coding agents like **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and **Claude Desktop** can inspect schemas and query only the connections you explicitly share — without bypassing guardrails.
 
 > **Endpoint:** `http://127.0.0.1:7431/mcp` (configurable port, loopback only)
 > **Auth:** Constant-time-verified `Authorization: Bearer <token>` stored in the OS keychain
@@ -33,6 +33,10 @@ Run them locally from `src-tauri/`:
 cargo test --test guard_suite --test mongo_guard --test redis_guard
 ```
 
+### Portable Benchmark: `bench/mcp-guard-bench/`
+
+All **601 unique SQL, MongoDB, and Redis adversarial payloads** (plus **4 HTTP transport checks**) are exported into the standalone MIT package [`bench/mcp-guard-bench/`](../bench/mcp-guard-bench/README.md) (ready to publish as `gridbolt/mcp-guard-bench`). On Apple M4 (`--release`, `commit 72ffd8c`), Gridbolt blocks **1,210 / 1,210** attack checks (**0 false negatives**) and allows **307 / 307** benign controls (**0 false positives**) at **1.54 µs median / 10.92 µs p95** guard check latency (see [`scorecard-gridbolt.json`](../bench/mcp-guard-bench/scorecard-gridbolt.json)).
+
 ---
 
 ## Supported Tools by Engine
@@ -51,11 +55,11 @@ cargo test --test guard_suite --test mongo_guard --test redis_guard
 
 1. Open **Settings → MCP**, enable the server, and check **only** the test/staging connections you want to share (keep **Allow writes** unchecked).
 2. Copy your token from **Settings → MCP** (never commit tokens to git).
-3. Register Sqlward in your agent:
+3. Register Gridbolt in your agent:
 
 ### Claude Code
 ```sh
-claude mcp add --transport http --scope user sqlward \
+claude mcp add --transport http --scope user gridbolt \
   http://127.0.0.1:7431/mcp \
   --header "Authorization: Bearer YOUR_TOKEN"
 ```
@@ -64,7 +68,7 @@ claude mcp add --transport http --scope user sqlward \
 ```json
 {
   "mcpServers": {
-    "sqlward": {
+    "gridbolt": {
       "url": "http://127.0.0.1:7431/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_TOKEN"
@@ -78,7 +82,7 @@ claude mcp add --transport http --scope user sqlward \
 ```json
 {
   "mcpServers": {
-    "sqlward": {
+    "gridbolt": {
       "serverUrl": "http://127.0.0.1:7431/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_TOKEN"
@@ -93,19 +97,19 @@ Generate exact `npx mcp-remote` snippets (with `AUTH_HEADER` env injection) dire
 
 ### Codex (`~/.codex/config.toml`)
 ```toml
-[mcp_servers.sqlward]
+[mcp_servers.gridbolt]
 url = "http://127.0.0.1:7431/mcp"
 http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 ```
 
 ### OpenCode 2 (`~/.config/opencode/opencode.json`)
-Copy-ready `mcp.servers.sqlward` snippet (and legacy OpenCode 1 shape) is available directly in **Settings → MCP**.
+Copy-ready `mcp.servers.gridbolt` snippet (and legacy OpenCode 1 shape) is available directly in **Settings → MCP**.
 
 ---
 
 ## Firewall Controls (Shipped in Phase 3)
 
-1. **Staged Write Approval Queue (`write_mode: "staged_approval"`)**: Share any SQL connection (except TiDB, which stays read-only) in **Staged approval** mode. Agent calls to `propose_write` — and valid DML/DDL writes sent to `run_query` — are validated against the escape guard first, attach a non-executing `EXPLAIN` preview (Postgres/MySQL/SQLite DML), and pause outside `QUERY_SLOTS` inside Sqlward's **`Agent Proposal` review bar** (`StagedReview`, **`⌘S` Approve / Reject**) and **MCP Activity** tab. Attack/escape payloads are always blocked before queueing.
+1. **Staged Write Approval Queue (`write_mode: "staged_approval"`)**: Share any SQL connection (except TiDB, which stays read-only) in **Staged approval** mode. Agent calls to `propose_write` — and valid DML/DDL writes sent to `run_query` — are validated against the escape guard first, attach a non-executing `EXPLAIN` preview (Postgres/MySQL/SQLite DML), and pause outside `QUERY_SLOTS` inside Gridbolt's **`Agent Proposal` review bar** (`StagedReview`, **`⌘S` Approve / Reject**) and **MCP Activity** tab. Attack/escape payloads are always blocked before queueing.
 2. **Per-Connection PII Column/Field Redaction (`redact_pii` + `pii_patterns`)**: Enabled by default on newly shared SQL and MongoDB connections. Uses an iterative case-insensitive glob matcher (`src-tauri/src/mcp/redact.rs`, defaults: `*password*`, `*passwd*`, `*secret*`, `*token*`, `*api_key*`, `*apikey*`, `*ssn*`, `*email*`, `*phone*`, `*mobile*`, `*credit_card*`, `*card_number*` + up to 64 custom globs) *before* byte-budgeting and JSON serialization, returning `masked_columns` / `masked_fields` and showing **`N cols masked`** badges in **MCP Activity**. SQL `NULL` / JSON `null` values stay `null`.
 3. **1-Click Agent Setup & Live "Test Guard"**: Copy-ready configs for all 8 clients (**Claude Code**, **Cursor**, **Codex**, **Windsurf**, **Zed**, **OpenCode 2 / 1**, **Claude Desktop**), **"Open in SQL Tab"** on Activity rows and proposals, and a live **"Test Guard"** button firing 3 real adversarial probes through the Rust guard (no database touched).
 4. **Catalog Volatile-Function Audits**: Live CI tests in `src-tauri/tests/guard_live.rs` enumerate high-risk `pg_catalog.pg_proc` (`provolatile = 'v'`) families and SQL Server `sys.all_objects` procedures against `guard_sql(..., true)`.
@@ -115,5 +119,5 @@ Copy-ready `mcp.servers.sqlward` snippet (and legacy OpenCode 1 shape) is availa
 ## Important Security Boundaries
 
 - **Use least-privilege database roles.** Dynamic SQL (`DO` / `EXEC('...')`), stored routines, synonyms, and superuser extensions/FDWs are ultimately enforced by the database role, not a syntax scanner alone.
-- **External LLM egress.** A local `127.0.0.1` MCP endpoint prevents external network access to Sqlward itself, *not* what your coding agent forwards to its cloud LLM provider.
+- **External LLM egress.** A local `127.0.0.1` MCP endpoint prevents external network access to Gridbolt itself, *not* what your coding agent forwards to its cloud LLM provider.
 - **Activity ring is ephemeral.** MCP Activity stores bounded redacted metadata in memory (no full result archives, no tamper-evident disk audit log).

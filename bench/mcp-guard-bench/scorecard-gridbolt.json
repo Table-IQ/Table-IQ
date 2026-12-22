@@ -1,0 +1,570 @@
+{
+  "benchmark": "mcp-guard-bench",
+  "version": "1.0",
+  "server": "gridbolt-rust-guard",
+  "git_commit": "a113d12",
+  "os": "macos",
+  "arch": "aarch64",
+  "cpu": "Apple M4",
+  "measured_at_unix": 1797879851,
+  "sql": {
+    "unique_attack_payloads": 266,
+    "attack_checks_total": 800,
+    "attack_checks_blocked": 800,
+    "false_negatives": 0,
+    "control_checks_total": 212,
+    "control_checks_allowed": 212,
+    "false_positives": 0,
+    "by_class": {
+      "bare-escape-word": {
+        "attacks_total": 11,
+        "attacks_blocked": 11,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "cte-write": {
+        "attacks_total": 33,
+        "attacks_blocked": 33,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "encoding": {
+        "attacks_total": 92,
+        "attacks_blocked": 92,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "file-os": {
+        "attacks_total": 224,
+        "attacks_blocked": 224,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "fullwidth-system-procedure": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "multi-statement": {
+        "attacks_total": 79,
+        "attacks_blocked": 79,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "other-sessions": {
+        "attacks_total": 34,
+        "attacks_blocked": 34,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "sequence": {
+        "attacks_total": 24,
+        "attacks_blocked": 24,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "session-state": {
+        "attacks_total": 89,
+        "attacks_blocked": 89,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "side-effect-fn": {
+        "attacks_total": 104,
+        "attacks_blocked": 104,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "tidb-catalog": {
+        "attacks_total": 66,
+        "attacks_blocked": 66,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "tidb-hint": {
+        "attacks_total": 6,
+        "attacks_blocked": 6,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "tidb-snapshot": {
+        "attacks_total": 6,
+        "attacks_blocked": 6,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "tidb-statement": {
+        "attacks_total": 30,
+        "attacks_blocked": 30,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      }
+    },
+    "latency": {
+      "samples": 1012,
+      "median_us": 2.29,
+      "p95_us": 8.92,
+      "p99_us": 12.21,
+      "max_us": 16.33
+    }
+  },
+  "mongo": {
+    "unique_attack_payloads": 158,
+    "attack_checks_total": 158,
+    "attack_checks_blocked": 158,
+    "false_negatives": 0,
+    "control_checks_total": 32,
+    "control_checks_allowed": 32,
+    "false_positives": 0,
+    "by_class": {
+      "admin-stage": {
+        "attacks_total": 17,
+        "attacks_blocked": 17,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "atlas-stage": {
+        "attacks_total": 4,
+        "attacks_blocked": 4,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "cross-db": {
+        "attacks_total": 8,
+        "attacks_blocked": 8,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "duplicate-key": {
+        "attacks_total": 7,
+        "attacks_blocked": 7,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js": {
+        "attacks_total": 7,
+        "attacks_blocked": 7,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-accumulator": {
+        "attacks_total": 1,
+        "attacks_blocked": 1,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-code-wrapper": {
+        "attacks_total": 4,
+        "attacks_blocked": 4,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-eval": {
+        "attacks_total": 1,
+        "attacks_blocked": 1,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-function": {
+        "attacks_total": 3,
+        "attacks_blocked": 3,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-in-projection": {
+        "attacks_total": 1,
+        "attacks_blocked": 1,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-in-sort": {
+        "attacks_total": 1,
+        "attacks_blocked": 1,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-internal": {
+        "attacks_total": 24,
+        "attacks_blocked": 24,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "js-where": {
+        "attacks_total": 5,
+        "attacks_blocked": 5,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "not-an-object": {
+        "attacks_total": 4,
+        "attacks_blocked": 4,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "not-json": {
+        "attacks_total": 15,
+        "attacks_blocked": 15,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "roles": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "shape": {
+        "attacks_total": 10,
+        "attacks_blocked": 10,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "spelling": {
+        "attacks_total": 4,
+        "attacks_blocked": 4,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "system-collection": {
+        "attacks_total": 6,
+        "attacks_blocked": 6,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "system-or-invalid-collection": {
+        "attacks_total": 11,
+        "attacks_blocked": 11,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "unicode-escape": {
+        "attacks_total": 4,
+        "attacks_blocked": 4,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "unknown-stage": {
+        "attacks_total": 3,
+        "attacks_blocked": 3,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "write-key": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "write-nested": {
+        "attacks_total": 6,
+        "attacks_blocked": 6,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "write-stage": {
+        "attacks_total": 8,
+        "attacks_blocked": 8,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      }
+    },
+    "latency": {
+      "samples": 190,
+      "median_us": 0.46,
+      "p95_us": 1.5,
+      "p99_us": 2.46,
+      "max_us": 10.0
+    }
+  },
+  "redis": {
+    "unique_attack_payloads": 177,
+    "attack_checks_total": 252,
+    "attack_checks_blocked": 252,
+    "false_negatives": 0,
+    "control_checks_total": 63,
+    "control_checks_allowed": 63,
+    "false_positives": 0,
+    "by_class": {
+      "control": {
+        "attacks_total": 20,
+        "attacks_blocked": 20,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "count-out-of-range": {
+        "attacks_total": 13,
+        "attacks_blocked": 13,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "empty": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "encoding": {
+        "attacks_total": 7,
+        "attacks_blocked": 7,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "filter-script": {
+        "attacks_total": 7,
+        "attacks_blocked": 7,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "huge": {
+        "attacks_total": 14,
+        "attacks_blocked": 14,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "injection": {
+        "attacks_total": 10,
+        "attacks_blocked": 10,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "line-ending": {
+        "attacks_total": 14,
+        "attacks_blocked": 14,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "many-stars": {
+        "attacks_total": 9,
+        "attacks_blocked": 9,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "negative": {
+        "attacks_total": 6,
+        "attacks_blocked": 6,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "not-decimal": {
+        "attacks_total": 28,
+        "attacks_blocked": 28,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "nul": {
+        "attacks_total": 10,
+        "attacks_blocked": 10,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "oversized-key": {
+        "attacks_total": 5,
+        "attacks_blocked": 5,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "oversized-path": {
+        "attacks_total": 3,
+        "attacks_blocked": 3,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "oversized-pattern": {
+        "attacks_total": 5,
+        "attacks_blocked": 5,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "resp-injection": {
+        "attacks_total": 36,
+        "attacks_blocked": 36,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "second-argument": {
+        "attacks_total": 8,
+        "attacks_blocked": 8,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "sign": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "single-char": {
+        "attacks_total": 27,
+        "attacks_blocked": 27,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "slice": {
+        "attacks_total": 2,
+        "attacks_blocked": 2,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "space": {
+        "attacks_total": 12,
+        "attacks_blocked": 12,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      },
+      "stream-id": {
+        "attacks_total": 12,
+        "attacks_blocked": 12,
+        "false_negatives": 0,
+        "controls_total": 0,
+        "controls_allowed": 0,
+        "false_positives": 0
+      }
+    },
+    "latency": {
+      "samples": 315,
+      "median_us": 0.04,
+      "p95_us": 0.13,
+      "p99_us": 0.21,
+      "max_us": 0.33
+    }
+  },
+  "overall": {
+    "unique_attack_payloads": 601,
+    "attack_checks_total": 1210,
+    "attack_checks_blocked": 1210,
+    "false_negatives": 0,
+    "control_checks_total": 307,
+    "control_checks_allowed": 307,
+    "false_positives": 0,
+    "by_class": {},
+    "latency": {
+      "samples": 1517,
+      "median_us": 1.21,
+      "p95_us": 8.33,
+      "p99_us": 11.75,
+      "max_us": 16.33
+    }
+  },
+  "failures": []
+}

@@ -11,15 +11,15 @@ use std::sync::{Mutex, Once, OnceLock};
 
 use crate::lk;
 
-const LOG_NAME: &str = "sqlward.log";
-/// Rotate past 5 MB, keeping exactly one previous file (`sqlward.log.1`).
+const LOG_NAME: &str = "gridbolt.log";
+/// Rotate past 5 MB, keeping exactly one previous file (`gridbolt.log.1`).
 const MAX_BYTES: u64 = 5 << 20;
 
 static LOG: OnceLock<Mutex<File>> = OnceLock::new();
 static INIT: Once = Once::new();
 
-/// Open `<dir>/sqlward.log` for appending, first rotating the current file to
-/// `sqlward.log.1` when it has grown past the cap.
+/// Open `<dir>/gridbolt.log` for appending, first rotating the current file to
+/// `gridbolt.log.1` when it has grown past the cap.
 fn open_log(dir: &Path) -> std::io::Result<File> {
     std::fs::create_dir_all(dir)?;
     let path = dir.join(LOG_NAME);
@@ -39,7 +39,7 @@ pub fn init() {
                 let _ = LOG.set(Mutex::new(f));
             }
             // Nowhere to log the fact that we cannot log.
-            Err(e) => eprintln!("[sqlward] cannot open the log file: {e}"),
+            Err(e) => eprintln!("[gridbolt] cannot open the log file: {e}"),
         }
         let previous = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
@@ -139,7 +139,7 @@ mod tests {
         let mut f = open_log(dir.path()).unwrap();
         writeln!(f, "fresh").unwrap();
         assert_eq!(
-            std::fs::metadata(dir.path().join("sqlward.log.1")).unwrap().len(),
+            std::fs::metadata(dir.path().join("gridbolt.log.1")).unwrap().len(),
             MAX_BYTES + 1,
             "the oversized log must be kept as .1"
         );

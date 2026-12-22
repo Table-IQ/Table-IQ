@@ -2,7 +2,7 @@
 //! The fixture is a plain `tiq_changes (id INT PRIMARY KEY, name VARCHAR(20))` in the
 //! connection's default schema; statements run one by one so every engine accepts them.
 use arrow::array::{Array, StringArray};
-use sqlward_lib::drivers::{Change, ChangesResult, EditSpec, SqlDriver};
+use gridbolt_lib::drivers::{Change, ChangesResult, EditSpec, SqlDriver};
 
 pub const TABLE: &str = "tiq_changes";
 
@@ -104,7 +104,7 @@ pub async fn delete_miss_and_db_error_roll_back(drv: &dyn SqlDriver, schema: &st
 /// Both key columns and a nullable value change in one UPDATE. Every original value
 /// participates in conflict detection, and a conflict rolls back earlier row updates.
 pub async fn composite_row_updates(drv: &dyn SqlDriver, schema: &str) {
-    use sqlward_lib::drivers::CellEdit;
+    use gridbolt_lib::drivers::CellEdit;
     drv.run_script("DROP TABLE IF EXISTS tiq_composite").await.unwrap();
     drv.run_script("CREATE TABLE tiq_composite (a INT NOT NULL, b INT NOT NULL, v VARCHAR(20), PRIMARY KEY (a,b))").await.unwrap();
     drv.run_script("INSERT INTO tiq_composite VALUES (1,2,NULL), (3,4,'old')").await.unwrap();

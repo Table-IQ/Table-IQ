@@ -23,9 +23,9 @@ export function WhyUs() {
       <ArrowPipeline />
       <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <StatItem value={String(ENGINE_TOTAL)} label="databases & cloud profiles" />
-        <StatItem value="27 MB" label="Apple Silicon DMG (v0.8.17)" />
-        <StatItem value="20M" label="real Postgres rows in keyset fixture" />
-        <StatItem value="MIT" label="permissive open source, zero CLA" />
+        <StatItem value="73 MB" label="arm64 .app (27 MB DMG, v0.8.17)" />
+        <StatItem value="0.70 ms" label="20M-row Postgres keyset → Arrow IPC" />
+        <StatItem value="1.21 µs" label="Rust MCP guard (601 payloads)" />
       </div>
     </SectionShell>
   );

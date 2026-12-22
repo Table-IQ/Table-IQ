@@ -18,12 +18,12 @@ export const metadata = pageMeta("/", TITLE, DESCRIPTION);
 
 const schema = graph(
   {
-    "@type": "SoftwareApplication", "@id": APP_ID, name: "Sqlward", url: `${SITE}/`,
+    "@type": "SoftwareApplication", "@id": APP_ID, name: "Gridbolt", url: `${SITE}/`,
     applicationCategory: "DeveloperApplication", operatingSystem: "macOS, Windows, Linux", description: APP_LINE,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     license: "https://opensource.org/licenses/MIT", image: `${SITE}/img/og.png`, author: { "@id": ORG["@id"] },
   },
-  { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "Sqlward", publisher: { "@id": ORG["@id"] } },
+  { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "Gridbolt", publisher: { "@id": ORG["@id"] } },
   { "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
 );
 

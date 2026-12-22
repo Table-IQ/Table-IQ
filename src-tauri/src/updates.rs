@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-const REPOSITORY: &str = "sqlward/sqlward";
+const REPOSITORY: &str = "gridbolt/gridbolt";
 const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -66,7 +66,7 @@ fn select_update_for_os(
 pub async fn check_for_updates() -> Result<Option<AvailableUpdate>, String> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(12))
-        .user_agent("Sqlward-release-check")
+        .user_agent("Gridbolt-release-check")
         .build().map_err(|_| "Could not start the update check")?;
     // /latest omits prereleases. Preview users need the published release list.
     let mut response = client.get(format!("https://api.github.com/repos/{REPOSITORY}/releases?per_page=30"))
@@ -91,10 +91,10 @@ mod tests {
     use super::*;
     fn release(tag: &str, draft: bool, downloadable: bool) -> Release {
         let asset = match std::env::consts::OS {
-            "macos" => "Sqlward_aarch64.dmg",
-            "windows" => "Sqlward_x64-setup.exe",
-            "linux" => "Sqlward_amd64.deb",
-            _ => "Sqlward_aarch64.dmg",
+            "macos" => "Gridbolt_aarch64.dmg",
+            "windows" => "Gridbolt_x64-setup.exe",
+            "linux" => "Gridbolt_amd64.deb",
+            _ => "Gridbolt_aarch64.dmg",
         };
         Release { tag_name: tag.into(), draft, assets: if downloadable {
             vec![Asset { name: asset.into(), state: "uploaded".into() }]
@@ -104,7 +104,7 @@ mod tests {
     fn finds_newest_downloadable_preview_numerically() {
         let result = select_update(vec![release("preview-v0.8.9", false, true), release("preview-v0.8.16", false, true), release("v0.9.0", false, false)], "0.8.15").unwrap().unwrap();
         assert_eq!(result.version, "0.8.16");
-        assert_eq!(result.release_url, "https://github.com/sqlward/sqlward/releases/tag/preview-v0.8.16");
+        assert_eq!(result.release_url, "https://github.com/gridbolt/gridbolt/releases/tag/preview-v0.8.16");
     }
     #[test]
     fn never_recommends_draft_equal_or_older_releases() {
@@ -122,21 +122,21 @@ mod tests {
         let mac_only = Release {
             tag_name: "preview-v0.9.0".into(),
             draft: false,
-            assets: vec![Asset { name: "Sqlward_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }],
+            assets: vec![Asset { name: "Gridbolt_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }],
         };
-        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "Sqlward_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "macos").unwrap().is_some());
-        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "Sqlward_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "windows").unwrap().is_none());
+        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "Gridbolt_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "macos").unwrap().is_some());
+        assert!(select_update_for_os(vec![Release { tag_name: mac_only.tag_name.clone(), draft: false, assets: vec![Asset { name: "Gridbolt_0.9.0_aarch64.dmg".into(), state: "uploaded".into() }] }], "0.8.18", "windows").unwrap().is_none());
         assert!(select_update_for_os(vec![mac_only], "0.8.18", "linux").unwrap().is_none());
 
-        for name in ["Sqlward_0.9.0_x64-setup.exe", "Sqlward_0.9.0_x64_en-US.msi"] {
+        for name in ["Gridbolt_0.9.0_x64-setup.exe", "Gridbolt_0.9.0_x64_en-US.msi"] {
             assert!(asset_matches_platform(name, "windows"), "{name}");
             assert!(!asset_matches_platform(name, "linux"), "{name}");
         }
-        for name in ["Sqlward_0.9.0_amd64.deb", "Sqlward-0.9.0-1.x86_64.rpm", "Sqlward_0.9.0_amd64.AppImage"] {
+        for name in ["Gridbolt_0.9.0_amd64.deb", "Gridbolt-0.9.0-1.x86_64.rpm", "Gridbolt_0.9.0_amd64.AppImage"] {
             assert!(asset_matches_platform(name, "linux"), "{name}");
             assert!(!asset_matches_platform(name, "windows"), "{name}");
         }
-        assert!(asset_matches_platform("Sqlward_0.9.0_aarch64.dmg", "macos"));
-        assert!(!asset_matches_platform("Sqlward_0.9.0_aarch64.dmg", "other"));
+        assert!(asset_matches_platform("Gridbolt_0.9.0_aarch64.dmg", "macos"));
+        assert!(!asset_matches_platform("Gridbolt_0.9.0_aarch64.dmg", "other"));
     }
 }

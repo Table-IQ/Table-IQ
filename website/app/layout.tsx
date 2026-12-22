@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { colorScheme: "dark light", themeColor: "#0c1a2b" };
 
-const HEAD = `(()=>{var r=document.documentElement,t="dark";try{if(localStorage.getItem("sqlward-theme")==="light"||localStorage.getItem("tableiq-theme")==="light")t="light"}catch(e){}r.dataset.theme=t;r.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("motion");document.addEventListener("DOMContentLoaded",function(){if(t==="light")document.querySelectorAll("source[data-theme-source='dark']").forEach(function(s){s.media="not all"})})})()`;
+const HEAD = `(()=>{var r=document.documentElement,t="dark";try{if(localStorage.getItem("gridbolt-theme")==="light"||localStorage.getItem("tableiq-theme")==="light")t="light"}catch(e){}r.dataset.theme=t;r.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("motion");document.addEventListener("DOMContentLoaded",function(){if(t==="light")document.querySelectorAll("source[data-theme-source='dark']").forEach(function(s){s.media="not all"})})})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

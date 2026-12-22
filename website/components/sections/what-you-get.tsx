@@ -4,10 +4,10 @@ import { SectionShell } from "@/components/blocks/section-shell";
 import { ScreenTabs } from "@/components/motion/screen-tabs";
 
 const SCREENS = [
-  { id: "query", label: "Query", caption: "Multi-statement SQL editor with syntax highlighting, autocomplete, and result grids.", shot: <ProductShot name="sql" width={1600} height={1000} alt="Sqlward SQL editor joining orders and customers with result grid below" /> },
-  { id: "browse", label: "Browse", caption: "Keyset-paged Arrow grid with clickable foreign-key navigation and instant filters.", shot: <ProductShot name="hero" width={2360} height={1475} alt="Sqlward browsing orders with schema sidebar, paged data grid and inspector" /> },
-  { id: "review", label: "Stage & Review", caption: "Inspect the exact BEGIN … COMMIT transaction and optimistic locks before applying edits.", shot: <ProductShot name="staged" width={1600} height={1000} alt="Sqlward staged cell edits with pending SQL transaction preview" /> },
-  { id: "schema", label: "ERD", caption: "Follow foreign keys visually across your database schema.", shot: <ProductShot name="erd" width={1600} height={1000} alt="Sqlward entity relationship diagram of customers, orders, order items, products and shipments" /> },
+  { id: "query", label: "Query", caption: "Multi-statement SQL editor with syntax highlighting, autocomplete, and result grids.", shot: <ProductShot name="sql" width={1600} height={1000} alt="Gridbolt SQL editor joining orders and customers with result grid below" /> },
+  { id: "browse", label: "Browse", caption: "Keyset-paged Arrow grid with clickable foreign-key navigation and instant filters.", shot: <ProductShot name="hero" width={2360} height={1475} alt="Gridbolt browsing orders with schema sidebar, paged data grid and inspector" /> },
+  { id: "review", label: "Stage & Review", caption: "Inspect the exact BEGIN … COMMIT transaction and optimistic locks before applying edits.", shot: <ProductShot name="staged" width={1600} height={1000} alt="Gridbolt staged cell edits with pending SQL transaction preview" /> },
+  { id: "schema", label: "ERD", caption: "Follow foreign keys visually across your database schema.", shot: <ProductShot name="erd" width={1600} height={1000} alt="Gridbolt entity relationship diagram of customers, orders, order items, products and shipments" /> },
 ];
 
 const POINTS = [

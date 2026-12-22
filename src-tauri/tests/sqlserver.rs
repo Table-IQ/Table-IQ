@@ -11,7 +11,7 @@ mod common;
 use common::live_url;
 
 use arrow::array::{Array, StringArray};
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     sqlserver::SqlServerDriver, CancelToken, Change, ChangesResult, ColumnFilter, DriverError,
     EditSpec, FilterOp, ObjectKind, SortKey, SqlDriver,
 };

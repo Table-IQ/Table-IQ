@@ -11,7 +11,7 @@ use common::live_url;
 
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
-use sqlward_lib::drivers::{
+use gridbolt_lib::drivers::{
     mysql::MySqlDriver, postgres::PgDriver, sqlite::SqliteDriver, sqlserver::SqlServerDriver,
     ColumnFilter, FilterOp, SqlDriver,
 };

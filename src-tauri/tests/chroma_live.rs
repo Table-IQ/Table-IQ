@@ -18,8 +18,8 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
-use sqlward_lib::drivers::{doc_chroma::ChromaDriver, DocumentDriver, DriverError, FindOpts};
-use sqlward_lib::sql_log::{SqlLog, CURRENT};
+use gridbolt_lib::drivers::{doc_chroma::ChromaDriver, DocumentDriver, DriverError, FindOpts};
+use gridbolt_lib::sql_log::{SqlLog, CURRENT};
 
 const DB: &str = "api/v2/tenants/default_tenant/databases/default_database";
 
@@ -342,7 +342,7 @@ async fn counts_are_exact_and_a_filtered_count_stops_at_ten_thousand() {
     let records = (0..10_001).map(|i| (format!("r{i:05}"), json!({"k": 1}))).collect();
     let _s = Scratch::new(&url, "tiq_scratch_cap", records).await;
     assert_eq!(d.count("tiq_scratch_cap", "").await.unwrap(), 10_001, "no filter: exact");
-    assert_eq!(d.count("tiq_scratch_cap", r#"{"k": 1}"#).await.unwrap(), sqlward_lib::drivers::doc_chroma::COUNT_CAP + 1);
+    assert_eq!(d.count("tiq_scratch_cap", r#"{"k": 1}"#).await.unwrap(), gridbolt_lib::drivers::doc_chroma::COUNT_CAP + 1);
     assert_eq!(d.count("tiq_scratch_cap", r#"{"k": 2}"#).await.unwrap(), 0);
 }
 
