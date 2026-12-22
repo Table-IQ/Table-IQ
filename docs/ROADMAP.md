@@ -19,11 +19,11 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 
 ---
 
-## Phase 1B — Atomic Codebase Rename & Parallel Installer Merge _(CODE DONE — ORG RENAME MANUAL)_
+## Phase 1B — Atomic Codebase Rename & Parallel Installer Merge _(DONE)_
 
 - [x] Docker Linux (`.deb`, `.rpm`, `.AppImage`) & Windows (`.exe` NSIS) packaging merged via PR `#58` (`feat/windows-linux-installers`, `docs/PACKAGING.md`).
 - [x] Finish testing & merge `feat/windows-linux-installers` cleanly (`a4bf557`).
-- [ ] Rename GitHub org & repo: `Table-IQ/Table-IQ` → **`gridbolt/gridbolt`** *(manual GitHub Web UI action)*.
+- [x] Rename GitHub org & repo: `Table-IQ/Table-IQ` → **`gridbolt/gridbolt`**, upload Bolted-G avatar, set org bio/URL, and publish `gridbolt/.github/profile/README.md`.
 - [x] Atomically rename Cargo package (`gridbolt` / `gridbolt_lib`), npm package (`gridbolt`), Tauri bundle ID (`dev.gridbolt.app`), installer license (`MIT`), MCP server key (`gridbolt`), packaging workflows, and brand asset filenames (`src/assets/brand/gridbolt-*`).
 - [x] Add non-destructive config dir migration (`dev.sqlward.app` / `ai.rhobots.tableiq` → `dev.gridbolt.app`), 4-tier Keychain fallback chain (`dev.gridbolt.app` → `dev.sqlward.app` → `tableiq.ideolyst.com` → `ai.rhobots.tableiq`), and `gridbolt-theme` / `sqlward-theme` / `tableiq-theme` fallback so existing preview users keep saved connections, passwords, plugins, and theme seamlessly.
 - [x] Update `README.md`, `updates.rs`, `updates.ts`, and `MainShell.tsx` issue/release links to `gridbolt/gridbolt` *(keep `website/lib/site.ts` `SITE` on `tableiq.ideolyst.com` until the `gridbolt` GitHub Pages domain is wired in Phase 5)*.
@@ -53,11 +53,11 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 
 ---
 
-## Phase 4 — Proof Artifacts & Benchmarks _(DONE — PUBLISH `mcp-guard-bench` AFTER ORG RENAME)_
+## Phase 4 — Proof Artifacts & Benchmarks _(DONE)_
 
 - [x] Head-to-head desktop workbench benchmarks (`bench/compare_clients.py`, `bench/measure_window.swift`, `n=5` cold starts + WebKit XPC RAM delta + `.app` size) across **Gridbolt (`v0.8.18`)**, **Tabularis (`v0.37.0`)**, **TablePlus (`v27.3.2`)**, **DbGate (`v7.4.0`)**, **DBeaver (`v26.2.2`)**, and **Beekeeper Studio (`v6.3.5`)**, plus **20M-row Postgres (`big.sql`)**, 1M SQLite, and 1M DuckDB Arrow IPC paging (`gridbolt_bench.rs`), with real SVG charts in `docs/BENCHMARKS.md` and `README.md`.
 - [x] Standalone MIT package [`bench/mcp-guard-bench/`](../bench/mcp-guard-bench/README.md) (601 SQL/Mongo/Redis payloads, `1,210/1,210` checks, `0` FN/FP, `1.21 µs` median) **plus live 4-server Docker Postgres 16 benchmark (`v1.1`, `log_statement=all` + `pg_locks`)**: **Gridbolt 43/43 Tier 1 & 11/11 Tier 2 (`0` DB log lines, `401` auth, `403` localhost Origin)** vs `crystaldba/postgres-mcp` (`42/43` T1, NUL truncation), `bytebase/dbhub` (`40/43` T1, 2 advisory locks held), and archived `server-postgres` (`38/43` T1, 2 advisory locks held).
-- [ ] Push `bench/mcp-guard-bench/` to standalone repo `gridbolt/mcp-guard-bench` after GitHub org rename (`Table-IQ` → `gridbolt`).
+- [x] Push `bench/mcp-guard-bench/` to standalone public repo [`gridbolt/mcp-guard-bench`](https://github.com/gridbolt/mcp-guard-bench).
 
 ---
 
@@ -67,7 +67,8 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 - [ ] Verify Windows (NSIS/MSI) and Linux (AppImage/deb) installers from the same `v0.9.0` release tag.
 - [ ] Launch **`gridbolt/homebrew-tap`** (`brew install --cask gridbolt/tap/gridbolt`) + Winget manifest + automated release updates.
 - [x] **Short-Form Proof Clips (<15s)**: captured crisp `12.9s` (`538 KB`) hero GIF ([`docs/brand/gridbolt-demo.gif`](brand/gridbolt-demo.gif)) for `README.md` plus **4 focused silent MP4/WebM micro-clips** in `website/public/video/clips/` (live Playground DB + Rich Cell Drawer + `In Tx`, live MCP `WITH DELETE`/`DROP TABLE` block + PII masking, `Agent Proposal` `EXPLAIN` + Approve, and 2,500-row DuckDB `.parquet` inspector), wired into `website/`. *(Re-capture signed `v0.9.0` builds once Apple Developer ID is active.)*
-- [x] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`, `trailingSlash: true`, `public/.nojekyll`, dynamic `basePath` via `NEXT_PUBLIC_SITE_URL`): live at `https://table-iq.github.io/gridbolt/` now (shifts automatically to `https://gridbolt.github.io/gridbolt/` on org rename, and flips to `https://gridbolt.dev` with a single `NEXT_PUBLIC_SITE_URL` + custom domain setting later).
+- [x] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`, `trailingSlash: true`, `public/.nojekyll`, dynamic `basePath` via `NEXT_PUBLIC_SITE_URL`): live at [`https://gridbolt.github.io/gridbolt/`](https://gridbolt.github.io/gridbolt/) with unified neutral spacing/tokens, smart multi-OS downloads, un-gated `#updates` opt-in, and `/privacy` (`PR #70–#74`). Flips to `https://gridbolt.dev` with a single `NEXT_PUBLIC_SITE_URL` + custom domain setting later.
+- [x] Publish [NETWORK.md](../NETWORK.md) documenting every outbound/loopback connection (including the opt-out `api.github.com` release check) and lock in account-free Stage 0–3 Console boundary in [GTM.md](GTM.md).
 
 ---
 
