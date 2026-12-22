@@ -268,7 +268,7 @@ export function QueryView({
         setRun({ id: seq, items, metas, doc });
         setHasPinnedRun(true);
         setInTx(metas[metas.length - 1]?.inTransaction ?? false);
-        const suggestedTitle = titleFromSql(items[0]?.text ?? "");
+        const suggestedTitle = items.map((it) => titleFromSql(it.text)).find(Boolean);
         if (suggestedTitle) setTabTitle(tabKey, suggestedTitle, { onlyIfDefault: true });
         const next = resultTabs(metas);
         setSelectedKey(next.length ? next[0].resultId : MESSAGES_KEY);
@@ -475,9 +475,9 @@ export function QueryView({
           <>
             <span
               data-testid="tab-tx-pill"
-              className="inline-flex h-5 items-center rounded-full border border-warn/50 bg-warn/15 px-2 font-mono text-[10px] font-medium uppercase tracking-wide text-warn"
+              className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-full border border-warn/50 bg-warn/15 px-2 font-mono text-[10px] font-medium uppercase tracking-wide text-warn"
             >
-              In Transaction
+              In Tx
             </span>
             <ToolbarButton
               label="Commit"
@@ -493,7 +493,8 @@ export function QueryView({
         )}
         {(hasPinnedRun || inTx) && (
           <ToolbarButton
-            label="Reset session"
+            label="Reset"
+            title="Reset pinned tab SQL session"
             onClick={() => {
               void resetTabSession(connId, tabKey)
                 .then(() => {

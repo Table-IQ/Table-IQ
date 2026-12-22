@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { create } from "zustand";
 import {
+  isIpcBridge,
   mcpApproveProposal,
   mcpPendingProposals,
   mcpRejectProposal,
@@ -71,21 +72,23 @@ export const useMcpProposals = create<McpProposalsState>()((set, get) => ({
 
 /** Subscribe to Rust proposal notifications plus a visibility-aware fallback poll. */
 export function startMcpProposalsSync(): () => void {
-  if (!isTauri()) return () => {};
+  if (!isTauri() && !isIpcBridge()) return () => {};
   let disposed = false;
   let unlisten: (() => void) | undefined;
 
   void useMcpProposals.getState().refresh();
-  void listen(PROPOSALS_CHANGED_EVENT, () => {
-    if (!disposed) void useMcpProposals.getState().refresh();
-  }).then((fn) => {
-    if (disposed) fn();
-    else unlisten = fn;
-  });
+  if (isTauri()) {
+    void listen(PROPOSALS_CHANGED_EVENT, () => {
+      if (!disposed) void useMcpProposals.getState().refresh();
+    }).then((fn) => {
+      if (disposed) fn();
+      else unlisten = fn;
+    });
+  }
 
   const timer = window.setInterval(() => {
     if (!disposed && !document.hidden) void useMcpProposals.getState().refresh();
-  }, POLL_MS);
+  }, isIpcBridge() ? 800 : POLL_MS);
 
   return () => {
     disposed = true;

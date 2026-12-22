@@ -66,7 +66,7 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 - [ ] Configure **Access Labs Private Limited** Apple Developer ID signing & notarization secrets in `.github/workflows/release.yml` and ship Universal macOS (`arm64` + `x86_64`) build.
 - [ ] Verify Windows (NSIS/MSI) and Linux (AppImage/deb) installers from the same `v0.9.0` release tag.
 - [ ] Launch **`gridbolt/homebrew-tap`** (`brew install --cask gridbolt/tap/gridbolt`) + Winget manifest + automated release updates.
-- [ ] **Short-Form Proof Clips (<15s)**: re-capture 1 crisp `<15s` (`<3.5 MB`) hero GIF (`docs/brand/gridbolt-demo.gif`) for `README.md` on signed `v0.9.0`, plus **4 focused 5–12s silent MP4/WebM micro-clips** (frame-1 dark UI, zero intro logo: 20M-row Arrow scroll, live MCP `WITH DELETE` block, `⌘S` Staged Agent Approval, multi-DB + `.parquet` drag-drop) for `website/` (`<video autoplay loop muted playsinline>`), GitHub Releases, and Wave 1–3 X/Reddit/HN posts (never commit multiple heavy GIFs to git).
+- [x] **Short-Form Proof Clips (<15s)**: captured crisp `12.9s` (`538 KB`) hero GIF ([`docs/brand/gridbolt-demo.gif`](brand/gridbolt-demo.gif)) for `README.md` plus **4 focused silent MP4/WebM micro-clips** in `website/public/video/clips/` (live Playground DB + Rich Cell Drawer + `In Tx`, live MCP `WITH DELETE`/`DROP TABLE` block + PII masking, `Agent Proposal` `EXPLAIN` + Approve, and 2,500-row DuckDB `.parquet` inspector), wired into `website/`. *(Re-capture signed `v0.9.0` builds once Apple Developer ID is active.)*
 - [x] Migrate `website/` hosting from Cloudflare Workers (`tableiq.ideolyst.com`) to free GitHub Pages (`actions/deploy-pages@v4`, `trailingSlash: true`, `public/.nojekyll`, dynamic `basePath` via `NEXT_PUBLIC_SITE_URL`): live at `https://table-iq.github.io/gridbolt/` now (shifts automatically to `https://gridbolt.github.io/gridbolt/` on org rename, and flips to `https://gridbolt.dev` with a single `NEXT_PUBLIC_SITE_URL` + custom domain setting later).
 
 ---
@@ -74,7 +74,7 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 ## Phase 6 — 3-Wave Launch & Compounding
 
 - [x] Close stale platform verification issues (`#48`, `#49`, `#50`), enable GitHub Discussions, and update repo description + 14 topics.
-- [ ] Add 5 scoped `good first issue` tickets and upload `docs/brand/og-gridbolt.png` as custom GitHub Social Preview after org/repo rename.
+- [x] Open 5 scoped `good first issue` tickets (`#64`–`#68`) and prepare standalone `bench/mcp-guard-bench/export_standalone.sh` + Wave 1/Wave 2 launch copy. *(Upload `docs/brand/og-gridbolt.png` as custom GitHub Social Preview after org/repo rename.)*
 - [ ] **Wave 1**: `gridbolt/mcp-guard-bench` security research post (HN, `r/PostgreSQL`, `r/ClaudeCode`, `r/mcp`, `r/netsec`, `r/rust`).
 - [ ] **Wave 2**: Rust + Apache Arrow IPC 20M-row benchmark deep-dive (`r/rust`, `r/PostgreSQL`, `r/Database`, Lobste.rs, X).
 - [ ] **Wave 3**: `Show HN` for `v0.9.0` + `r/macapps`, `r/selfhosted`, `r/opensource`, `r/LocalLLaMA` + directories (`awesome-mcp-servers`, `awesome-rust`, `awesome-tauri`, Smithery, Glama, AlternativeTo, OpenAlternative).

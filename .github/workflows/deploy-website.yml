@@ -84,8 +84,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           export NEXT_PUBLIC_SITE_URL="${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}"
-          export NEXT_PUBLIC_PREVIEW_VERSION="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q '.tagName | ltrimstr("preview-v")' 2>/dev/null || echo '0.8.18')"
-          echo "Site URL: $NEXT_PUBLIC_SITE_URL · Release: $NEXT_PUBLIC_PREVIEW_VERSION"
+          export NEXT_PUBLIC_GITHUB_REPO="$GITHUB_REPOSITORY"
+          export NEXT_PUBLIC_PREVIEW_VERSION="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q '.tagName | ltrimstr("preview-v")' 2>/dev/null || echo '0.8.19')"
+          echo "Site URL: $NEXT_PUBLIC_SITE_URL · Repo: $NEXT_PUBLIC_GITHUB_REPO · Release: $NEXT_PUBLIC_PREVIEW_VERSION"
           npm ci
           npm run typecheck
           npm run build

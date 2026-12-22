@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.8.19 — 2026-12-22 (developer preview)
+
+### Added
+- **Brand & Licensing**: Rebranded to **Gridbolt** (`dev.gridbolt.app`, **Bolted G** mark, **Arc Cyan** palette, **MIT License**), with non-destructive 4-tier migration preserving preview connections, Keychain credentials, plugins, and theme preferences (`gridbolt` → `sqlward` → `tableiq`).
+- **Phase 2A UX**: 1-click **Storefront Playground DB** (5 FK-linked SQLite tables with synthetic PII), auto-detect & import for local Docker DB containers / TablePlus / DBeaver / `.env` `DATABASE_URL`, instant read-only **Local File Inspector** (`.parquet`, `.csv`, `.tsv`, `.json`, `.jsonl`, `.sqlite`, `.duckdb` via DuckDB views), inline **Fix with AI** on SQL errors, **Copy Row as TypeScript Interface**, and a 1-time local post-wow GitHub Star Toast.
+- **Phase 2B UX**: Auto-collapsing right Inspector on non-table tabs, trimmed default toolbar with live **MCP Shield status pill**, narrow-window connection pill floors, unified global **`⌘I` AI drawer** with auto-named query tabs, **Rich Cell Drawer** (JSON Copy/Collapse, UUIDv7/timestamp hints, safe Markdown Preview/Raw), and dedicated **persistent per-tab SQL sessions** (PostgreSQL, MySQL, file-backed SQLite, DuckDB) with **`In Tx`** pill and 1-click **Commit / Rollback / Reset**.
+- **Phase 3 AI-Agent Firewall**: **Staged Write Approval** mode (`propose_write` + non-executing `EXPLAIN` preview + `Agent Proposal` review bar), **Open in SQL Tab** on proposals & Activity rows, iterative per-connection **PII column/field redaction** (SQL + nested MongoDB, `N cols masked` badge), 1-click setup snippets for Claude Code / Cursor / Codex / Windsurf / Zed / OpenCode / Claude Desktop, live **Test Guard** self-test, and volatile-function catalog audits.
+- **Phase 4 Benchmarks & Packaging**: Cross-client desktop workbench benchmarks (`bench/compare_clients.py`), 20M-row Postgres / 1M SQLite / 1M DuckDB Arrow IPC paging, standalone MIT `bench/mcp-guard-bench/` (601 payloads + live 4-server Postgres 16 suite + `export_standalone.sh`), and cross-platform macOS/Windows/Linux preview installers.
+
+### Fixed
+- Single-line `ToolbarButton` / `In Tx` layout across narrow query panes and multi-statement tab auto-naming (`BEGIN; SELECT …`).
+- `mcpProposalsStore` polling now works under the local `VITE_IPC_BRIDGE=1` QA harness.
+- Website download URL now targets `Gridbolt_${VERSION}_aarch64.dmg` (deployed to free GitHub Pages with 4 focused silent micro-clips).
+
 ## 0.8.18 — 2026-11-17 (developer preview)
 
 ### Fixed

@@ -6868,7 +6868,7 @@ dependencies = [
 
 [[package]]
 name = "gridbolt"
-version = "0.8.18"
+version = "0.8.19"
 dependencies = [
  "arrow 53.4.1",
  "async-trait",
