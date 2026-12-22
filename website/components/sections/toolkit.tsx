@@ -179,29 +179,49 @@ const SMALL: ToolkitCard[] = [
 ];
 
 export function Toolkit() {
+  const flagshipSmall = SMALL.filter((f) =>
+    ["Persistent In Tx sessions", "Rich Cell Drawer", "SSH bastion tunnels", "Environment guardrails"].includes(f.title),
+  );
+  const moreTools = SMALL.filter((f) =>
+    !["Persistent In Tx sessions", "Rich Cell Drawer", "SSH bastion tunnels", "Environment guardrails"].includes(f.title),
+  );
+
   return (
     <SectionShell surface="paper-2" label="toolkit-title">
       <SectionHeading id="toolkit-title" title="Everything you expect in a serious client.">
-        Stacked filter rules, masked SQL logs, schema &amp; result diffs, MongoDB &amp; Redis shells, and zero bloat.
+        Fast native Rust core, atomic transactions, SSH tunnels, and zero bloat.
       </SectionHeading>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {LARGE.map((f) => (
-          <div key={f.title} className="rounded-card border border-rule bg-paper p-6 md:p-8">
+          <div key={f.title} className="rounded-card border border-rule bg-paper p-5 md:p-6">
             <HairlineIcon>{f.icon}</HairlineIcon>
-            <h3 className="text-title font-medium">{f.title}</h3>
-            <p className="mt-2 text-ink-2">{f.body}</p>
+            <h3 className="text-base font-medium text-ink md:text-lg">{f.title}</h3>
+            <p className="mt-2 text-sm text-ink-2">{f.body}</p>
           </div>
         ))}
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {SMALL.map((f) => (
-          <div key={f.title} className="rounded-card border border-rule bg-paper p-5">
+        {flagshipSmall.map((f) => (
+          <div key={f.title} className="rounded-card border border-rule bg-paper p-5 md:p-6">
             <HairlineIcon>{f.icon}</HairlineIcon>
-            <h3 className="text-base font-medium text-ink">{f.title}</h3>
+            <h3 className="text-base font-medium text-ink md:text-lg">{f.title}</h3>
             <p className="mt-2 text-sm text-ink-2">{f.body}</p>
           </div>
         ))}
       </div>
+      <details className="group mt-5 rounded-card border border-rule bg-paper">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-ink marker:content-none [&::-webkit-details-marker]:hidden">
+          <span>Show {moreTools.length} more workbench tools</span>
+          <span aria-hidden="true" className="text-xl text-muted transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <div className="grid gap-4 border-t border-rule p-5 sm:grid-cols-2 lg:grid-cols-4">
+          {moreTools.map((f) => (
+            <div key={f.title} className="rounded-card border border-rule bg-paper-2 p-4">
+              <HairlineIcon>{f.icon}</HairlineIcon>
+              <h3 className="text-sm font-medium text-ink">{f.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </details>
     </SectionShell>
   );
 }

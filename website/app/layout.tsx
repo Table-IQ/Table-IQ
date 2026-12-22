@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
-import { DESCRIPTION, SITE, TITLE, pub } from "@/lib/site";
+import { CREATOR_NAME, CREATOR_URL, DESCRIPTION, SITE, TITLE, pub } from "@/lib/site";
 import "./globals.css";
 
 const instrument = localFont({
@@ -28,6 +28,10 @@ const plex = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
+  applicationName: "Gridbolt",
+  category: "Developer Tools",
+  authors: [{ name: CREATOR_NAME, url: CREATOR_URL }],
+  creator: CREATOR_NAME,
   title: TITLE,
   description: DESCRIPTION,
   robots: { index: true, follow: true, "max-image-preview": "large" },

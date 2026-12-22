@@ -32,11 +32,13 @@
   <img src="docs/brand/og-gridbolt.png" alt="Gridbolt — Fast Rust + Arrow Database Workbench & AI-Agent Firewall across PostgreSQL, MySQL, SQLite, DuckDB, SQL Server, MongoDB, Redis, ClickHouse and 35 more" width="100%">
 </p>
 
-**Gridbolt** *(formerly TableIQ)* is a native, MIT-licensed desktop database workbench built with **Rust, Tauri v2, Apache Arrow IPC, and a canvas-rendered data grid**. No Electron, no JVM, no tab limits, no account, and zero telemetry.
+> **In one line:** One fast, free desktop app to view and manage 43 databases — while letting AI coding assistants safely read your data without risking accidental edits or leaks.
 
-- **One window for your whole stack:** 7 native engines, 26 Postgres/MySQL-compatible products & clouds, and 10 read-only HTTP search/analytics/vector engines (**43 total**).
-- **Safe MCP access for coding agents:** Connect **Claude Code, Cursor, Codex, OpenCode, or Claude Desktop** over loopback HTTP (`127.0.0.1:7431/mcp`) with constant-time bearer auth, DNS-rebinding rejection, explicit per-connection allowlists, and fail-closed Rust guards (**17 of 43 engines MCP-guarded today**).
-- **Human-grade safety & speed:** Stage row edits, inserts, and deletes into an explicit `BEGIN … COMMIT` transaction review (`⌘S`) with optimistic locking, keyset paging exercised against a **20M-row PostgreSQL fixture**, SSH bastion tunneling, OS keychain secrets, and optional BYOK AI (Anthropic, OpenAI, Gemini, OpenRouter, or local Ollama).
+**Gridbolt** *(formerly TableIQ)* is a native, MIT-licensed desktop workbench built with **Rust, Tauri v2, and Apache Arrow IPC**. Zero accounts, zero tab paywalls, zero telemetry.
+
+- **43 databases in one window:** 7 native engines, 26 Postgres/MySQL-compatible profiles, and 10 read-only HTTP search/analytics/vector engines.
+- **Safe MCP firewall for AI agents:** Connect **Claude Code, Cursor, Codex, OpenCode, or Claude Desktop** over loopback (`127.0.0.1:7431/mcp`) with `401` bearer auth, `403` Origin protection, and fail-closed Rust guards (**17 of 43 engines guarded today**).
+- **Speed & control:** `⌘S` atomic `BEGIN … COMMIT` transaction review, persistent `IN TX` tabs, Rich Cell Drawer, 20M-row Postgres keyset paging, SSH tunnels, and BYOK AI or local Ollama.
 
 ## See It in Action
 

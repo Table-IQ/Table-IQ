@@ -172,6 +172,11 @@ export function FirewallTopologySvg({ scenario }: { scenario: FirewallScenarioId
         />
       </div>
 
+      <div className="flex items-center justify-between border-b border-rule bg-paper px-3.5 py-1.5 text-[11px] font-mono text-muted sm:hidden">
+        <span>Swipe diagram →</span>
+      </div>
+      <div className="overflow-x-auto">
+      <div className="min-w-[540px]">
       <svg
         viewBox="0 0 720 212"
         role="img"
@@ -983,6 +988,8 @@ export function FirewallTopologySvg({ scenario }: { scenario: FirewallScenarioId
           )}
         </g>
       </svg>
+      </div>
+      </div>
     </div>
   );
 }

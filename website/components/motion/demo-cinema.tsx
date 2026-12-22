@@ -107,7 +107,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
       <div
         role="tablist"
         aria-label="Demo chapters"
-        className="flex flex-col gap-2 lg:col-span-4"
+        className="flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:col-span-4 lg:flex-col lg:overflow-visible lg:pb-0"
       >
         {clips.map((clip, i) => {
           const selected = clip.id === active.id;
@@ -125,14 +125,14 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveId(clip.id)}
               onKeyDown={(e) => onTabKey(e, i)}
-              className={`group flex flex-1 flex-col justify-center rounded-card border px-4 py-3.5 text-left transition-colors ${
+              className={`group flex shrink-0 flex-col justify-center rounded-card border px-3.5 py-2.5 text-left transition-colors lg:flex-1 lg:px-4 lg:py-3.5 ${
                 selected
                   ? "border-rule border-l-2 border-l-signal bg-paper text-ink"
                   : "border-rule border-l-2 border-l-transparent bg-paper/60 text-ink-2 hover:border-ink-2/50 hover:bg-paper hover:text-ink"
               }`}
             >
-              <span className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2.5">
+              <span className="flex items-center justify-between gap-2 whitespace-nowrap lg:whitespace-normal">
+                <span className="flex items-center gap-2 lg:gap-2.5">
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
                       selected ? "text-signal" : "text-muted"
@@ -140,7 +140,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
                   >
                     {clip.num}
                   </span>
-                  <span className="text-sm font-medium">{clip.shortLabel}</span>
+                  <span className="text-xs font-medium lg:text-sm">{clip.shortLabel}</span>
                 </span>
                 {selected ? (
                   <span
@@ -149,7 +149,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
                   />
                 ) : null}
               </span>
-              <span className="mt-1.5 pl-6 text-xs leading-relaxed text-muted">
+              <span className="mt-1.5 hidden pl-6 text-xs leading-relaxed text-muted lg:block">
                 {clip.caption}
               </span>
             </button>
