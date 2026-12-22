@@ -9,7 +9,7 @@ const styles = {
 };
 
 export function Button({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: keyof typeof styles }) {
-  const base = "inline-flex min-h-11 items-center gap-2 rounded-pill font-medium transition-colors max-sm:min-h-12";
+  const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md text-base font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[.98] max-sm:min-h-12";
   const pad = variant === "text" ? "" : "px-5";
   const external = href.startsWith("http");
   return external ? (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
 import { DemoCinema, type DemoClip } from "@/components/motion/demo-cinema";
-import { DEMOS, DOWNLOAD_URL, GITHUB, pub } from "@/lib/site";
+import { DEMOS, GITHUB, pub } from "@/lib/site";
 
 const CLIENT_DEMO = {
   title: "Gridbolt everyday database workflow",
@@ -69,20 +69,18 @@ export function Demo() {
         Real desktop captures from Gridbolt — Playground DB, live MCP firewall blocks, staged agent approvals, and local Parquet inspection on synthetic data.
       </SectionHeading>
       <DemoCinema clips={MICRO_CLIPS} />
-      <details className="group mt-6 overflow-hidden rounded-card border border-rule bg-paper">
+      <details className="group mt-8 overflow-hidden rounded-card border border-rule bg-paper">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 bg-paper-2 px-4 py-3 text-sm font-medium text-ink marker:content-none [&::-webkit-details-marker]:hidden">
-          <span>Watch full narrated walkthrough <span className="ml-1 font-mono text-[11px] font-normal text-muted">(captions enabled)</span></span>
+          <span>Watch full narrated walkthrough <span className="ml-1 font-mono text-xs font-normal text-muted">(captions enabled)</span></span>
           <span aria-hidden="true" className="text-xl text-muted transition-transform group-open:rotate-45">+</span>
         </summary>
         <div className="border-t border-rule p-3 md:p-4">
           <Film {...CLIENT_DEMO} />
         </div>
       </details>
-      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-        <a href={DOWNLOAD_URL} className="font-semibold text-signal underline underline-offset-4">Download Gridbolt</a>
-        <a href={CLIENT_DEMO.src} download className="underline underline-offset-4">Download video</a>
-        <Link href="/launch-films" className="underline underline-offset-4">All demo cuts</Link>
-        <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline underline-offset-4">Share feedback</a>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <Link href="/launch-films" className="underline decoration-rule underline-offset-4 hover:text-ink">All demo cuts</Link>
+        <a href={`${GITHUB}/issues/new?template=beta-feedback.yml`} className="underline decoration-rule underline-offset-4 hover:text-ink">Share feedback</a>
       </div>
     </SectionShell>
   );

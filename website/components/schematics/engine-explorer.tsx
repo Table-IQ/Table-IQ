@@ -10,7 +10,7 @@ const TIERS: {
   title: string;
   mcpBadge: string;
   caption: string;
-  accent: string;
+  activeBorder: string;
   badgeTone: string;
 }[] = [
   {
@@ -19,7 +19,7 @@ const TIERS: {
     title: "Native Engines",
     mcpBadge: "7 / 7 MCP",
     caption: "Direct Rust drivers + staged edits",
-    accent: "border-l-ok",
+    activeBorder: "border-ok bg-paper-2",
     badgeTone: "border-ok/40 text-ok",
   },
   {
@@ -28,7 +28,7 @@ const TIERS: {
     title: "Wire & Cloud Profiles",
     mcpBadge: "10 / 26 MCP",
     caption: "Postgres & MySQL compatible",
-    accent: "border-l-signal",
+    activeBorder: "border-signal bg-paper-2",
     badgeTone: "border-signal/40 text-signal",
   },
   {
@@ -37,7 +37,7 @@ const TIERS: {
     title: "HTTP Engines",
     mcpBadge: "CLOSED",
     caption: "Search, analytics & vector",
-    accent: "border-l-rule",
+    activeBorder: "border-ink-2 bg-paper-2",
     badgeTone: "border-rule text-muted",
   },
 ];
@@ -130,7 +130,7 @@ export function EngineExplorer({
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="grid gap-2.5 sm:grid-cols-3" role="group" aria-label="Engine capability tiers">
+      <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Engine capability tiers">
         {TIERS.map((tier) => {
           const active = activeTier === tier.id;
           return (
@@ -139,15 +139,15 @@ export function EngineExplorer({
               type="button"
               aria-pressed={active}
               onClick={() => handleTierSelect(active ? "all" : tier.id)}
-              className={`rounded-card border border-l-2 bg-paper p-3.5 text-left transition-colors ${tier.accent} ${
-                active ? "border-signal bg-paper-3" : "border-rule hover:border-ink-2"
+              className={`rounded-card border p-4 text-left transition-colors ${
+                active ? tier.activeBorder : "border-rule bg-paper hover:border-ink-2"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-sm font-semibold text-ink tabular-nums">
                   {tier.count} <span className="font-sans font-medium">{tier.title}</span>
                 </span>
-                <span className={`shrink-0 rounded-pill border bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${tier.badgeTone}`}>
+                <span className={`shrink-0 rounded-pill border bg-paper-2 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums ${tier.badgeTone}`}>
                   {tier.mcpBadge}
                 </span>
               </div>
@@ -157,12 +157,12 @@ export function EngineExplorer({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3.5 lg:flex-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4 lg:flex-nowrap">
         <div role="group" aria-label="Filter supported engines" className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0 lg:flex-nowrap">
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`min-h-9 shrink-0 whitespace-nowrap rounded-pill border px-2.5 font-mono text-xs font-medium transition-colors ${
+            className={`min-h-9 shrink-0 whitespace-nowrap rounded-md border px-2.5 font-mono text-xs font-medium transition-colors ${
               filter === "all"
                 ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
                 : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
@@ -177,14 +177,14 @@ export function EngineExplorer({
                 key={g.title}
                 type="button"
                 onClick={() => setFilter(filter === g.title ? "all" : g.title)}
-                className={`min-h-9 shrink-0 whitespace-nowrap rounded-pill border px-2.5 text-xs font-medium transition-colors ${
+                className={`min-h-9 shrink-0 whitespace-nowrap rounded-md border px-2.5 text-xs font-medium transition-colors ${
                   active
                     ? "border-signal bg-paper-2 text-ink underline decoration-signal decoration-2 underline-offset-4"
                     : "border-rule bg-paper text-ink-2 hover:border-ink-2 hover:text-ink"
                 }`}
               >
                 {g.title}
-                <span className="ml-1 font-mono text-[11px] text-muted tabular-nums">
+                <span className="ml-1 font-mono text-xs text-muted tabular-nums">
                   {g.engines.length}
                 </span>
               </button>
@@ -192,7 +192,7 @@ export function EngineExplorer({
           })}
         </div>
 
-        <span className="shrink-0 whitespace-nowrap rounded-pill border border-ok/50 bg-paper-2 px-2.5 py-1.5 font-mono text-xs font-medium text-ok tabular-nums">
+        <span className="shrink-0 whitespace-nowrap rounded-md border border-ok/50 bg-paper-2 px-2.5 py-1.5 font-mono text-xs font-medium text-ok tabular-nums">
           MCP: 17 / {total}
         </span>
       </div>
@@ -202,7 +202,7 @@ export function EngineExplorer({
       ) : null}
 
       {/* All 6 groups stay in SSR HTML inside #engine-list so crawlers and seo.py index all 43 engines. */}
-      <div id="engine-list" className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+      <div id="engine-list" className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {groups.map((g) => {
           const visible = isGroupVisible(g.title);
           return (
@@ -210,22 +210,22 @@ export function EngineExplorer({
               key={g.title}
               hidden={!visible}
               aria-label={g.title}
-              className="rounded-card border border-rule bg-paper p-3.5"
+              className="rounded-card border border-rule bg-paper p-4"
             >
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-ink">{g.title}</h3>
-                <span className="shrink-0 rounded-pill border border-rule bg-paper-2 px-2 py-0.5 font-mono text-[11px] text-muted tabular-nums">
+                <h3 className="text-base font-medium text-ink">{g.title}</h3>
+                <span className="shrink-0 rounded-pill border border-rule bg-paper-2 px-2 py-0.5 font-mono text-xs text-muted tabular-nums">
                   {g.engines.length}
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted">{g.note}</p>
-              <ul className="mt-3.5 flex flex-wrap gap-1.5">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {g.engines.map((e) => (
-                  <li key={e.label} className="inline-flex items-center gap-1.5 rounded-[6px] border border-rule bg-paper-2 px-2 py-1 text-xs text-ink-2">
+                  <li key={e.label} className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-paper-2 px-2.5 py-1 text-xs text-ink-2">
                     <ClientEngineMark engine={e} />
                     <span>{e.label}</span>
                     {e.beta ? (
-                      <span className="rounded-pill border border-rule bg-paper px-1 py-px font-mono text-[9px] text-muted">
+                      <span className="rounded-pill border border-rule bg-paper px-1 py-px font-mono text-xs text-muted">
                         Beta
                       </span>
                     ) : null}

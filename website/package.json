@@ -7,7 +7,7 @@
     "build": "next build",
     "postbuild": "python3 scripts/seo.py",
     "typecheck": "tsc --noEmit",
-    "check": "python3 scripts/seo.py --check && python3 scripts/validate.py && python3 -m unittest discover -s scripts -p 'test_*.py'",
+    "check": "python3 scripts/seo.py --check && python3 scripts/validate.py && python3 -m unittest discover -s scripts -p 'test_*.py' && node --experimental-strip-types scripts/test_platform.mjs",
     "preview": "python3 -m http.server 4176 --bind 127.0.0.1 --directory out"
   },
   "dependencies": {

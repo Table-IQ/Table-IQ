@@ -23,18 +23,18 @@ const STEPS: WorkflowStep[] = [
 
 export function HowItWorks() {
   return (
-    <SectionShell id="how" label="how-title" tight>
+    <SectionShell id="how" surface="paper" label="how-title" tight>
       <SectionHeading id="how-title" title="Connect. Query. Guard every write.">
         One crisp desktop workflow for both hands-on database engineering and AI-assisted coding sessions.
       </SectionHeading>
-      <ol className="grid gap-4 md:grid-cols-3 md:gap-6">
+      <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
         {STEPS.map((step, idx) => (
           <li key={step.title} className="border-t border-rule pt-4">
-            <span className="inline-flex rounded-pill border border-rule bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] font-medium text-signal tabular-nums">
+            <span className="inline-flex rounded-pill border border-rule bg-paper-2 px-1.5 py-0.5 font-mono text-xs font-medium text-signal tabular-nums">
               0{idx + 1}
             </span>
-            <h3 className="mt-2.5 text-base font-medium text-ink">{step.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{step.body}</p>
+            <h3 className="mt-3 text-base font-medium text-ink">{step.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">{step.body}</p>
           </li>
         ))}
       </ol>

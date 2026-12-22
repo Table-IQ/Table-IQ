@@ -86,6 +86,9 @@ jobs:
           export NEXT_PUBLIC_SITE_URL="${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}"
           export NEXT_PUBLIC_GITHUB_REPO="$GITHUB_REPOSITORY"
           export NEXT_PUBLIC_PREVIEW_VERSION="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q '.tagName | ltrimstr("preview-v")' 2>/dev/null || echo '0.8.19')"
+          export NEXT_PUBLIC_RELEASE_ASSETS="$(gh release view "preview-v$NEXT_PUBLIC_PREVIEW_VERSION" --repo "$GITHUB_REPOSITORY" --json assets -q '([.assets[]|{(.name): .size}]|add) // {}' 2>/dev/null || echo '{}')"
+          export NEXT_PUBLIC_OPTIN_PROVIDER="${{ vars.NEXT_PUBLIC_OPTIN_PROVIDER }}"
+          export NEXT_PUBLIC_OPTIN_ENDPOINT="${{ vars.NEXT_PUBLIC_OPTIN_ENDPOINT }}"
           echo "Site URL: $NEXT_PUBLIC_SITE_URL · Repo: $NEXT_PUBLIC_GITHUB_REPO · Release: $NEXT_PUBLIC_PREVIEW_VERSION"
           npm ci
           npm run typecheck
