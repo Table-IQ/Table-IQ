@@ -5,10 +5,8 @@ import { Engines } from "@/components/sections/engines";
 import { FaqSection } from "@/components/sections/faq";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Hero } from "@/components/sections/hero";
-import { TaglineReveal } from "@/components/sections/tagline-reveal";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { Problem } from "@/components/sections/problem";
-import { Toolkit } from "@/components/sections/toolkit";
 import { WhatYouGet } from "@/components/sections/what-you-get";
 import { WhyUs } from "@/components/sections/why-us";
 import { JsonLd } from "@/components/blocks/json-ld";
@@ -106,7 +104,6 @@ export default function Home() {
     <>
       <JsonLd data={schema} />
       <Hero />
-      <TaglineReveal />
       <AgentIntegrations />
       <WhyUs />
       <Demo />
@@ -114,7 +111,6 @@ export default function Home() {
       <Comparison />
       <HowItWorks />
       <Problem />
-      <Toolkit />
       <Engines />
       <FaqSection />
       <FinalCta />

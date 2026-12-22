@@ -33,21 +33,21 @@ export function Comparison() {
           </caption>
           <thead className="bg-paper-3">
             <tr>
-              <th scope="col" className="sticky left-0 w-[18%] bg-paper-3 p-4 font-medium" style={{ zIndex: 3 }}>Dimension</th>
-              <th scope="col" className="w-[24%] bg-paper-3 p-4 font-semibold text-signal">Gridbolt</th>
-              <th scope="col" className="bg-paper-3 p-4 font-medium">TablePlus</th>
-              <th scope="col" className="bg-paper-3 p-4 font-medium">DBeaver</th>
-              <th scope="col" className="bg-paper-3 p-4 font-medium">Tabularis</th>
+              <th scope="col" className="sticky left-0 w-[18%] bg-paper-3 px-3.5 py-2.5 font-medium" style={{ zIndex: 3 }}>Dimension</th>
+              <th scope="col" className="w-[24%] bg-paper-3 px-3.5 py-2.5 font-semibold text-signal">Gridbolt</th>
+              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">TablePlus</th>
+              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">DBeaver</th>
+              <th scope="col" className="bg-paper-3 px-3.5 py-2.5 font-medium">Tabularis</th>
             </tr>
           </thead>
           <tbody>
             {ROWS.map((row) => (
               <tr key={row.label} className="border-t border-rule">
-                <th scope="row" className="bg-paper-2 p-4 align-top font-medium text-ink">{row.label}</th>
-                <td className="bg-paper p-4 align-top font-medium text-ink">{row.gridbolt}</td>
-                <td className="bg-paper p-4 align-top text-ink-2">{row.tableplus}</td>
-                <td className="bg-paper p-4 align-top text-ink-2">{row.dbeaver}</td>
-                <td className="bg-paper p-4 align-top text-ink-2">{row.tabularis}</td>
+                <th scope="row" className="bg-paper-2 px-3.5 py-2.5 align-top font-medium text-ink">{row.label}</th>
+                <td className="bg-paper px-3.5 py-2.5 align-top font-medium text-ink">{row.gridbolt}</td>
+                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.tableplus}</td>
+                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.dbeaver}</td>
+                <td className="bg-paper px-3.5 py-2.5 align-top text-ink-2">{row.tabularis}</td>
               </tr>
             ))}
           </tbody>

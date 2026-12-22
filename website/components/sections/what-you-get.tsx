@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ProductShot } from "@/components/blocks/product-shot";
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
@@ -17,6 +18,91 @@ const POINTS = [
   { title: "Visual schema & ERD", shortcut: "⌘I", body: "Explore columns, indexes, triggers & foreign keys side by side." },
 ];
 
+const TOOLKIT_ITEMS: { title: string; body: string; icon: ReactNode }[] = [
+  {
+    title: "SSH bastion tunnels",
+    body: "Password, agent, or key-file auth with strict host-key verification.",
+    icon: (
+      <>
+        <path d="M10 3 16 5.5v4.2c0 3.7-2.6 6.2-6 7.3-3.4-1.1-6-3.6-6-7.3V5.5L10 3Z" />
+        <path d="m7.5 10 1.7 1.7L12.5 8.5" />
+      </>
+    ),
+  },
+  {
+    title: "Environment guardrails",
+    body: "Color-coded local to production pills with commit confirmations.",
+    icon: (
+      <>
+        <path d="M10 3 17 15.5H3L10 3Z" />
+        <path d="M10 8v3.5M10 13.7h.01" />
+      </>
+    ),
+  },
+  {
+    title: "WASM plugins",
+    body: "Sandboxed Extism plugins with no WASI file or socket access.",
+    icon: (
+      <>
+        <path d="M10 2.8 16 6.2v7.6L10 17.2 4 13.8V6.2L10 2.8Z" />
+        <path d="m4 6.2 6 3.5 6-3.5M10 9.7v7.5" />
+      </>
+    ),
+  },
+  {
+    title: "Backup & restore",
+    body: "Native pg_dump, mysqldump, SQL Server, SQLite, and DuckDB.",
+    icon: (
+      <>
+        <path d="M10 4v8M7 9l3 3 3-3" />
+        <path d="M4 13.5v2a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-2" />
+      </>
+    ),
+  },
+  {
+    title: "Role management",
+    body: "Postgres, MySQL, and SQL Server roles with SQL preview.",
+    icon: (
+      <>
+        <circle cx="8" cy="7.5" r="2.8" />
+        <path d="M3.5 16c.4-2.5 2.2-4 4.5-4s4.1 1.5 4.5 4" />
+        <path d="M14 7.5a2.2 2.2 0 0 1 0 4M15.8 15.8c-.2-1.6-1-2.8-2.3-3.4" />
+      </>
+    ),
+  },
+  {
+    title: "Schema & result diffs",
+    body: "Compare tables, indexes, and query outputs side by side.",
+    icon: (
+      <>
+        <rect x="3" y="4" width="6" height="12" rx="1.2" />
+        <rect x="11" y="4" width="6" height="12" rx="1.2" />
+        <path d="M5 8h2M5 11h2M13 8h2M13 11h2" />
+      </>
+    ),
+  },
+  {
+    title: "Metrics board",
+    body: "Read-only auto-refreshing charts built from validated SQL.",
+    icon: (
+      <>
+        <path d="M3.5 16h13" />
+        <path d="M6 16v-4.5M10 16V7M14 16v-7" />
+      </>
+    ),
+  },
+  {
+    title: "CSV & Parquet ingest",
+    body: "Schema-previewed CSV, JSON, and Parquet import via Arrow.",
+    icon: (
+      <>
+        <path d="M10 13V4M7 7l3-3 3 3" />
+        <path d="M4 13.5v2a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-2" />
+      </>
+    ),
+  },
+];
+
 export function WhatYouGet() {
   return (
     <SectionShell id="features" label="features-title">
@@ -24,21 +110,49 @@ export function WhatYouGet() {
         Built for everyday SQL velocity — calm density, keyboard shortcuts, and explicit transaction control.
       </SectionHeading>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-5">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-4">
           {POINTS.map((p) => (
-            <div key={p.title} className="border-t border-rule pt-5">
+            <div key={p.title} className="border-t border-rule pt-4">
               <dt className="flex items-center justify-between gap-3 text-title font-medium">
                 <span>{p.title}</span>
                 <kbd className="shrink-0 rounded-pill border border-rule bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2">
                   {p.shortcut}
                 </kbd>
               </dt>
-              <dd className="mt-2 text-ink-2">{p.body}</dd>
+              <dd className="mt-1.5 text-sm text-ink-2">{p.body}</dd>
             </div>
           ))}
         </dl>
         <div className="lg:col-span-8">
           <ScreenTabs screens={SCREENS} initial="query" />
+        </div>
+      </div>
+      <div className="mt-8 border-t border-rule pt-7">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-widest text-muted font-mono">Production toolkit</h3>
+          <p className="text-xs text-muted">Native Rust utilities — zero Chromium or JVM bloat.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {TOOLKIT_ITEMS.map((item) => (
+            <div key={item.title} className="rounded-card border border-rule bg-paper-2 p-3.5">
+              <div className="flex items-center gap-2">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  className="size-4 shrink-0 text-signal"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {item.icon}
+                </svg>
+                <h4 className="text-xs font-semibold text-ink sm:text-sm">{item.title}</h4>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{item.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </SectionShell>

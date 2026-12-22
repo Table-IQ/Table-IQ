@@ -1,35 +1,36 @@
 import { ProductShot } from "@/components/blocks/product-shot";
-import { HeroConduitSvg } from "@/components/schematics/hero-conduit-svg";
 import { Button } from "@/components/ui/button";
 import { ENGINE_STRIP, ENGINE_TOTAL } from "@/lib/engines";
 import { CREATOR_NAME, CREATOR_URL, DOWNLOAD_URL, GITHUB, PREVIEW } from "@/lib/site";
 
 export function Hero() {
-  const moreCount = ENGINE_TOTAL - ENGINE_STRIP.length;
+  const featured = ENGINE_STRIP.slice(0, 6);
+  const moreCount = ENGINE_TOTAL - featured.length;
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden bg-paper">
-      <div className="mx-auto max-w-site px-gutter pt-6 pb-10 md:pt-12 md:pb-16">
+      <div className="mx-auto max-w-site px-gutter pt-5 pb-8 md:pt-7 md:pb-12">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="hero-rise mb-3.5 inline-flex items-center gap-2 rounded-[4px] border border-rule bg-paper-2 px-3 py-1 font-mono text-[11px] text-ink-2 sm:mb-4 sm:text-xs">
-            <span className="inline-block size-1.5 rounded-full bg-signal" aria-hidden="true" />
-            MIT Open Source · v{PREVIEW.version} · macOS, Windows &amp; Linux
+          <p className="hero-rise mb-2.5 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-[4px] border border-rule bg-paper-2 px-3 py-1 font-mono text-[11px] text-ink-2 sm:mb-3 sm:flex-nowrap sm:text-xs">
+            <span className="inline-block size-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
+            <span className="whitespace-nowrap">MIT · v{PREVIEW.version} · macOS, Windows &amp; Linux</span>
+            <span className="hidden whitespace-nowrap sm:inline">· Zero accounts</span>
           </p>
-          <h1 id="hero-title" className="hero-rise mx-auto max-w-3xl text-display font-medium text-balance text-ink">
+          <h1 id="hero-title" className="hero-rise mx-auto max-w-4xl text-display font-medium text-balance text-ink">
             The database workbench with a firewall for your coding agents.
           </h1>
-          <p className="hero-rise-2 mx-auto mt-4 max-w-[640px] text-lead text-ink-2 sm:mt-5">
+          <p className="hero-rise-2 mx-auto mt-3 max-w-[640px] text-lead text-ink-2 sm:mt-3.5">
             One fast, free desktop app to view and manage 43 databases — while letting AI coding assistants safely read your data without risking accidental edits or leaks.
           </p>
-          <div className="hero-rise-2 mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3">
+          <div className="hero-rise-2 mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5 sm:gap-3">
             <Button href={DOWNLOAD_URL}>Download v{PREVIEW.version}</Button>
             <Button href={PREVIEW.releaseUrl} variant="secondary">All Platforms</Button>
             <Button href={GITHUB} variant="text">View on GitHub</Button>
           </div>
-          <p className="hero-rise-2 mx-auto mt-3.5 text-xs text-muted">
-            Free &amp; MIT · macOS, Windows &amp; Linux · Zero accounts · Works with Claude Code, Cursor, Codex &amp; OpenCode · Built by <a href={CREATOR_URL} className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">{CREATOR_NAME}</a>
+          <p className="hero-rise-2 mx-auto mt-2.5 text-xs text-muted">
+            Works with Claude Code, Cursor, Codex &amp; OpenCode · Built by <a href={CREATOR_URL} className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">{CREATOR_NAME}</a>
           </p>
-          <div className="hero-rise-2 mt-5 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto pb-1 sm:mt-6 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
-            {ENGINE_STRIP.map((e) => (
+          <div className="hero-rise-2 mt-3.5 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto pb-1 sm:mt-4 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+            {featured.map((e) => (
               <a
                 key={e.label}
                 href="#engines"
@@ -49,19 +50,18 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <div className="hero-rise-3 mt-7 md:mt-10">
+        <div className="hero-rise-3 mt-5 md:mt-6">
           <figure className="rounded-[10px] border border-rule bg-paper-2 p-1.5 shadow-2xl">
-            <HeroConduitSvg />
             <ProductShot
               name="hero"
               priority
               framed={false}
-              sizes="(min-width: 1440px) 1312px, 92vw"
+              sizes="(min-width: 1240px) 1160px, 94vw"
               width={2360}
               height={1475}
               alt="Gridbolt interface showing an orders table, schema sidebar, Apache Arrow data grid and table inspector"
             />
-            <figcaption className="mt-2.5 text-center text-xs text-muted">
+            <figcaption className="mt-2 text-center text-xs text-muted">
               Gridbolt v{PREVIEW.version} preview (27.4 MB Apple Silicon DMG; Windows &amp; Linux installers on Releases). Signed Universal macOS ships in v0.9.0.
             </figcaption>
           </figure>
