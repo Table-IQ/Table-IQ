@@ -1,3 +1,5 @@
+import { pub } from "@/lib/site";
+
 // Interface previews. Dark/light variants follow the site theme (theme script flips the source).
 // Each capture ships at three widths; static export has no image optimizer. Variants: 800w, 1200w, original.
 export function ProductShot({
@@ -19,13 +21,13 @@ export function ProductShot({
   framed?: boolean;
   className?: string;
 }) {
-  const set = (theme: string) => `/img/${name}-${theme}-800.jpg 800w, /img/${name}-${theme}-1200.jpg 1200w, /img/${name}-${theme}.jpg ${width}w`;
+  const set = (theme: string) => `${pub(`/img/${name}-${theme}-800.jpg`)} 800w, ${pub(`/img/${name}-${theme}-1200.jpg`)} 1200w, ${pub(`/img/${name}-${theme}.jpg`)} ${width}w`;
   const frameClass = framed ? "rounded-card border border-rule" : "rounded-[6px]";
   return (
     <picture>
       <source srcSet={set("dark")} sizes={sizes} data-theme-source="dark" media="all" suppressHydrationWarning />
       <img
-        src={`/img/${name}-light.jpg`}
+        src={pub(`/img/${name}-light.jpg`)}
         srcSet={set("light")}
         sizes={sizes}
         alt={alt}

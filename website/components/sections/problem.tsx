@@ -1,5 +1,6 @@
 import { SectionHeading } from "@/components/blocks/section-heading";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { pub } from "@/lib/site";
 
 export function Problem() {
   return (
@@ -17,7 +18,7 @@ export function Problem() {
           </ol>
         </div>
         <figure className="rounded-card border border-rule bg-paper p-3">
-          <img src="/img/ai-native-0817.png" width={2640} height={1640} loading="lazy" className="h-auto w-full rounded-lg border border-rule" alt="Gridbolt generating and running SQL from a natural-language question" />
+          <img src={pub("/img/ai-native-0817.png")} width={2640} height={1640} loading="lazy" className="h-auto w-full rounded-lg border border-rule" alt="Gridbolt generating and running SQL from a natural-language question" />
           <figcaption className="mt-3 px-1 text-xs text-muted">Real native capture showing generated SQL alongside manually verified results on synthetic data.</figcaption>
         </figure>
       </div>

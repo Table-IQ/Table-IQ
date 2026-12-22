@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/blocks/brand-logo";
 import { ThemeToggle } from "@/components/motion/theme-toggle";
-import { DOWNLOAD_URL, GITHUB } from "@/lib/site";
+import { DOWNLOAD_URL, GITHUB, pub } from "@/lib/site";
 
 const NAVIGATION = [
   { href: "/#firewall", label: "Firewall" },
@@ -75,7 +75,7 @@ export function Header() {
           </div>
         </div>
       </dialog>
-      <noscript><nav aria-label="Navigation" className="mx-auto mt-2 flex max-w-6xl flex-wrap justify-center gap-4 text-sm lg:hidden">{NAVIGATION.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav></noscript>
+      <noscript><nav aria-label="Navigation" className="mx-auto mt-2 flex max-w-6xl flex-wrap justify-center gap-4 text-sm lg:hidden">{NAVIGATION.map((item) => <a key={item.href} href={pub(item.href)}>{item.label}</a>)}</nav></noscript>
     </header>
   );
 }

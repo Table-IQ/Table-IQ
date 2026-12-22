@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CopyCommand } from "@/components/motion/copy-command";
 import { FirewallSimulator } from "@/components/motion/firewall-simulator";
 import { SectionHeading } from "@/components/blocks/section-heading";
@@ -30,7 +31,7 @@ export function AgentIntegrations() {
             <p className="mt-4 text-sm text-muted">
               <a href={`${GITHUB}/blob/main/docs/MCP-FIREWALL.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">Read the firewall architecture</a>
               {" · "}
-              <a href="/guides/mcp-permissions" className="underline decoration-rule underline-offset-4 hover:text-ink">MCP permissions guide</a>
+              <Link href="/guides/mcp-permissions" className="underline decoration-rule underline-offset-4 hover:text-ink">MCP permissions guide</Link>
             </p>
           </div>
           <div className="lg:col-span-7">

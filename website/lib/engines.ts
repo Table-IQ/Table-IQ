@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { pub } from "@/lib/site";
 
 // Built at `next build` from the app's own profile list, so the site never drifts from the picker.
 // ponytail: logo files in public/img/engines are copies from src/assets/engines; recopy when the app adds a native driver.
@@ -17,10 +18,10 @@ const HTTP: [string, string][] = [["clickhouse", "ClickHouse"], ["libsql", "Turs
 const CLOUD = ["rds-", "azure-", "cloudsql-", "neon", "supabase", "alloydb"];
 const isCloud = (k: string) => CLOUD.some((p) => k.startsWith(p));
 
-const native = ([key, label]: [string, string]): Engine => ({ label, src: `/img/engines/${key}.svg`, beta: false });
+const native = ([key, label]: [string, string]): Engine => ({ label, src: pub(`/img/engines/${key}.svg`), beta: false });
 function product(key: string, p: Profile): Engine {
   const mark = marks.find((f) => f.startsWith(`${key}.`));
-  return mark ? { label: p.label, src: `/img/engines/profiles/${mark}`, beta: !p.tested } : { label: p.label, monogram: p.monogram, color: p.color, beta: !p.tested };
+  return mark ? { label: p.label, src: pub(`/img/engines/profiles/${mark}`), beta: !p.tested } : { label: p.label, monogram: p.monogram, color: p.color, beta: !p.tested };
 }
 
 // Verified first, then Beta: the order the app's picker uses.
@@ -40,4 +41,4 @@ export const ENGINE_GROUPS: EngineGroup[] = [
 export const ENGINE_TOTAL = SQL.length + DOC.length + HTTP.length + new Set(Object.values(profiles).map((p) => p.label)).size;
 const STRIP = ["postgres", "mysql", "sqlserver", "sqlite", "duckdb", "mongodb", "redis", "clickhouse", "elasticsearch", "qdrant"];
 const labels = Object.fromEntries([...SQL, ...DOC, ...HTTP]);
-export const ENGINE_STRIP = STRIP.map((k) => ({ label: labels[k] as string, src: `/img/engines/${k}.svg` }));
+export const ENGINE_STRIP = STRIP.map((k) => ({ label: labels[k] as string, src: pub(`/img/engines/${k}.svg`) }));

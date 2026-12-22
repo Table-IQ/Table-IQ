@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
-import { DESCRIPTION, SITE, TITLE } from "@/lib/site";
+import { DESCRIPTION, SITE, TITLE, pub } from "@/lib/site";
 import "./globals.css";
 
 const instrument = localFont({
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   robots: { index: true, follow: true, "max-image-preview": "large" },
-  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+  icons: { icon: { url: pub("/favicon.svg"), type: "image/svg+xml" }, apple: pub("/apple-touch-icon.png") },
 };
 
 export const viewport: Viewport = { colorScheme: "dark light", themeColor: "#0c1a2b" };
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-theme="dark" className={`${instrument.variable} ${plex.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD }} />
-        <link rel="describedby" href="/llms.txt" type="text/plain" />
+        <link rel="describedby" href={pub("/llms.txt")} type="text/plain" />
       </head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-pill focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>

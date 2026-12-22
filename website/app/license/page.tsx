@@ -9,7 +9,7 @@ const DESCRIPTION = "Gridbolt application code is licensed under the MIT License
 export const metadata = pageMeta("/license", TITLE, DESCRIPTION);
 
 const schema = graph({
-  "@type": "WebPage", name: "Gridbolt licensing", url: `${SITE}/license`,
+  "@type": "WebPage", name: "Gridbolt licensing", url: `${SITE}/license/`,
   description: "MIT License for Gridbolt-owned application code; third-party notices preserved.",
   about: { "@id": APP_ID },
 });
