@@ -89,6 +89,6 @@ python3 bench/mcp-guard-bench/run_mcp_http.py \
 
 ---
 
-## Publishing as `gridbolt/mcp-guard-bench`
+## Standalone Mirror
 
-This directory is self-contained (MIT `LICENSE`, pure stdlib Python runner, versioned JSON datasets, verified Gridbolt scorecard) and can be published directly to `https://github.com/gridbolt/mcp-guard-bench` for Wave 1 security research.
+The standalone public repository lives at [`gridbolt/mcp-guard-bench`](https://github.com/gridbolt/mcp-guard-bench) and is exported with [`export_standalone.sh`](export_standalone.sh) using [`README.standalone.md`](README.standalone.md).

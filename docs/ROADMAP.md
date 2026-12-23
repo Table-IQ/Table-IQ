@@ -75,7 +75,7 @@ Gridbolt is evolving from the `TableIQ v0.8.17` preview codebase into the fastes
 ## Phase 6 — 3-Wave Launch & Compounding
 
 - [x] Close stale platform verification issues (`#48`, `#49`, `#50`), enable GitHub Discussions, and update repo description + 14 topics.
-- [x] Open 5 scoped `good first issue` tickets (`#64`–`#68`) and prepare standalone `bench/mcp-guard-bench/export_standalone.sh` + Wave 1/Wave 2 launch copy. *(Upload `docs/brand/og-gridbolt.png` as custom GitHub Social Preview after org/repo rename.)*
+- [x] Open 5 scoped `good first issue` tickets (`#64`–`#68`) and prepare standalone `bench/mcp-guard-bench/export_standalone.sh` + Wave 1/Wave 2 launch copy. *(Custom GitHub Social Previews uploaded for `gridbolt/gridbolt` and `gridbolt/mcp-guard-bench`.)*
 - [ ] **Wave 1**: `gridbolt/mcp-guard-bench` security research post (HN, `r/PostgreSQL`, `r/ClaudeCode`, `r/mcp`, `r/netsec`, `r/rust`).
 - [ ] **Wave 2**: Rust + Apache Arrow IPC 20M-row benchmark deep-dive (`r/rust`, `r/PostgreSQL`, `r/Database`, Lobste.rs, X).
 - [ ] **Wave 3**: `Show HN` for `v0.9.0` + `r/macapps`, `r/selfhosted`, `r/opensource`, `r/LocalLLaMA` + directories (`awesome-mcp-servers`, `awesome-rust`, `awesome-tauri`, Smithery, Glama, AlternativeTo, OpenAlternative).
