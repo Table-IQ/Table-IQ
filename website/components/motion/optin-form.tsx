@@ -98,7 +98,11 @@ export function OptinForm() {
       />
       <p aria-live="polite" className="mt-4 min-h-5 text-sm">
         {status === "ok" ? (
-          <span className="text-ok">Check your inbox to confirm your address.</span>
+          <span className="text-ok">
+            {OPTIN.provider === "buttondown"
+              ? "Check your inbox to confirm your address."
+              : "Subscribed. You'll hear from us on the next release."}
+          </span>
         ) : status === "error" ? (
           <span className="text-danger">
             That did not go through. Try again, or{" "}
