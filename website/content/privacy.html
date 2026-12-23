@@ -15,7 +15,7 @@
   <h2 id="website-privacy">Website &amp; optional release digest</h2>
   <ul>
     <li><strong>No cookies or analytics:</strong> This static website uses no advertising trackers, analytics scripts, or tracking cookies.</li>
-    <li><strong>Optional digest &amp; waitlist:</strong> When the email subscription form is enabled, we collect only your email address and optional Team MCP Governance checkbox solely to send release/security advisories or follow up on early access. Addresses are processed by the configured mail provider (such as Buttondown, Formspree, or Supabase) and are never sold or shared.</li>
+    <li><strong>Optional digest &amp; waitlist:</strong> When the email subscription form is enabled, we collect only your email address and optional Team MCP Governance checkbox solely to send release/security advisories or follow up on early access. Addresses are stored on Gridbolt&apos;s Cloudflare Workers/D1 opt-in endpoint (or configured mail provider) with hashed hourly rate-limit tokens only (no raw IP storage), and are never sold or shared.</li>
     <li><strong>Retention &amp; deletion:</strong> Email subscriptions are retained until you unsubscribe using the one-click link in any message or request removal via <a href="https://github.com/gridbolt/gridbolt/discussions">GitHub Discussions</a>.</li>
   </ul>
 </section>

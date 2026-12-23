@@ -22,13 +22,14 @@ export function OptinForm() {
     try {
       if (OPTIN.provider === "buttondown") {
         await fetch(OPTIN.endpoint, { method: "POST", body: data, mode: "no-cors" });
-      } else if (OPTIN.provider === "supabase") {
+      } else if (OPTIN.provider === "supabase" || OPTIN.provider === "cloudflare") {
         const res = await fetch(OPTIN.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             email: String(data.get("email") || "").trim(),
             tags: data.getAll("tag").map(String),
+            company_website: String(data.get("company_website") || ""),
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

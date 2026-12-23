@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "gridbolt-optin",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "gridbolt-optin.ideolyst.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gridbolt-optin",
+      "database_id": "90cf5f3f-b997-4aa1-a079-3d6e2d2c19d7"
+    }
+  ]
+}

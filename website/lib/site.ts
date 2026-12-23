@@ -67,7 +67,7 @@ export const MAC_DMG_SIZE = ASSETS[0].size;
 export const DOWNLOAD_URL = PREVIEW.releaseUrl;
 export const PLATFORM_STATUS = "Apple Silicon macOS, Windows x64 & Linux x86_64 preview live · Signed Universal macOS in v0.9.0.";
 export const OPTIN = {
-  provider: (process.env.NEXT_PUBLIC_OPTIN_PROVIDER || "") as "buttondown" | "formspree" | "supabase" | "",
+  provider: (process.env.NEXT_PUBLIC_OPTIN_PROVIDER || "") as "buttondown" | "formspree" | "supabase" | "cloudflare" | "",
   endpoint: process.env.NEXT_PUBLIC_OPTIN_ENDPOINT || "",
 };
 
