@@ -9,7 +9,7 @@ export function EngineMark({ engine, size = "sm", alt = "" }: { engine: Pick<Eng
   }
   return (
     <span className={`grid shrink-0 place-items-center bg-pearl ${box}`}>
-      <img src={engine.src} alt={alt} title={alt || undefined} width={size === "lg" ? 28 : 20} height={size === "lg" ? 28 : 20} loading="lazy" className={`${img} object-contain`} />
+      <img src={engine.src} alt={alt} title={alt || undefined} width={size === "lg" ? 28 : 20} height={size === "lg" ? 28 : 20} loading="lazy" decoding="async" className={`${img} object-contain`} />
     </span>
   );
 }

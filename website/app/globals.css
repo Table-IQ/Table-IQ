@@ -187,6 +187,11 @@ html.js .screen-panel { margin-bottom: 0; }
   background: var(--paper-2);
 }
 
+.cv-defer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 42rem;
+}
+
 .header-link[aria-current="page"] { background: var(--paper-2); }
 .mobile-menu::backdrop { background: var(--paper); }
 html:has(.mobile-menu[open]) { overflow: hidden; }

@@ -19,7 +19,7 @@ const FILMS = [
     description: "Follow real table and schema navigation, SQL entry, manual Run, optional BYOK AI, and live MCP Activity.",
     maker: "HyperFrames + Argo capture",
     src: pub("/video/tableiq-launch-walkthrough-v5.mp4"),
-    poster: pub("/video/tableiq-launch-walkthrough-v5-poster.jpg"),
+    poster: pub("/video/tableiq-launch-walkthrough-v5-poster.webp"),
     captions: pub("/video/tableiq-launch-walkthrough-v5.vtt"),
   },
   {
@@ -29,7 +29,7 @@ const FILMS = [
     description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually.",
     maker: "Argo capture",
     src: pub("/video/tableiq-argo-mcp-56s.mp4"),
-    poster: pub("/video/tableiq-argo-poster.png"),
+    poster: pub("/video/tableiq-argo-poster.webp"),
     captions: pub("/video/tableiq-argo.vtt"),
   },
 ];
