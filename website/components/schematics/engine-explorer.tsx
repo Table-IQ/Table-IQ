@@ -92,6 +92,7 @@ function ClientEngineMark({ engine }: { engine: EngineItem }) {
         width={12}
         height={12}
         loading="lazy"
+        decoding="async"
         className="size-3 object-contain"
       />
     </span>

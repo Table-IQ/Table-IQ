@@ -21,21 +21,24 @@ export function ProductShot({
   framed?: boolean;
   className?: string;
 }) {
-  const set = (theme: string) => `${pub(`/img/${name}-${theme}-800.jpg`)} 800w, ${pub(`/img/${name}-${theme}-1200.jpg`)} 1200w, ${pub(`/img/${name}-${theme}.jpg`)} ${width}w`;
+  const set = (theme: string, ext: "webp" | "jpg") =>
+    `${pub(`/img/${name}-${theme}-800.${ext}`)} 800w, ${pub(`/img/${name}-${theme}-1200.${ext}`)} 1200w, ${pub(`/img/${name}-${theme}.${ext}`)} ${width}w`;
   const frameClass = framed ? "rounded-card border border-rule" : "rounded-[6px]";
   return (
     <picture>
-      <source srcSet={set("dark")} sizes={sizes} data-theme-source="dark" media="all" suppressHydrationWarning />
+      <source type="image/webp" srcSet={set("dark", "webp")} sizes={sizes} data-theme-source="dark" media="all" suppressHydrationWarning />
+      <source type="image/jpeg" srcSet={set("dark", "jpg")} sizes={sizes} data-theme-source="dark" media="all" suppressHydrationWarning />
+      <source type="image/webp" srcSet={set("light", "webp")} sizes={sizes} />
       <img
         src={pub(`/img/${name}-light.jpg`)}
-        srcSet={set("light")}
+        srcSet={set("light", "jpg")}
         sizes={sizes}
         alt={alt}
         width={width}
         height={height}
-        loading={priority ? "eager" : "lazy"}
+        loading={priority ? undefined : "lazy"}
         fetchPriority={priority ? "high" : undefined}
-        decoding="async"
+        decoding={priority ? undefined : "async"}
         className={`block h-auto w-full ${frameClass} ${className}`}
       />
     </picture>

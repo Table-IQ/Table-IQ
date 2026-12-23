@@ -5,7 +5,7 @@ import { GITHUB, PLATFORM_STATUS, PREVIEW, pub } from "@/lib/site";
 
 export function FinalCta() {
   return (
-    <SectionShell id="download" surface="paper" label="download-title">
+    <SectionShell id="download" surface="paper" label="download-title" deferRender>
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="min-w-0 lg:col-span-6">
           <img
@@ -14,6 +14,7 @@ export function FinalCta() {
             width={64}
             height={64}
             loading="lazy"
+            decoding="async"
             className="mb-6 size-16 rounded-2xl border border-rule bg-paper-2"
           />
           <h2 id="download-title" className="text-section font-medium text-balance">

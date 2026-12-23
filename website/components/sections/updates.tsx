@@ -6,7 +6,7 @@ import { GITHUB, OPTIN } from "@/lib/site";
 
 export function Updates() {
   return (
-    <SectionShell id="updates" surface="paper-2" tight label="updates-title">
+    <SectionShell id="updates" surface="paper-2" tight label="updates-title" deferRender>
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-16">
         <div className="lg:col-span-5">
           <h2 id="updates-title" className="text-3xl font-medium text-balance text-ink">

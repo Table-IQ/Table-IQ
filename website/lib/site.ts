@@ -72,7 +72,7 @@ export const OPTIN = {
 };
 
 export const DEMOS = [
-  { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: pub("/video/tableiq-argo-mcp-56s.mp4"), poster: pub("/video/tableiq-argo-poster.png"), captions: pub("/video/tableiq-argo.vtt"), duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },
+  { id: "argo", title: "Narrated MCP walkthrough", maker: "Argo", src: pub("/video/tableiq-argo-mcp-56s.mp4"), poster: pub("/video/tableiq-argo-poster.webp"), captions: pub("/video/tableiq-argo.vtt"), duration: 56, description: "Connect an agent via MCP, inspect every SQL call in Activity, and verify the returned rows manually." },
 ];
 
 export const TITLE = "Gridbolt | Multi-Database Workbench & AI-Agent Firewall";

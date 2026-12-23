@@ -11,7 +11,7 @@ function Answer({ item }: { item: Faq }) {
 
 export function FaqSection() {
   return (
-    <SectionShell id="faq" surface="paper-2" label="faq-title">
+    <SectionShell id="faq" surface="paper-2" label="faq-title" deferRender>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <h2 id="faq-title" className="text-section font-medium lg:col-span-4">Before you connect.</h2>
         <div className="faq lg:col-span-8">

@@ -8,7 +8,7 @@ export type DemoClip = {
   shortLabel: string;
   title: string;
   caption: string;
-  webm: string;
+  poster: string;
   mp4: string;
 };
 
@@ -16,6 +16,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
   const [activeId, setActiveId] = useState(clips[0]?.id ?? "");
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
+  const [nearView, setNearView] = useState(false);
   const [docVisible, setDocVisible] = useState(true);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -50,6 +51,22 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
     };
   }, []);
 
+  // Pre-warm posters and lightweight MP4s just before #demo scrolls into view.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || nearView) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNearView(true);
+        observer.disconnect();
+      },
+      { rootMargin: "450px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [nearView]);
+
   // Only advance playback while the stage is on screen.
   useEffect(() => {
     const el = stageRef.current;
@@ -65,7 +82,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
   // Keep the active <video> playback strictly synced to user pause, visibility, and active clip.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !nearView) return;
     if (!paused && inView && docVisible) {
       video.play().catch(() => {
         /* Browser autoplay policy blocked playback; user can press Play clip. */
@@ -73,11 +90,17 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
     } else {
       video.pause();
     }
-  }, [active.id, paused, inView, docVisible]);
+  }, [active.id, paused, inView, nearView, docVisible]);
+
+  function selectClip(id: string) {
+    setNearView(true);
+    setActiveId(id);
+  }
 
   function togglePlayback() {
     const video = videoRef.current;
     if (paused) {
+      setNearView(true);
       setPaused(false);
       video?.play().catch(() => {});
     } else {
@@ -99,7 +122,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
     if (next === undefined) return;
     e.preventDefault();
     tabRefs.current[next]?.focus();
-    setActiveId(clips[next].id);
+    selectClip(clips[next].id);
   }
 
   return (
@@ -123,7 +146,7 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
               aria-selected={selected}
               aria-controls={`demo-panel-${clip.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveId(clip.id)}
+              onClick={() => selectClip(clip.id)}
               onKeyDown={(e) => onTabKey(e, i)}
               className={`group flex shrink-0 flex-col justify-center rounded-card border px-4 py-3 text-left transition-colors lg:flex-1 lg:p-4 ${
                 selected
@@ -204,17 +227,20 @@ export function DemoCinema({ clips }: { clips: DemoClip[] }) {
 
         <div className="relative bg-paper-3">
           <video
-            key={active.id}
+            key={`${active.id}-${nearView ? "1" : "0"}`}
             ref={videoRef}
+            width={1280}
+            height={760}
             loop
             muted
             playsInline
-            preload="metadata"
+            poster={nearView ? active.poster : undefined}
+            preload={nearView ? "metadata" : "none"}
+            {...({ loading: "lazy" } as Record<string, string>)}
             className="aspect-[16/9.5] w-full bg-paper-3 object-cover"
             aria-label={active.title}
           >
-            <source src={active.webm} type="video/webm" />
-            <source src={active.mp4} type="video/mp4" />
+            {nearView ? <source src={active.mp4} type="video/mp4" /> : null}
           </video>
         </div>
 

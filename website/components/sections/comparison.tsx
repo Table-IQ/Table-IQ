@@ -15,7 +15,7 @@ const ROWS = [
 
 export function Comparison() {
   return (
-    <SectionShell id="compare" surface="paper" label="compare-title">
+    <SectionShell id="compare" surface="paper" label="compare-title" deferRender>
       <SectionHeading id="compare-title" title="How Gridbolt stacks up.">
         Built for developers tired of tab paywalls, JVM bloat, and giving AI coding agents unchecked database credentials.
       </SectionHeading>

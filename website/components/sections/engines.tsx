@@ -5,7 +5,7 @@ import { ENGINE_GROUPS, ENGINE_TOTAL } from "@/lib/engines";
 
 export function Engines() {
   return (
-    <SectionShell id="engines" label="engines-title">
+    <SectionShell id="engines" label="engines-title" deferRender>
       <SectionHeading id="engines-title" title={`${ENGINE_TOTAL} engines. Here's exactly what works on each.`}>
         7 native engines, 26 Postgres/MySQL profiles, and 10 read-only HTTP engines. 17 of {ENGINE_TOTAL} open to AI agents today.
       </SectionHeading>
